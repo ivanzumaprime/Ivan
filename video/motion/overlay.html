@@ -1,0 +1,298 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: transparent; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+// Motion-design overlay for "How to style jacket".
+// render(t) draws the overlay for time t (seconds) on a transparent canvas;
+// render.js steps through every frame and saves PNGs.
+
+const W = 720, H = 1280;
+const DUR = 11.0;
+const ACCENT = '#E9C27D';
+const ctx = document.getElementById('c').getContext('2d');
+
+// Chapters: timing follows the outfit cuts in the source video.
+const CHAPTERS = [
+  { t0: 0.00, t1: 1.66, index: 'STYLING GUIDE', title: 'LEATHER JACKET' },
+  { t0: 1.66, t1: 4.79, index: 'STEP 01 / 03', title: 'THE BASE' },
+  { t0: 4.79, t1: 6.52, index: 'STEP 02 / 03', title: 'THE LAYER' },
+  { t0: 6.52, t1: 7.39, index: 'STEP 03 / 03', title: 'THE JACKET' },
+  { t0: 7.39, t1: DUR,  index: 'FINAL', title: 'THE LOOK' },
+];
+
+// Callouts: dot on the garment, elbow leader line, label.
+// pos: [[time, x, y], ...] — the dot glides between keyframes (tracks the subject across jump cuts).
+// side: which side the label sits on; ly: label row y.
+const CALLOUTS = [
+  { t0: 1.95, t1: 4.05, text: 'White shirt',   sub: 'crisp & oversized',  side: 'R', ly: 470, pos: [[0, 300, 565]] },
+  { t0: 2.20, t1: 4.05, text: 'Wide trousers', sub: 'cream, relaxed fit', side: 'L', ly: 900, pos: [[0, 300, 1000]] },
+  { t0: 4.15, t1: 4.76, text: 'Tie',           sub: 'adds structure',     side: 'R', ly: 640, pos: [[0, 372, 722]] },
+  { t0: 5.95, t1: 6.50, text: 'Knit vest',     sub: 'navy layer',         side: 'R', ly: 450, pos: [[0, 384, 545]] },
+  { t0: 7.55, t1: 9.58, text: 'Leather jacket', sub: 'the hero piece',    side: 'R', ly: 455, pos: [[8.66, 408, 565], [8.80, 434, 565]] },
+  { t0: 7.75, t1: 9.58, text: 'Black scarf',   sub: 'texture & contrast', side: 'L', ly: 420, pos: [[8.66, 274, 520], [8.80, 326, 518]] },
+  { t0: 7.95, t1: 9.58, text: 'Messenger bag', sub: 'olive canvas',       side: 'R', ly: 760, pos: [[8.66, 396, 850], [8.80, 452, 872]] },
+  { t0: 8.15, t1: 9.58, text: 'Wide trousers', sub: 'same base',          side: 'L', ly: 880, pos: [[8.66, 292, 965], [8.80, 326, 965]] },
+];
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, d) => clamp((t - a) / d);
+const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+const easeOutExpo = x => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const easeInCubic = x => x * x * x;
+const lerp = (a, b, k) => a + (b - a) * k;
+
+function font(weight, size, family = 'Inter Display') {
+  ctx.font = `${weight} ${size}px "${family}"`;
+}
+
+function shadow(on, blur = 18, alpha = 0.45) {
+  ctx.shadowColor = on ? `rgba(0,0,0,${alpha})` : 'transparent';
+  ctx.shadowBlur = on ? blur : 0;
+  ctx.shadowOffsetY = on ? 2 : 0;
+}
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// Text revealed from behind a mask, sliding up (k: 0 hidden → 1 shown; out: 0 → 1 leaving upward).
+function maskedText(str, x, y, size, k, out, color = '#fff', spacing = 0) {
+  const h = size * 1.25;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x - 10, y - size * 1.05, W, h + 6);
+  ctx.clip();
+  const dy = (1 - easeOutExpo(k)) * h - easeInCubic(out) * h;
+  ctx.fillStyle = color;
+  ctx.letterSpacing = `${spacing}px`;
+  ctx.fillText(str, x, y + dy);
+  ctx.restore();
+}
+
+// ---------- Progress bar (story style, one segment per chapter) ----------
+function drawProgress(t) {
+  const x0 = 28, x1 = W - 28, y = 46, gap = 6, hgt = 4;
+  const fadeIn = easeOutCubic(prog(t, 0.05, 0.4));
+  const total = x1 - x0 - gap * (CHAPTERS.length - 1);
+  let x = x0;
+  ctx.save();
+  ctx.globalAlpha = fadeIn;
+  shadow(true, 8, 0.35);
+  CHAPTERS.forEach(ch => {
+    const w = total * (ch.t1 - ch.t0) / DUR;
+    ctx.fillStyle = 'rgba(255,255,255,0.32)';
+    roundRect(x, y, w, hgt, 2); ctx.fill();
+    const f = clamp((t - ch.t0) / (ch.t1 - ch.t0));
+    if (f > 0) {
+      ctx.fillStyle = '#fff';
+      roundRect(x, y, Math.max(hgt, w * f), hgt, 2); ctx.fill();
+    }
+    x += w + gap;
+  });
+  ctx.restore();
+}
+
+// ---------- Chapter header (top-left) ----------
+function drawHeader(t) {
+  CHAPTERS.forEach((ch, i) => {
+    const inK = prog(t, ch.t0 + (i === 0 ? 0.15 : 0.04), 0.45);
+    const isLast = i === CHAPTERS.length - 1;
+    const out = isLast ? prog(t, DUR - 0.5, 0.35) : prog(t, ch.t1 - 0.16, 0.16);
+    if (inK <= 0 || out >= 1) return;
+    const x = 34, yIdx = 92, yTitle = 146;
+    ctx.save();
+    shadow(true, 20, 0.5);
+
+    // small index with accent tick
+    const kIdx = prog(t, ch.t0 + (i === 0 ? 0.15 : 0.04), 0.35);
+    font(600, 19, 'JetBrains Mono');
+    ctx.fillStyle = ACCENT;
+    const tickW = 22 * easeOutCubic(kIdx) * (1 - easeInCubic(out));
+    ctx.fillRect(x, yIdx - 8, tickW, 3);
+    maskedText(ch.index, x + 32, yIdx, 19, kIdx, out, '#fff', 3);
+
+    // title
+    font(800, 50);
+    maskedText(ch.title, x, yTitle, 50, prog(t, ch.t0 + (i === 0 ? 0.25 : 0.12), 0.5), out, '#fff', 1);
+
+    // underline growing from the left, retracting to the right on exit
+    font(800, 50);
+    ctx.letterSpacing = '1px';
+    const tw = ctx.measureText(ch.title).width;
+    const g = easeOutExpo(prog(t, ch.t0 + (i === 0 ? 0.45 : 0.3), 0.5));
+    const o = easeInCubic(out);
+    ctx.fillStyle = ACCENT;
+    ctx.fillRect(x + tw * o, yTitle + 14, Math.max(0, tw * g - tw * o), 4);
+    ctx.restore();
+  });
+}
+
+// ---------- Callouts ----------
+function calloutPos(c, t) {
+  const p = c.pos;
+  if (p.length === 1 || t <= p[0][0]) return [p[0][1], p[0][2]];
+  const last = p[p.length - 1];
+  if (t >= last[0]) return [last[1], last[2]];
+  for (let i = 0; i < p.length - 1; i++) {
+    if (t >= p[i][0] && t <= p[i + 1][0]) {
+      const k = easeOutCubic((t - p[i][0]) / (p[i + 1][0] - p[i][0]));
+      return [lerp(p[i][1], p[i + 1][1], k), lerp(p[i][2], p[i + 1][2], k)];
+    }
+  }
+  return [last[1], last[2]];
+}
+
+function drawCallout(c, t) {
+  if (t < c.t0 || t > c.t1 + 0.3) return;
+  const [dx, dy] = calloutPos(c, t);
+  const out = easeInCubic(prog(t, c.t1 - 0.05, 0.25));
+  const alpha = 1 - out;
+  if (alpha <= 0) return;
+
+  // timeline: dot pops (0–0.25), line draws (0.12–0.45), label reveals (0.3–0.7)
+  const kDot = easeOutExpo(prog(t, c.t0, 0.3));
+  const kLine = easeOutCubic(prog(t, c.t0 + 0.12, 0.33));
+  const kLabel = prog(t, c.t0 + 0.3, 0.45);
+
+  const dir = c.side === 'R' ? 1 : -1;
+  // elbow: diagonal up to label row, then a horizontal rule as long as the label
+  let ex = dx + dir * Math.abs(dy - c.ly) * 0.55;
+  const ey = c.ly;
+  font(700, 27);
+  ctx.letterSpacing = '0px';
+  const textW = ctx.measureText(c.text).width;
+  font(500, 18, 'Inter');
+  ctx.letterSpacing = '1.5px';
+  const labelW = Math.max(textW, ctx.measureText(c.sub.toUpperCase()).width) + 14;
+  // keep the label inside the frame
+  if (c.side === 'R') ex = Math.min(ex, W - 18 - labelW);
+  else ex = Math.max(ex, 18 + labelW);
+  const seg1 = Math.hypot(ex - dx, ey - dy), seg2 = labelW;
+  const drawn = (seg1 + seg2) * kLine;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  shadow(true, 10, 0.45);
+
+  // pulsing ring
+  const pulse = ((t - c.t0) % 1.1) / 1.1;
+  ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - pulse) * kDot})`;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(dx, dy, 8 + 16 * easeOutCubic(pulse), 0, Math.PI * 2); ctx.stroke();
+
+  // dot
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(dx, dy, 7 * kDot, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = ACCENT;
+  ctx.beginPath(); ctx.arc(dx, dy, 3.2 * kDot, 0, Math.PI * 2); ctx.fill();
+
+  // leader line
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(dx, dy);
+  if (drawn <= seg1) {
+    const k = drawn / seg1;
+    ctx.lineTo(lerp(dx, ex, k), lerp(dy, ey, k));
+  } else {
+    ctx.lineTo(ex, ey);
+    ctx.lineTo(ex + dir * (drawn - seg1), ey);
+  }
+  ctx.stroke();
+
+  // label: text sits above the horizontal line, sub-label below it
+  if (kLabel > 0) {
+    font(700, 27);
+    ctx.letterSpacing = '0px';
+    ctx.textAlign = c.side === 'R' ? 'left' : 'right';
+    const tx = c.side === 'R' ? ex + 6 : ex - 6;
+    // clip so text wipes in from the elbow outward
+    ctx.save();
+    ctx.beginPath();
+    const wipe = (labelW + 10) * easeOutCubic(kLabel);
+    if (c.side === 'R') ctx.rect(ex, ey - 60, wipe, 110);
+    else ctx.rect(ex - wipe, ey - 60, wipe, 110);
+    ctx.clip();
+    ctx.fillStyle = '#fff';
+    ctx.fillText(c.text, tx, ey - 12);
+    font(500, 18, 'Inter');
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.letterSpacing = '1.5px';
+    ctx.fillText(c.sub.toUpperCase(), tx, ey + 28);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------- End card: outfit recap ----------
+function drawRecap(t) {
+  const start = 9.75;
+  if (t < start) return;
+  const items = ['SHIRT', 'VEST', 'JACKET'];
+  const out = easeInCubic(prog(t, DUR - 0.5, 0.35));
+  const y = 1000;
+  ctx.save();
+  shadow(true, 16, 0.4);
+  font(700, 22, 'Inter');
+  ctx.letterSpacing = '3px';
+  const pads = 22, gapX = 44;
+  const widths = items.map(s => ctx.measureText(s).width + pads * 2);
+  const total = widths.reduce((a, b) => a + b, 0) + gapX * (items.length - 1);
+  let x = (W - total) / 2;
+  items.forEach((s, i) => {
+    const k = easeOutExpo(prog(t, start + i * 0.14, 0.45));
+    const a = k * (1 - out);
+    const yy = y + (1 - k) * 30;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(15,12,10,0.55)';
+    roundRect(x, yy - 34, widths[i], 50, 25); ctx.fill();
+    ctx.strokeStyle = i === items.length - 1 ? ACCENT : 'rgba(255,255,255,0.6)';
+    ctx.lineWidth = 1.5;
+    roundRect(x, yy - 34, widths[i], 50, 25); ctx.stroke();
+    ctx.fillStyle = i === items.length - 1 ? ACCENT : '#fff';
+    ctx.fillText(s, x + pads, yy - 1);
+    if (i < items.length - 1) {
+      // arrow between chips
+      const ax = x + widths[i] + gapX / 2;
+      const ka = easeOutCubic(prog(t, start + i * 0.14 + 0.2, 0.3));
+      ctx.globalAlpha = ka * (1 - out);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ax - 9, yy - 9); ctx.lineTo(ax - 9 + 14 * ka, yy - 9);
+      ctx.moveTo(ax + 1, yy - 15); ctx.lineTo(ax + 7, yy - 9); ctx.lineTo(ax + 1, yy - 3);
+      ctx.stroke();
+    }
+    x += widths[i] + gapX;
+  });
+  ctx.restore();
+}
+
+function render(t) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  drawProgress(t);
+  drawHeader(t);
+  CALLOUTS.forEach(c => drawCallout(c, t));
+  drawRecap(t);
+}
+
+window.render = render;
+window.frame = t => { render(t); return document.getElementById('c').toDataURL('image/png'); };
+</script>
+</body>
+</html>
