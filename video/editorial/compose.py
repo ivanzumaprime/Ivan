@@ -276,11 +276,11 @@ def step_front(layer, seg, u):
 
 def step_behind(layer, seg, u):
     num = f'{seg["chap"]:02d}'
-    size = 600
+    size = 540
     f = font('didone', size, 900)
     total = sum(f.getlength(c) for c in num) - 30
     x = (W - total) / 2
-    base = 905 - 26 * u
+    base = 880 - 24 * u
     for k, ch in enumerate(num):
         put(layer, ch, 'didone', size, x, base, CREAM, (u - k * 0.06) / 0.45, wght=900)
         x += f.getlength(ch) - 30
