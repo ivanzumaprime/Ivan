@@ -18,7 +18,7 @@ const from = Number(pos[3] || 0), to = Number(pos[4] || total);
 const framesDir = flags.has('--frames') ? out : null;
 
 const root = __dirname;
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const server = http.createServer((req, res) => {
   const f = path.join(root, decodeURIComponent(req.url.split('?')[0]));
   if (!f.startsWith(root) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
@@ -31,6 +31,7 @@ const server = http.createServer((req, res) => {
   const port = server.address().port;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=vulkan', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 400, height: 700 } });
+  if (process.env.DEBUG) await page.addInitScript(d => { window.VOYAGE_DEBUG = JSON.parse(d); }, process.env.DEBUG);
   page.on('console', m => console.log('[page]', m.text()));
   page.on('pageerror', e => console.error('[pageerror]', e.message));
   await page.goto(`http://localhost:${port}/index.html?render&scale=${scale}${flags.has('--lowres') ? '&lowres' : ''}`);

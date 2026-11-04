@@ -1,46 +1,47 @@
-# Voyage — animation JavaScript (3 images, 9 s, 9:16, 4K 60 fps)
+# Voyage — 3 images → 9 s de cinématographie 3D (JavaScript / WebGL2)
 
-Rendu final : `voyage_4k60.mp4` (2160 × 3840, 60 fps, 9 s, sans son, sans texte).
+Rendu final : `voyage_4k60.mp4` — 2160 × 3840, 60 fps, 9 s, sans son, sans texte, aucune ressource externe.
 
-## Comment ça marche
+## Le principe : chaque image est reconstruite en scène 3D
 
-Chaque image devient une scène 2,5D rendue en **WebGL2** (`engine.js`) :
-
-| Couche | Source | Rôle |
+| Étape | Outil | Résultat |
 |---|---|---|
-| Couleur 4× | Swin2SR (`tools/upscale.py`) | détail natif en 4K |
-| Profondeur | Depth Anything V2 (`tools/depth.py`) | parallax multicouche par ray-march (orbite + dolly) |
-| Détourage | rembg BiRefNet / ISNet (`tools/segment.py`) | le garçon reste rigide et net (relief réduit, motion blur atténué) |
-| Masques FX | `tools/prep_maps.py` | eau (ondulations, reflets, caustiques), palmiers + rubans, hublot |
+| Détail 4K | Swin2SR ×4 (`tools/upscale.py`) | textures natives 3764 × 6688 |
+| Profondeur | Depth Anything V2 (`tools/depth.py`) | carte de disparité |
+| Détourage | rembg BiRefNet / ISNet (`tools/segment.py`) | alpha du garçon |
+| Plan de fond « clean plate » | LaMa (`tools/prep3d.py`) | arrière-plan reconstruit **derrière** le garçon et les objets proches |
+| Vue du hublot | LaMa (`tools/pano3.py`) | paysage isolé, projeté à l'infini |
 
-Passes : scène (parallax + FX) → particules d'éclaboussures → bloom ¼ res → post (motion blur dérivé
-de la caméra, aberration chromatique, transitions, flash, vignette, grain).
+`engine.js` empile trois couches maillées et déplacées par la profondeur :
+1. **plate** (fond inpainté, prolongé hors cadre),
+2. **monde** (l'image d'origine, déchirée aux discontinuités de profondeur),
+3. **héros** (le garçon en relief à alpha doux — visage et proportions intacts).
 
-Caméra : keyframes par scène, interpolation Hermite (Catmull-Rom, zoom en log), clamp automatique pour
-ne jamais sortir de l'image.
+Une vraie caméra perspective (orbite, travelling, dolly-zoom, roulis, focale) se déplace dans ces scènes.
 
-## Storyboard réalisé
+## Pipeline HDR (par image)
+eau ombrée (vagues, reflets du soleil, réfraction, caustiques) → profondeur de champ à lentille mince avec bokeh →
+particules 3D (poussières lumineuses, **gouttes et bulles réfractives** qui réfractent le monde derrière elles) →
+**flou de mouvement par reprojection 3D** → bloom, traînées anamorphiques, rayons divins, fantômes d'optique →
+plan **dessus/dessous l'eau**, gouttes sur l'objectif, flashs → tone mapping filmique et étalonnage.
 
-- **0–4 s ponton** : départ sur le sac, travelling latéral + avancée diagonale, révélation du garçon,
-  orbite 3D (falaises / bateau / ponton à vitesses différentes), palmiers et rubans qui ondulent, eau animée,
-  poussée vers le visage, puis **plongée inclinée** en passant près de sa jambe jusqu'à l'eau sous la proue.
-- **Transition 1** : la surface de l'eau monte et avale l'image (ligne d'écume + réfraction).
-- **4–6 s kayak** : entrée qui glisse sur l'eau en continuant le virage, descente vers la coque transparente
-  et les poissons (caustiques + réfraction), coup de pagaie (la pale pivote autour de la main), gerbes
-  d'éclaboussures, poussée vers un reflet.
-- **Transition 2** : le reflet devient un flash doré qui se transforme en lumière du hublot.
-- **6–9 s avion** : gros plan sur le hublot (paysage qui défile, nuages plus vite que les îles), recul avec
-  rotation pour révéler le garçon et son passeport, rapprochement du visage en gardant le hublot,
-  stabilisation finale avec une lumière qui monte.
+## Mise en scène
+- **0–4 s ponton** : téléobjectif serré sur le sac et le poteau → crash-zoom arrière latéral → révélation →
+  orbite 3D (±14°) autour du garçon, falaises qui pivotent derrière lui → **effet vertigo** (recul ×1,9 + focale 22°,
+  le décor enfle derrière lui) → plongée « FPV » qui file **entre le garçon et le poteau** jusqu'à l'eau.
+- **Transition 1** : franchissement de la surface (ménisque), gerbe de bulles 3D, rayons sous-marins, surface vue de dessous.
+- **4–6 s kayak** : remontée depuis le fond → **plan dessus/dessous** (ligne d'eau ondulante, fond marin sous la coque
+  transparente) → coup de pagaie → **bullet time** : temps ralenti à 4 %, la caméra tourne autour des gouttes figées →
+  reprise brutale → recul + éclat lumineux sur l'eau.
+- **Transition 2** : l'image du kayak se retrouve **dans le hublot** de l'avion — la caméra recule hors de la fenêtre.
+- **6–9 s avion** : nuages qui défilent devant le hublot, souvenir qui se dissout dans la vue aérienne →
+  recul et pivot avec **mise au point qui bascule** du hublot au visage → rayons dorés, poussières dans la lumière →
+  rapprochement et stabilisation finale.
 
 ## Re-rendre
-
-Les images 4× (`assets/img*_x4.png`, ~20 Mo chacune) ne sont pas versionnées : `python3 tools/upscale.py 1 2 3`
-(modèle Swin2SR dans `tools/models/`). Sans elles, le moteur retombe sur les originaux.
-
 ```bash
-npm i playwright   # (pré-installé dans l'environnement de rendu)
-node render.js voyage_4k60.mp4 1 60          # 4K 60 fps
-node render.js preview.mp4 0.25 30 --lowres  # aperçu rapide
+node render.js voyage_4k60.mp4 1 60                    # 4K 60 fps (~10 s/image en logiciel)
+node render.js /tmp/frames 0.25 60 --frames --lowres   # aperçu rapide en images
 ```
-Aperçu temps réel : servir le dossier en HTTP et ouvrir `index.html?scale=0.3`.
+Assets lourds non versionnés : `assets/img*_x4.png` (`python3 tools/upscale.py 1 2 3`) et `tools/models/`
+(modèles ONNX : Depth Anything V2 small, LaMa, Swin2SR). Ordre : upscale → depth → segment → prep3d → pano3.
