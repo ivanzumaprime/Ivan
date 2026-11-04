@@ -35,6 +35,9 @@ ne jamais sortir de l'image.
 
 ## Re-rendre
 
+Les images 4× (`assets/img*_x4.png`, ~20 Mo chacune) ne sont pas versionnées : `python3 tools/upscale.py 1 2 3`
+(modèle Swin2SR dans `tools/models/`). Sans elles, le moteur retombe sur les originaux.
+
 ```bash
 npm i playwright   # (pré-installé dans l'environnement de rendu)
 node render.js voyage_4k60.mp4 1 60          # 4K 60 fps
