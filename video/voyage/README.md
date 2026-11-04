@@ -1,6 +1,6 @@
 # Voyage — 3 images → 9 s de cinématographie 3D (JavaScript / WebGL2)
 
-Rendu final : `voyage_4k60.mp4` — 2160 × 3840, 60 fps, 9 s, sans son, sans texte, aucune ressource externe.
+Rendu final : `voyage_1080p60.mp4` — 1080 × 1920, 60 fps (le moteur rend aussi en 4K : `node render.js out.mp4 1 60`), 9 s, sans son, sans texte, aucune ressource externe.
 
 ## Le principe : chaque image est reconstruite en scène 3D
 
