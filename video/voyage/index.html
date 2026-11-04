@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voyage — animation</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { height: 100vh; aspect-ratio: 9 / 16; max-width: 100vw; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="engine.js"></script>
+<script>
+  // Preview: index.html?scale=0.25  (1 = 2160x3840).  Render mode: ?render (driven by render.js)
+  const q = new URLSearchParams(location.search);
+  const scale = Number(q.get('scale') || 0.3);
+  window.ready = Voyage.init(document.getElementById('c'), {
+    width: Math.round(2160 * scale), height: Math.round(3840 * scale), lowres: q.has('lowres'),
+  }).then(() => {
+    if (q.has('render')) return;
+    const t0 = performance.now();
+    const loop = () => { Voyage.render(((performance.now() - t0) / 1000) % Voyage.DURATION); requestAnimationFrame(loop); };
+    loop();
+  });
+  window.frame = (t, quality = 0.95) => { Voyage.render(t); return document.getElementById('c').toDataURL('image/jpeg', quality); };
+</script>
+</body>
+</html>
