@@ -1,0 +1,780 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>UCL Motion</title>
+<style>
+  html,body{margin:0;background:#000;overflow:hidden}
+  canvas{display:block}
+  #gl{display:none}
+</style>
+</head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script>
+/* =====================================================================
+   UCL MOTION — 33s vertical motion-design piece.
+   Deterministic: window.frame(t) renders the exact image for time t.
+   Layer 1: WebGL2 scene shader (camera, blur, 9 transition types)
+   Layer 2: WebGL2 post shader (bloom, god rays, aberration, impact frames)
+   Layer 3: Canvas2D overlays (particle typography, confetti, sparks,
+            anime speed lines, neon HUD, kinetic text)
+   ===================================================================== */
+const W = 1080, H = 1920, ASP = W / H, BEAT = 0.5, DUR = 33;
+const PI = Math.PI, TAU = PI * 2;
+
+/* ---------- helpers ---------- */
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const inv = (a, b, x) => clamp((x - a) / (b - a));
+const E = {
+  inOutCubic: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  outCubic: t => 1 - Math.pow(1 - t, 3),
+  inCubic: t => t * t * t,
+  outExpo: t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t),
+  inExpo: t => t <= 0 ? 0 : Math.pow(2, 10 * t - 10),
+  inOutSine: t => -(Math.cos(PI * t) - 1) / 2,
+  inQuad: t => t * t,
+  outBack: t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
+  outElastic: t => t <= 0 ? 0 : t >= 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - .75) * (TAU / 3)) + 1,
+};
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+/* ---------- timeline (120 BPM, beats of 0.5s) ---------- */
+const BEATS = [6, 5, 4, 4, 4, 4, 4, 4, 5, 4, 4, 5, 6, 7];   // = 66 beats = 33s
+const START = []; { let acc = 0; for (const b of BEATS) { START.push(acc * BEAT); acc += b; } }
+const DURS = BEATS.map(b => b * BEAT);
+
+/* ---------- WebGL setup ---------- */
+const glc = document.getElementById('gl');
+const gl = glc.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+const VS = `#version 300 es
+in vec2 a; out vec2 v;
+void main(){ v=vec2(a.x*.5+.5,.5-a.y*.5); gl_Position=vec4(a,0.,1.); }`;
+
+const COMMON = `
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n+17.17));}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+1.7;a*=.5;}return s;}
+mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
+`;
+
+const FS_SCENE = `#version 300 es
+precision highp float;
+in vec2 v; out vec4 o;
+uniform sampler2D tA,tB;
+uniform vec4 cA,cB;          // cx, cy, zoom, rotation
+uniform float zbA,zbB;       // radial zoom blur
+uniform vec2 dbA,dbB;        // directional motion blur
+uniform vec4 gA,gB;          // saturation, contrast, brightness, warmth
+uniform int mode; uniform float p; uniform float T; uniform vec2 tc; uniform float asp;
+${COMMON}
+vec2 camUV(vec4 c, vec2 uv){
+  vec2 q=(uv-.5)*vec2(asp,1.);
+  q=rot(c.w)*q; q/=c.z;
+  return q/vec2(asp,1.)+c.xy;
+}
+vec3 grade(vec3 c, vec4 g){
+  float l=dot(c,vec3(.299,.587,.114));
+  c=mix(vec3(l),c,g.x); c=(c-.5)*g.y+.5; c*=g.z;
+  c*=vec3(1.+g.w*.09,1.+g.w*.01,1.-g.w*.10);
+  return c;
+}
+vec3 shot(sampler2D t, vec4 c, float zb, vec2 db, vec4 g, vec2 uv){
+  vec2 st=camUV(c,uv);
+  vec3 col;
+  if(zb>.001||dot(db,db)>1e-7){
+    col=vec3(0.);
+    float j=h21(uv*997.+fract(T)*13.);
+    for(int i=0;i<18;i++){
+      float k=(float(i)+j)/18.;
+      col+=texture(t,st-(st-c.xy)*zb*k-db*(k-.5)).rgb;
+    }
+    col/=18.;
+  } else col=texture(t,st).rgb;
+  return grade(col,g);
+}
+#define SA(u) shot(tA,cA,zbA,dbA,gA,u)
+#define SB(u) shot(tB,cB,zbB,dbB,gB,u)
+
+// voronoi: returns (cellCenter.xy, F2-F1) ; id via center
+vec3 vor(vec2 x){
+  vec2 n=floor(x),f=fract(x); float d1=9.,d2=9.; vec2 cc=vec2(0);
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+    vec2 g=vec2(i,j); vec2 r=g+.1+.8*h22(n+g)-f; float d=dot(r,r);
+    if(d<d1){d2=d1;d1=d;cc=n+g+.1+.8*h22(n+g);} else if(d<d2) d2=d;
+  }
+  return vec3(cc,sqrt(d2)-sqrt(d1));
+}
+
+void main(){
+  vec2 uv=v; vec3 col; vec2 A2=vec2(asp,1.);
+  if(mode<0){ col=SA(uv); }
+  else if(mode==0){ col= p<.5 ? SA(uv) : SB(uv); }
+  else if(mode==1){ // ---------- GLASS SHATTER ----------
+    float SC=4.2;
+    vec2 P=(uv-.5)*A2*SC;
+    vec3 c0=vor(P); vec2 C=c0.xy;
+    float r=h21(C);
+    vec2 cuv=(C/SC)/A2+.5;
+    float dd=length((cuv-tc)*A2);
+    float q=clamp((p-.12-dd*.38-r*.12)/.5,0.,1.); q=q*q;
+    vec2 dir=normalize((cuv-tc)*A2+vec2(1e-4))+vec2((r-.5)*.6,.0);
+    vec2 mv=(dir*q*1.1+vec2(0.,q*q*1.6))*SC;
+    float ang=(r-.5)*7.*q; float sc=1.-q*.55;
+    vec2 src=C+rot(-ang)*(P-C-mv)/sc;
+    vec3 c1=vor(src);
+    bool same=distance(c1.xy,C)<1e-3;
+    vec2 suv=(src/SC)/A2+.5;
+    if(same && q<.999){
+      col=SA(suv)*(1.+.45*sin(ang*1.7+r*6.));
+      col+=smoothstep(.07,.0,c1.z)*q*1.5;            // glinting shard edges
+    } else col=SB(uv);
+    float crack=smoothstep(.05,.0,c0.z)*smoothstep(.0,.1,p)*smoothstep(.55,.0,dd-p*2.5)*(1.-q);
+    col+=crack*vec3(1.,.97,.9)*1.6;
+  }
+  else if(mode==2){ // ---------- RGB GLITCH SLICES ----------
+    float rows=mix(9.,46.,h21(vec2(floor(T*24.),3.)));
+    float by=floor(uv.y*rows);
+    float r=h21(vec2(by,floor(p*10.)+1.));
+    bool useB = r < p*1.35-.18;
+    float s=sin(p*3.14159);
+    vec2 off=vec2((h21(vec2(by,floor(T*30.)))-.5)*.22*s,0.);
+    vec2 ca=vec2(.018*s,0.);
+    if(useB){ col=vec3(SB(uv+off+ca).r,SB(uv+off).g,SB(uv+off-ca).b); }
+    else    { col=vec3(SA(uv+off+ca).r,SA(uv+off).g,SA(uv+off-ca).b); }
+    col+=step(.985,h21(vec2(by*3.1,floor(T*30.))))*s*.6;
+  }
+  else if(mode==3){ // ---------- LIQUID MORPH ----------
+    vec2 w=vec2(fbm(uv*A2*3.5+T*.6),fbm(uv*A2*3.5+11.3-T*.4))-.5;
+    float n=fbm(uv*A2*2.2+3.);
+    float th=mix(-.15,1.05,p);
+    float m=smoothstep(n-.06,n+.06,th);
+    vec3 a=SA(uv+w*p*.35); vec3 b=SB(uv-w*(1.-p)*.35);
+    col=mix(a,b,m);
+    float edge=1.-abs(m-.5)*2.;
+    col+=edge*vec3(.55,.75,1.)*.9;
+  }
+  else if(mode==4){ // ---------- SHOCKWAVE RIPPLE ----------
+    vec2 d=(uv-tc)*A2; float r=length(d); float R=p*1.55;
+    float band=exp(-pow((r-R)*9.,2.));
+    vec2 disp=normalize(d+1e-5)*band*.09/A2;
+    float m=smoothstep(R+.015,R-.015,r);
+    col=mix(SA(uv-disp),SB(uv-disp*.5),m);
+    col+=band*vec3(.9,.95,1.)*.55*(1.-p);
+  }
+  else if(mode==5){ // ---------- VORTEX SWIRL ----------
+    vec2 d=(uv-.5)*A2; float r=length(d);
+    float s=sin(p*3.14159);
+    float ang=s*9.*pow(max(0.,1.-r*1.1),2.)*(p<.5?1.:-1.);
+    vec2 d2=rot(ang)*d*(1.-s*.25);
+    vec2 u2=d2/A2+.5;
+    float m=smoothstep(.42,.58,p);
+    col=mix(SA(u2),SB(u2),m);
+  }
+  else if(mode==6){ // ---------- MOSAIC DISSOLVE ----------
+    float s=sin(p*3.14159);
+    float ps=max(.002,s*.075);
+    vec2 g=floor(uv*A2/ps); vec2 u2=(g+.5)*ps/A2;
+    float r=h21(g+7.);
+    float m=step(r,p*1.25-.12);
+    col=m>.5?SB(u2):SA(u2);
+    col*=1.+.25*s*(h21(g)-.5);
+  }
+  else if(mode==7){ // ---------- FIRE BURN ----------
+    float n=fbm(uv*A2*2.6+vec2(0.,T*.3));
+    float th=mix(-.15,1.1,p);
+    float m=smoothstep(.0,.05,th-n);
+    float glow=exp(-abs(th-n)*28.);
+    vec3 a=SA(uv)*(1.-smoothstep(.15,0.,n-th)*.8);
+    col=mix(a,SB(uv),m)+glow*vec3(1.,.5,.15)*2.2*sin(p*3.14159);
+  }
+  else if(mode==8){ // ---------- LIGHT IRIS ----------
+    float r=length((uv-tc)*A2); float R=pow(p,1.6)*1.35;
+    float m=smoothstep(R+.01,R-.01,r);
+    col=mix(SA(uv),SB(uv),m)+exp(-pow((r-R)*22.,2.))*vec3(1.,.97,.9)*1.4*(1.-p*.5);
+  }
+  o=vec4(col,1.);
+}`;
+
+const FS_POST = `#version 300 es
+precision highp float;
+in vec2 v; out vec4 o;
+uniform sampler2D S;
+uniform float ab,bloom,rays,impact,impInv,flash,fade,grain,vig,T,asp,lift;
+uniform vec2 rayPos; uniform vec3 tint;
+${COMMON}
+vec3 smp(vec2 u){return texture(S,vec2(u.x,1.-u.y)).rgb;}
+vec3 smpL(vec2 u,float l){return textureLod(S,vec2(u.x,1.-u.y),l).rgb;}
+void main(){
+  vec2 uv=v; vec2 dc=uv-.5;
+  vec3 c;
+  if(ab>1e-4){ c=vec3(smp(uv+dc*ab).r,smp(uv).g,smp(uv-dc*ab).b); } else c=smp(uv);
+  // bloom from mip chain
+  vec3 b=smpL(uv,3.)*.3+smpL(uv,4.)*.35+smpL(uv,5.5)*.35;
+  c+=max(b-.6,0.)*bloom*2.;
+  // volumetric god rays
+  if(rays>0.){
+    vec2 dl=(uv-rayPos)/40.; vec2 s=uv; float w=1.; vec3 acc=vec3(0.);
+    float j=h21(uv*911.+T);
+    s-=dl*j;
+    for(int i=0;i<40;i++){ s-=dl; vec3 q=smpL(s,2.); acc+=max(q-.72,0.)*w; w*=.965; }
+    c+=acc/40.*rays*4.5*vec3(1.,.96,.88);
+  }
+  // anime impact frame
+  if(impact>0.){
+    float l=dot(c,vec3(.299,.587,.114));
+    float k=smoothstep(.36,.44,l+(fbm(uv*vec2(asp,1.)*40.)-.5)*.12);
+    vec3 im=mix(vec3(.02,.0,.03),vec3(1.,.98,.95),k);
+    im=mix(im,1.-im,impInv);
+    c=mix(c,im,impact);
+  }
+  c*=tint; c+=lift; c=clamp(c,0.,1.);
+  c=mix(c,c*c*(3.-2.*c),.18);                       // filmic S-curve
+  c*=1.-vig*pow(length(dc*vec2(asp*1.2,1.))*1.35,2.6);
+  c+=(h21(uv*vec2(1080.,1920.)+fract(T*7.3)*91.)-.5)*grain;
+  c=mix(c,vec3(1.),flash); c*=fade;
+  o=vec4(c,1.);
+}`;
+
+function compile(fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name] = gl.getUniformLocation(p, info.name); }
+  return { p, u };
+}
+const PS = compile(FS_SCENE), PP = compile(FS_POST);
+const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+const fboTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, fboTex);
+gl.texStorage2D(gl.TEXTURE_2D, 8, gl.RGBA8, W, H);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+const TEX = [];
+function loadImages() {
+  return Promise.all(Array.from({ length: 14 }, (_, i) => new Promise((res, rej) => {
+    const im = new Image(); im.onload = () => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+      TEX[i] = t; res();
+    }; im.onerror = rej; im.src = `img/${String(i + 1).padStart(2, '0')}.jpg`;
+  })));
+}
+
+/* ---------- camera ---------- */
+// cam = [cx, cy, zoom, rot] in image-uv space
+const cam = (cx, cy, z, r = 0) => [cx, cy, z, r];
+const mixCam = (a, b, e) => a.map((x, i) => lerp(x, b[i], e));
+// image uv -> screen px (inverse of shader camUV)
+function img2scr(c, x, y) {
+  let qx = (x - c[0]) * ASP * c[2], qy = (y - c[1]) * c[2];
+  const s = Math.sin(c[3]), co = Math.cos(c[3]);
+  // shader: q' = rot(w)*q with GLSL mat2(c,-s,s,c) => (c*qx + s*qy, -s*qx + c*qy); inverse = transpose
+  const rx = co * qx - s * qy, ry = s * qx + co * qy;
+  return [(rx / ASP + .5) * W, (ry + .5) * H, c[2]];
+}
+const GRADE0 = [1.08, 1.06, 1.0, 0];
+
+// global beat pulse (kick from t=1.5)
+function pulse(t) { if (t < 1.5 || (t > 27.5 && t < 29.5)) return 0; const ph = (t - 1.5) % BEAT; return Math.exp(-ph * 9); }
+
+function shake(t, t0, amp, decay = 6, freq = 38) {
+  if (t < t0) return [0, 0, 0];
+  const k = amp * Math.exp(-(t - t0) * decay);
+  return [k * Math.sin((t - t0) * freq * 1.3 + 1), k * Math.cos((t - t0) * freq + 2), k * .25 * Math.sin((t - t0) * freq * .7)];
+}
+
+/* ---------- shot definitions: s = local seconds, d = shot duration ---------- */
+const SHOT = [
+  /* 1  Trophy lift — reveal through particle title */ (s, d) => {
+    const e = E.outExpo(inv(1.5, 3.1, s));
+    const c = mixCam(cam(.5, .26, 2.7, .18), cam(.5, .5, 1.06, 0), e);
+    return { cam: c, zb: (1 - e) * .28, grade: [1.12, 1.08, 1.02, .2], vis: s < 1.5 ? 0 : 1, rays: s > 1.45 ? .9 * (1 - inv(1.5, 3.4, s) * .6) : 0, rayPos: img2scr(c, .5, .28) };
+  },
+  /* 2  Tunnel walk-out */ (s, d) => {
+    const e = E.inOutSine(inv(0, d, s));
+    const c = mixCam(cam(.5, .52, 1.05), cam(.5, .44, 1.34), e);
+    return { cam: c, grade: [1.05, 1.1, 1.0, -.35], rays: .75, rayPos: img2scr(c, .5, .2) };
+  },
+  /* 3  Huddle from above — rotating */ (s, d) => {
+    const e = E.outCubic(inv(0, d, s));
+    return { cam: mixCam(cam(.5, .56, 1.55, -.26), cam(.5, .55, 1.16, .02), e), grade: [1.12, 1.08, 1.02, .35] };
+  },
+  /* 4  PSG locker room — cold & tense */ (s, d) => {
+    const e = E.inOutSine(inv(0, d, s));
+    return { cam: mixCam(cam(.47, .45, 1.06), cam(.53, .43, 1.2), e), grade: [.85, 1.12, .95, -.6] };
+  },
+  /* 5  Fans: silence vs. euphoria — lateral pan */ (s, d) => {
+    const e = E.inOutCubic(inv(0, d * .8, s));
+    const sk = shake(s, 1.0, .006, 5);
+    const c = cam(lerp(.335, .665, e) + sk[0], .5 + sk[1], 1.53, sk[2]);
+    return { cam: c, grade: [lerp(.8, 1.15, e), 1.08, 1, lerp(-.4, .2, e)] };
+  },
+  /* 6  PSG with the cup */ (s, d) => {
+    const e = E.outCubic(inv(0, d, s));
+    return { cam: mixCam(cam(.5, .55, 1.04), cam(.5, .62, 1.26), e), grade: [1.05, 1.08, 1, -.1], rays: .35, rayPos: img2scr(cam(.5, .55, 1.15), .5, .05) };
+  },
+  /* 7  Vini dribble — speed */ (s, d) => {
+    const e = E.outExpo(inv(0, d * .9, s));
+    return { cam: mixCam(cam(.56, .52, 1.42, .07), cam(.52, .5, 1.08, 0), e), zb: (1 - e) * .12, grade: [1.15, 1.1, 1.02, .1] };
+  },
+  /* 8  Vini from behind — push to goal */ (s, d) => {
+    const e = E.inQuad(inv(0, d, s));
+    return { cam: mixCam(cam(.55, .52, 1.04), cam(.62, .56, 1.42), e), zb: e * .06, grade: [1.15, 1.12, 1.0, .1] };
+  },
+  /* 9  Corner-flag celebration */ (s, d) => {
+    const e = E.outCubic(inv(0, d, s));
+    const c = mixCam(cam(.5, .4, 1.38, -.04), cam(.5, .5, 1.05, 0), e);
+    return { cam: c, grade: [1.12, 1.08, 1.03, .25], rays: .55, rayPos: img2scr(c, .2, .06) };
+  },
+  /* 10 Vini & Mbappé */ (s, d) => {
+    const e = E.inOutSine(inv(0, d, s));
+    const sk = shake(s, 0, .004, 2);
+    return { cam: mixCam(cam(.5, .45, 1.07), cam(.52, .38, 1.24), e).map((x, i) => x + (i < 2 ? sk[i] : i == 3 ? sk[2] : 0)), grade: [1.12, 1.08, 1.02, .15] };
+  },
+  /* 11 Bayern watching TV — push into the screen */ (s, d) => {
+    const e = E.inOutSine(inv(0, d, s));
+    return { cam: mixCam(cam(.45, .5, 1.05), cam(.6, .4, 1.35), e), grade: [1.0, 1.1, .95, -.3] };
+  },
+  /* 12 Mbappé strike vs Bayern — impact */ (s, d) => {
+    const pre = E.inQuad(inv(0, .5, s));
+    const e = E.outExpo(inv(.5, 1.9, s));
+    const sk = shake(s, .5, .022, 4.5);
+    const c0 = mixCam(cam(.45, .62, 1.5), cam(.52, .6, 1.62), pre);
+    const c = mixCam(c0, cam(.55, .48, 1.07), e);
+    c[0] += sk[0]; c[1] += sk[1]; c[3] += sk[2] * 2;
+    return { cam: c, zb: s > .5 ? (1 - e) * .2 : pre * .05, grade: [1.15, 1.1, 1.02, .05] };
+  },
+  /* 13 The coach & the scoreboard */ (s, d) => {
+    const e = E.inOutSine(inv(0, d, s));
+    return { cam: mixCam(cam(.52, .47, 1.07), cam(.55, .43, 1.15), e), grade: [1.1, 1.08, 1.0, 0] };
+  },
+  /* 14 THE UCL AWAITS — vortex spin-in */ (s, d) => {
+    const e = E.outExpo(inv(0, 1.6, s));
+    const r = TAU * Math.pow(1 - e, 2);
+    const late = E.inOutSine(inv(1.6, d, s));
+    const c = cam(.5, .5 - late * .02, lerp(3.6, 1.05, e) + late * .12, r);
+    return { cam: c, zb: (1 - e) * .35, grade: [1.1, 1.08, 1.02, .1], rays: .15 + .35 * inv(.8, 2.2, s), rayPos: img2scr(c, .5, .43) };
+  },
+];
+
+/* ---------- transitions between shot i and i+1 ---------- */
+// mode, half-width h (s), optional modifier mutating states A/B and post
+const TR = [
+  null, // replaced below (zoom-through)
+  { mode: 0, h: .2, mod(p, A, B) { A.cam[1] += E.inQuad(p) * .45; A.db = [0, p * .16]; B.cam[1] -= E.inQuad(1 - p) * .45; B.db = [0, (1 - p) * .16]; } },
+  { mode: 1, h: .45, tc: [.5, .55] },
+  { mode: 2, h: .22 },
+  { mode: 3, h: .35 },
+  { mode: 4, h: .38, tc: [.5, .6] },
+  { mode: 0, h: .16, mod(p, A, B) { A.cam[0] += E.inQuad(p) * .55; A.db = [p * .14, 0]; B.cam[0] -= E.inQuad(1 - p) * .55; B.db = [(1 - p) * .14, 0]; } },
+  { mode: 0, h: .1 },   // hard cut w/ anime impact frame
+  { mode: 5, h: .35 },
+  { mode: 7, h: .38 },
+  { mode: 0, h: .38, mod(p, A, B) { const e = E.inExpo(p); A.cam = mixCam(A.cam, cam(.793, .293, 7), e); A.zb = (A.zb || 0) + e * .3; const f = E.outExpo(p); B.cam[2] *= lerp(2.6, 1, f); B.zb = (B.zb || 0) + (1 - f) * .45; } },
+  { mode: 2, h: .25 },
+  { mode: 8, h: .35, tc: [.5, .5] },
+];
+// first transition: zoom through the trophy into the tunnel light
+TR[0] = { mode: 0, h: .32, mod(p, A, B) { const e = E.inExpo(p); A.cam = mixCam(A.cam, cam(.5, .3, 5.5), e); A.zb = (A.zb || 0) + e * .4; const f = E.outExpo(p); B.cam[2] *= lerp(3, 1, f); B.cam[1] = lerp(.25, B.cam[1], f); B.zb = (B.zb || 0) + (1 - f) * .5; } };
+
+/* ---------- 2D overlay canvas ---------- */
+const out = document.getElementById('out');
+const ctx = out.getContext('2d');
+function makeSprite(r, stops) {
+  const c = document.createElement('canvas'); c.width = c.height = r * 2;
+  const x = c.getContext('2d'); const g = x.createRadialGradient(r, r, 0, r, r, r);
+  stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, r * 2, r * 2); return c;
+}
+const SP_GOLD = makeSprite(32, [[0, 'rgba(255,250,230,1)'], [.18, 'rgba(255,215,120,.9)'], [.5, 'rgba(255,170,40,.25)'], [1, 'rgba(255,140,0,0)']]);
+const SP_WHITE = makeSprite(32, [[0, 'rgba(255,255,255,1)'], [.25, 'rgba(220,235,255,.6)'], [1, 'rgba(150,190,255,0)']]);
+const SP_BLUE = makeSprite(64, [[0, 'rgba(120,170,255,.5)'], [1, 'rgba(40,80,255,0)']]);
+const SP_PINK = makeSprite(32, [[0, 'rgba(255,240,250,1)'], [.25, 'rgba(255,90,170,.7)'], [1, 'rgba(255,0,120,0)']]);
+
+/* particle typography */
+let TXT = [];
+function buildText() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '900 250px "Inter Display"'; x.fillText('HALA', W / 2, 820);
+  x.font = '900 196px "Inter Display"'; x.fillText('MADRID', W / 2, 1040);
+  const d = x.getImageData(0, 0, W, H).data; const R = rng(7); const pts = [];
+  for (let y = 0; y < H; y += 6) for (let xx = 0; xx < W; xx += 6) if (d[(y * W + xx) * 4 + 3] > 128) {
+    const a = R() * TAU, rad = 900 + R() * 900;
+    pts.push({ tx: xx + (R() - .5) * 2, ty: y + (R() - .5) * 2, sx: W / 2 + Math.cos(a) * rad, sy: H / 2 + Math.sin(a) * rad, spin: (R() - .5) * 5, del: R() * .45 + (xx / W) * .2, ex: (R() - .5) * 2400 + (xx - W / 2) * 2.2, ey: (R() - .5) * 2400 + (y - H / 2) * 2.2 - 400, gold: y < 1150 ? R() < .85 : false, sz: .35 + R() * .4 });
+  }
+  TXT = pts;
+}
+function drawParticleText(t) {
+  if (t > 2.6) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of TXT) {
+    let x, y, a = 1, sz = p.sz;
+    if (t < 1.5) {
+      const k = E.outCubic(inv(p.del, p.del + .85, t));
+      const ang = p.spin * (1 - k);
+      const dx = p.sx - p.tx, dy = p.sy - p.ty;
+      const cs = Math.cos(ang), sn = Math.sin(ang);
+      x = p.tx + (dx * cs - dy * sn) * (1 - k); y = p.ty + (dx * sn + dy * cs) * (1 - k);
+      a = .25 + k * .75;
+      if (k >= 1) { const sh = Math.sin(t * 30 + p.tx * .05) * .5 + .5; sz *= 1 + sh * .4 * inv(1.1, 1.45, t); }
+      sz *= 1 + .8 * inv(1.35, 1.5, t);
+    } else {
+      const u = t - 1.5;
+      const dr = (1 - Math.exp(-u * 3.2)) / 3.2;
+      x = p.tx + p.ex * dr; y = p.ty + p.ey * dr + 900 * u * u;
+      a = 1 - inv(0, 1.1, u); sz *= 1.2;
+    }
+    if (a <= 0) continue;
+    ctx.globalAlpha = a;
+    const s = 64 * sz; ctx.drawImage(p.gold ? SP_GOLD : SP_WHITE, x - s / 2, y - s / 2, s, s);
+  }
+  ctx.restore();
+}
+
+/* confetti */
+const CONF = (() => { const R = rng(11); return Array.from({ length: 260 }, () => ({ x: R() * W, y0: -R() * H * 1.4 - 40, vy: 260 + R() * 420, sw: 30 + R() * 90, sf: 1 + R() * 3, sp: 4 + R() * 10, ph: R() * TAU, w: 10 + R() * 14, h: 5 + R() * 6, col: R() < .7 ? (R() < .5 ? '#ffd35a' : '#f6b72a') : (R() < .5 ? '#ffffff' : '#ff5fae') })); })();
+function drawConfetti(t, t0, alpha = 1, palette) {
+  const u = t - t0; if (u < 0 || alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  for (const c of CONF) {
+    const y = c.y0 + c.vy * u; if (y > H + 40 || y < -40) continue;
+    const x = c.x + Math.sin(u * c.sf + c.ph) * c.sw;
+    const flip = Math.cos(u * c.sp + c.ph);
+    ctx.setTransform(1, 0, 0, 1, x, y); ctx.rotate(u * c.sp * .5 + c.ph); ctx.scale(1, flip);
+    ctx.fillStyle = palette ? palette(c) : c.col; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+  }
+  ctx.restore();
+}
+
+/* sparks burst */
+function drawSparks(t, t0, x0, y0, n = 90, seed = 3, pal = ['255,240,200', '255,190,80', '255,120,40'], power = 1) {
+  const u = t - t0; if (u < 0 || u > 1.2) return;
+  const R = rng(seed);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const a = R() * TAU, sp = (500 + R() * 1700) * power, life = .45 + R() * .7, col = pal[(R() * pal.length) | 0];
+    if (u > life) continue;
+    const k = (1 - Math.exp(-u * 4)) / 4;
+    const x = x0 + Math.cos(a) * sp * k, y = y0 + Math.sin(a) * sp * k + 700 * u * u;
+    const vx = Math.cos(a) * sp * Math.exp(-u * 4), vy = Math.sin(a) * sp * Math.exp(-u * 4) + 1400 * u;
+    const al = 1 - u / life;
+    ctx.strokeStyle = `rgba(${col},${al})`; ctx.lineWidth = 2 + 3 * al;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - vx * .035, y - vy * .035); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* anime speed lines */
+function drawSpeedLines(t, cx, cy, amt, seed = 1) {
+  if (amt <= 0) return;
+  const f = Math.floor(t * 24); const R = rng(seed * 1000 + f);
+  ctx.save(); ctx.globalAlpha = amt; ctx.fillStyle = '#fff';
+  for (let i = 0; i < 110; i++) {
+    const a = R() * TAU; const r0 = 560 + R() * 520; const len = 600 + R() * 900; const w = (R() * .012 + .003);
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+    ctx.lineTo(cx + Math.cos(a - w) * (r0 + len), cy + Math.sin(a - w) * (r0 + len));
+    ctx.lineTo(cx + Math.cos(a + w) * (r0 + len), cy + Math.sin(a + w) * (r0 + len));
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* floating dust / bokeh */
+function drawDust(t, n, seed, alpha, sprite = SP_WHITE, rise = 30) {
+  const R = rng(seed);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const x = R() * W + Math.sin(t * (.3 + R()) + i) * 40, y = ((R() * H - t * rise * (0.5 + R())) % H + H) % H;
+    const s = 8 + R() * 40, tw = .5 + .5 * Math.sin(t * (1 + R() * 3) + i);
+    ctx.globalAlpha = alpha * tw * (.3 + R() * .7);
+    ctx.drawImage(sprite, x - s / 2, y - s / 2, s, s);
+  }
+  ctx.restore();
+}
+
+/* anamorphic lens flare */
+function drawFlare(x, y, amt, hue = '150,190,255') {
+  if (amt <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(x - 900, 0, x + 900, 0);
+  g.addColorStop(0, `rgba(${hue},0)`); g.addColorStop(.5, `rgba(${hue},${.55 * amt})`); g.addColorStop(1, `rgba(${hue},0)`);
+  ctx.fillStyle = g; ctx.fillRect(x - 900, y - 3, 1800, 6);
+  ctx.globalAlpha = .7 * amt; ctx.drawImage(SP_WHITE, x - 90, y - 90, 180, 180);
+  // ghosts mirrored through centre
+  const dx = W / 2 - x, dy = H / 2 - y;
+  [[.6, 70, .18], [1.3, 40, .25], [1.7, 120, .1], [2.0, 26, .3]].forEach(([k, s, a]) => {
+    ctx.globalAlpha = a * amt; ctx.drawImage(SP_BLUE, x + dx * k - s, y + dy * k - s, s * 2, s * 2);
+  });
+  ctx.restore();
+}
+
+/* kinetic "GOLAZO" slam */
+function drawSlam(t, t0, word, y) {
+  const u = t - t0; if (u < 0 || u > 2.2) return;
+  const inK = E.outBack(inv(0, .18, u));
+  const outK = inv(1.75, 2.05, u);
+  const sc = lerp(3.2, 1, inK) * (1 + u * .04);
+  const jit = u < .35 ? (hash(Math.floor(t * 30)) - .5) * 26 : 0;
+  ctx.save();
+  ctx.translate(W / 2 + jit, y + jit * .5); ctx.transform(1, 0, -.2, 1, 0, 0); ctx.scale(sc, sc);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 210px "Inter Display"';
+  ctx.globalAlpha = clamp(inK * 1.5) * (1 - outK);
+  if (outK > 0) { ctx.beginPath(); ctx.rect(-W, -200, W * 2 * (1 - outK) , 400); ctx.clip(); }
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = 'rgba(255,40,140,.85)'; ctx.fillText(word, -10, 4);
+  ctx.fillStyle = 'rgba(40,200,255,.85)'; ctx.fillText(word, 10, -4);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.lineWidth = 14; ctx.strokeStyle = '#0a0a18'; ctx.strokeText(word, 0, 0);
+  ctx.fillStyle = '#fff'; ctx.fillText(word, 0, 0);
+  // speed streak under
+  ctx.globalAlpha *= .9; ctx.fillStyle = '#ffd35a'; ctx.fillRect(-380 * inK, 112, 760 * inK, 12);
+  ctx.restore();
+}
+
+/* scoreboard neon sweeps */
+const ROWS = [.129, .218, .307, .395, .483, .573, .663];
+function drawScoreboard(t, s, c) {
+  let count = 0;
+  ROWS.forEach((ry, i) => {
+    const t0 = .15 + i * .3; const u = s - t0; if (u < 0) return;
+    count = i + 1;
+    const [x0, y0] = img2scr(c, .515, ry - .043), [x1, y1] = img2scr(c, .99, ry + .043);
+    const w = x1 - x0, h = y1 - y0;
+    // sweep
+    const sw = inv(0, .35, u);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x0, y0, w, h, h / 2); ctx.clip();
+    if (sw < 1) {
+      const gx = x0 + w * E.outCubic(sw);
+      const g = ctx.createLinearGradient(gx - 220, 0, gx + 40, 0);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.8, 'rgba(220,255,230,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+    }
+    ctx.restore();
+    // neon outline flash
+    const fl = Math.exp(-u * 3.5) + .25 + .1 * Math.sin(t * 8 + i);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = `rgba(80,255,140,${clamp(fl)})`; ctx.lineWidth = 5; ctx.shadowColor = 'rgba(60,255,120,1)'; ctx.shadowBlur = 30;
+    ctx.beginPath(); ctx.roundRect(x0, y0, w, h, h / 2); ctx.stroke();
+    // check tick
+    const tk = E.outBack(inv(.12, .4, u));
+    if (tk > 0) {
+      ctx.shadowBlur = 18; ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(160,255,190,1)';
+      const cx = x0 - 6, cy = y0 + h / 2;
+      ctx.beginPath(); ctx.arc(cx, cy, 26 * tk, 0, TAU); ctx.fillStyle = 'rgba(20,120,60,.9)'; ctx.globalCompositeOperation = 'source-over'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx - 11 * tk, cy); ctx.lineTo(cx - 3 * tk, cy + 9 * tk); ctx.lineTo(cx + 13 * tk, cy - 10 * tk); ctx.stroke();
+    }
+    ctx.restore();
+  });
+  if (count) {
+    const pop = E.outBack(inv(.15 + (count - 1) * .3, .15 + (count - 1) * .3 + .25, s));
+    const [bx, by] = img2scr(c, .78, .83);
+    ctx.save(); ctx.translate(bx, by); ctx.scale(.85 + .15 * pop, .85 + .15 * pop);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = 'rgba(40,255,120,.9)'; ctx.shadowBlur = 40;
+    ctx.fillStyle = '#eafff0'; ctx.font = '900 200px "Inter Display"'; ctx.fillText(`${count}/7`, 0, 0);
+    ctx.shadowBlur = 16; ctx.font = '700 46px "JetBrains Mono"'; ctx.fillStyle = '#7dffaa'; ctx.fillText('VICTOIRES', 0, 64);
+    ctx.restore();
+  }
+}
+
+/* final twinkle stars */
+function drawTwinkles(t, s, c) {
+  const R = rng(99); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 40; i++) {
+    const a = R() * TAU, r = .1 + R() * .25; const [x, y] = img2scr(c, .5 + Math.cos(a) * r * .9, .43 + Math.sin(a) * r * .5);
+    const tw = Math.pow(Math.max(0, Math.sin(s * (2 + R() * 4) + R() * 10)), 6) * inv(1.2, 1.8, s);
+    if (tw <= 0) continue; const sz = 30 + R() * 50;
+    ctx.globalAlpha = tw; ctx.drawImage(SP_WHITE, x - sz / 2, y - sz / 2, sz, sz);
+    ctx.fillStyle = `rgba(255,255,255,${tw})`; ctx.fillRect(x - sz, y - 1, sz * 2, 2); ctx.fillRect(x - 1, y - sz, 2, sz * 2);
+  }
+  ctx.restore();
+}
+
+/* light leak */
+function drawLeak(t, amt, hue = '255,120,60') {
+  if (amt <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  const x = W * (.2 + .6 * Math.sin(t * .7)), y = H * (.3 + .4 * Math.cos(t * .5));
+  const g = ctx.createRadialGradient(x, y, 0, x, y, 1100);
+  g.addColorStop(0, `rgba(${hue},${.75 * amt})`); g.addColorStop(1, `rgba(${hue},0)`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+
+/* HUD: chapter ticks + timecode, thin & elegant */
+function drawHUD(t, idx) {
+  const a = inv(1.6, 2.2, t) * (1 - inv(32.2, 32.7, t));
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a * .85;
+  const n = 14, x0 = 90, x1 = W - 90, y = 74;
+  for (let i = 0; i < n; i++) {
+    const x = lerp(x0, x1, i / (n - 1));
+    const on = i <= idx; ctx.fillStyle = on ? '#fff' : 'rgba(255,255,255,.35)';
+    const k = i == idx ? 1 + .6 * pulse(t) : 1; ctx.fillRect(x - 2, y - 10 * k, 4, 20 * k);
+  }
+  const prog = (t - START[idx]) / DURS[idx];
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(x0, y + 22, (lerp(x0, x1, (idx + clamp(prog)) / (n - 1)) - x0), 2);
+  ctx.font = '600 26px "JetBrains Mono"'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
+  ctx.fillText(`UCL · ${String(idx + 1).padStart(2, '0')}/14`, x0, y + 66);
+  ctx.textAlign = 'right'; const tt = t.toFixed(2).padStart(5, '0'); ctx.fillText(`00:${tt}`, x1, y + 66);
+  ctx.restore();
+}
+
+/* ---------- frame state ---------- */
+function shotState(i, t) {
+  const s = t - START[i], d = DURS[i];
+  const st = SHOT[i](s, d);
+  st.cam = st.cam.slice(); st.zb = st.zb || 0; st.db = st.db || [0, 0]; st.grade = st.grade || GRADE0;
+  st.cam[2] *= 1 + .018 * pulse(t);
+  st.s = s; st.d = d;
+  return st;
+}
+function activeShot(t) { let i = 0; while (i < 13 && t >= START[i + 1]) i++; return i; }
+
+function setScene(A, B, mode, p, tc, t) {
+  gl.useProgram(PS.p); const u = PS.u;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TEX[A.idx]); gl.uniform1i(u.tA, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, TEX[(B || A).idx]); gl.uniform1i(u.tB, 1);
+  for (const [k, S] of [['A', A], ['B', B || A]]) {
+    gl.uniform4fv(u['c' + k], S.cam); gl.uniform1f(u['zb' + k], S.zb); gl.uniform2fv(u['db' + k], S.db);
+    const g = S.grade.slice(); g[2] *= (S.vis ?? 1); gl.uniform4fv(u['g' + k], g);
+  }
+  gl.uniform1i(u.mode, mode); gl.uniform1f(u.p, p); gl.uniform1f(u.T, t);
+  gl.uniform2fv(u.tc, tc || [.5, .5]); gl.uniform1f(u.asp, ASP);
+}
+
+window.frame = function (t) {
+  const i = activeShot(t);
+  let A = shotState(i, t); A.idx = i;
+  let B = null, mode = -1, p = 0, tr = null, trIdx = -1;
+  // transition window?
+  if (i < 13 && t > START[i + 1] - TR[i].h) { trIdx = i; }
+  else if (i > 0 && t < START[i] + TR[i - 1].h) { trIdx = i - 1; }
+  if (trIdx >= 0) {
+    tr = TR[trIdx];
+    const b = START[trIdx + 1];
+    p = clamp((t - (b - tr.h)) / (2 * tr.h));
+    A = shotState(trIdx, t); A.idx = trIdx;
+    B = shotState(trIdx + 1, t); B.idx = trIdx + 1;
+    if (tr.mod) tr.mod(p, A, B);
+    mode = tr.mode;
+  }
+  const dom = (B && p >= .5) ? B : A;   // dominant shot for overlays/post
+
+  /* ---- post params ---- */
+  const P = { ab: .004, bloom: .4, rays: dom.rays || 0, rayPos: dom.rayPos ? [dom.rayPos[0] / W, dom.rayPos[1] / H] : [.5, .3], impact: 0, impInv: 0, flash: 0, fade: 1, grain: .045, vig: .55, tint: [1, 1, 1], lift: 0 };
+  if (B) { const s = Math.sin(p * PI); P.ab += .02 * s; }
+  P.ab += .006 * pulse(t);
+  // intro flash at the particle explosion
+  P.flash += Math.exp(-Math.max(0, t - 1.5) * 7) * (t >= 1.5 ? .9 : 0);
+  // impact frame on the cut 8 -> 9
+  const cut89 = START[8];
+  if (t >= cut89 - .0001 && t < cut89 + .1) { P.impact = 1; P.impInv = t < cut89 + .034 ? 1 : 0; }
+  P.flash += t >= cut89 ? Math.exp(-(t - cut89) * 9) * .5 : 0;
+  // goal impact (shot 12, s=.5)
+  const goal = START[11] + .5;
+  if (t >= goal && t < goal + .1) { P.impact = 1; P.impInv = t < goal + .034 ? 0 : 1; }
+  if (t >= goal) { P.flash += Math.exp(-(t - goal) * 8) * .35; P.ab += .05 * Math.exp(-(t - goal) * 4); }
+  // zoom-through flashes
+  if (trIdx === 0 || trIdx === 10) P.flash += Math.pow(Math.sin(p * PI), 8) * .45;
+  if (trIdx === 12) P.flash += Math.pow(Math.sin(p * PI), 4) * .6;
+  // drop on final shot
+  const fin = START[13];
+  if (t >= fin) P.flash += Math.exp(-(t - fin) * 6) * .35;
+  // build-up desaturation tension during last bar of scoreboard
+  // ending
+  if (t > 32.3) P.fade = 1 - E.inCubic(inv(32.3, 33, t));
+  P.rays = Math.max(P.rays, 0);
+  if (i === 3 || (B && B.idx === 3)) P.tint = [.95, 1, 1.08];
+
+  /* ---- GL render ---- */
+  gl.viewport(0, 0, W, H);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  setScene(A, B, mode, p, tr && tr.tc, t);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.useProgram(PP.p); const u = PP.u;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.uniform1i(u.S, 0);
+  for (const k of ['ab', 'bloom', 'rays', 'impact', 'impInv', 'flash', 'fade', 'grain', 'vig', 'lift']) gl.uniform1f(u[k], P[k]);
+  gl.uniform1f(u.T, t); gl.uniform1f(u.asp, ASP); gl.uniform2fv(u.rayPos, P.rayPos); gl.uniform3fv(u.tint, P.tint);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  /* ---- composite + overlays ---- */
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(glc, 0, 0);
+  const di = dom.idx, ds = t - START[di], dc = dom.cam;
+  const fadeOv = P.fade;
+  ctx.globalAlpha = 1;
+
+  // intro: dark stage with breathing bokeh before the reveal
+  if (t < 1.6) { drawDust(t, 40, 5, .5 * (1 - inv(1.4, 1.6, t)), SP_BLUE, 60); }
+  drawParticleText(t);
+  // shot overlays
+  if (di === 0) { drawConfetti(t, 1.5, 1); const [fx, fy] = img2scr(dc, .5, .2); drawFlare(fx, fy, .8 * inv(1.5, 2, t)); }
+  if (di === 1) { drawDust(t, 70, 21, .55, SP_WHITE, 25); const [fx, fy] = img2scr(dc, .5, .19); drawFlare(fx, fy, .9); }
+  if (di === 2) { const [hx, hy] = img2scr(dc, .5, .56); drawSparks(t, START[2] + .2, hx, hy, 120, 9, ['255,255,255', '255,210,120', '255,110,170'], 1.1); }
+  if (di === 4) { const [x, y] = img2scr(dc, .75, .2); drawSparks(t, START[4] + 1.0, x, y, 60, 12, ['255,255,255', '255,220,140'], .7); }
+  if (di === 5) { drawConfetti(t, START[5] - .5, .9, c => c.col === '#ff5fae' ? '#e3263d' : c.col === '#ffffff' ? '#ffffff' : (c.col === '#ffd35a' ? '#1d3d9e' : '#ffd35a')); }
+  if (di === 6) { const [x, y] = img2scr(dc, .55, .45); drawSpeedLines(t, x, y, .45 * (1 - inv(0, 1.6, ds)) + .12, 7); }
+  if (di === 7) { const [x, y] = img2scr(dc, .6, .55); drawSpeedLines(t, x, y, .15 + .4 * inv(0, 2, ds), 8); }
+  if (di === 8) { drawConfetti(t, START[8] - .3, .8); const [fx, fy] = img2scr(dc, .17, .05); drawFlare(fx, fy, .9); }
+  if (di === 9) { drawDust(t, 30, 33, .35, SP_PINK, 40); }
+  if (di === 11) {
+    const [bx, by] = img2scr(dc, .935, .24); drawSparks(t, goal, bx, by, 140, 4, ['255,255,255', '200,230,255', '255,210,120'], 1.3);
+    const [fx, fy] = img2scr(dc, .58, .52); drawSparks(t, goal, fx, fy, 60, 5, ['255,240,200', '255,180,80'], .8);
+    drawSpeedLines(t, bx, by, .35 * Math.exp(-Math.max(0, t - goal) * 2.5) * (t >= goal ? 1 : 0), 12);
+    drawSlam(t, goal + .05, 'GOLAZO', H * .84);
+  }
+  if (di === 12) drawScoreboard(t, ds, dc);
+  if (di === 13) {
+    drawTwinkles(t, ds, dc); drawConfetti(t, START[13] + .2, .85);
+    const [fx, fy] = img2scr(dc, .5, .43); drawFlare(fx, fy, .6 * inv(1, 2, ds), '255,120,180');
+    drawSparks(t, START[13] + 1.55, fx, fy, 160, 77, ['255,255,255', '255,90,170', '255,210,120'], 1.4);
+  }
+  if (trIdx === 9) drawLeak(t, Math.sin(p * PI) * .8);
+  if (trIdx === 4) drawLeak(t, Math.sin(p * PI) * .5, '90,140,255');
+  drawHUD(t, di);
+  if (fadeOv < 1) { ctx.globalAlpha = 1 - fadeOv; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  return true;
+};
+
+window.grab = (q = .93) => out.toDataURL('image/jpeg', q);
+window.ready = (async () => {
+  await document.fonts.load('900 200px "Inter Display"');
+  await document.fonts.load('600 40px "JetBrains Mono"');
+  await document.fonts.load('700 40px "JetBrains Mono"');
+  await loadImages(); buildText();
+  return true;
+})();
+
+// live preview when opened in a browser (not during render)
+if (!navigator.webdriver) window.ready.then(() => { const t0 = performance.now(); const loop = () => { window.frame(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); });
+</script>
+</body>
+</html>
