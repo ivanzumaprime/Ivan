@@ -17,9 +17,23 @@ WebGL2 à partir des 15 illustrations de `source/`.
        couches plus proches reconstruites par LaMa, disparité propre à chaque couche ;
      - couches spéciales : filet et traînée du ballon (scène 13) extraits par clé de luminance,
        panneaux de score (scène 14) en plans rigides, écran TV (scène 12) en plan 3D.
-2. **Rendu (JavaScript/WebGL2, `engine/`)**
-   - chaque couche est un maillage dense déplacé par sa carte de profondeur, vu par une caméra
-     perspective 3D (orbites, travellings, contre-plongées, rotations) ;
+2. **Animation procédurale (JavaScript, `engine/anim.js`, `engine/scenes.js`, `engine/timeline.js`)**
+   - tout est une fonction continue du temps en **secondes** ; la timeline ne connaît que les durées
+     du storyboard (3,6 s, 1,6 s, …, 3 s = 32,5 s) ;
+   - caméras = *rigs* procéduraux : `Rig.orbit` (pivot qui glisse sur une spline, angles/distance/focale/
+     ouverture/mise au point en courbes C1) et `Rig.fly` (trajectoire 3D explicite de l'œil) ;
+   - trajectoires : splines Catmull-Rom centripètes converties en segments de Bézier cubiques,
+     reparamétrées à l'abscisse curviligne (vitesse constante le long de la courbe) ; la progression
+     est une courbe d'Hermite monotone (Fritsch–Carlson) : aucune vitesse nulle aux points de passage ;
+   - accélérations : `cubic-bezier` façon CSS (cine, whip, land, push…) ; caméra portée par bruit
+     fractal ; secousses amorties à l'impact (frappe et filet en scène 13) ;
+   - transitions synchronisées : chaque raccord pilote les **deux** caméras par un même geste
+     (travelling avant à travers le raccord, whip pan, roulis continu de la spirale, bascule vers le
+     plafond…), en plus du fondu motivé par l'image (lumière, ombre, portails géométriques) ;
+   - la cadence 60 i/s n'existe que dans l'exportateur, qui échantillonne t = i / 60.
+3. **Rendu (WebGL2, `engine/engine.js`, `engine/shaders.js`)**
+   - chaque couche est un maillage dense déplacé par sa carte de profondeur, vu par la caméra
+     perspective 3D du rig ;
    - shaders : reflets métalliques dépendant de la caméra et balayage lumineux sur les trophées,
      drapeaux animés (onde de tissu + ombrage des plis), filet qui ondule à l'impact, vol du ballon,
      lueur des panneaux, trame RVB de l'écran ;
@@ -38,8 +52,8 @@ python3 prep/upscale.py source $WORK/up2x
 python3 prep/segment.py source $WORK/masks
 python3 prep/depth.py $WORK/depth source/*.png
 python3 prep/build_layers.py 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15   # -> assets/
-node engine/render.js video ucl_awaits.mp4                          # 1950 images
-node engine/render.js stills qa/ 0 100 200                          # images de contrôle
+node engine/render.js video ucl_awaits.mp4                          # 32,5 s échantillonnées à 60 i/s
+node engine/render.js stills qa/ 1.5 7.2 30:32.5:0.25               # images de contrôle (secondes)
 ```
 
 ## Contrôle qualité effectué
@@ -59,6 +73,7 @@ toutes les 12 images. Défauts trouvés et corrigés pendant l'itération :
 - **Ouverture des tunnels** (scènes 2, 11) : le stade vu par l'ouverture était estimé *devant* les
   joueurs → fond forcé à l'infini et prolongé par diffusion douce au lieu d'être halluciné.
 - **Zones hors reconstruction** : passe de remplissage par mipmaps (jamais de noir).
+- Masque de l'ouverture du tunnel (scène 11) redessiné : SAM avait capturé le maillot de Mbappé.
 - Caméras recalées (angles ≤ ~12°, trajectoires à œil explicite dans les tunnels, orbite inversée en
   scène 8 pour réellement contourner le défenseur, scène 15 centrée dans le cercle).
 
