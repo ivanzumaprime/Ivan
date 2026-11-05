@@ -53,40 +53,5 @@ const E = {
   inExpo: (u) => u <= 0 ? 0 : Math.pow(2, 10 * u - 10),
 };
 
-// Keyframe track: keys = [{t, ...numericFields | arrays, e:'easeName'}]
-// Catmull-Rom through the keys (time-aware tangents); a segment's 'e' remaps its local time.
-function track(keys, t) {
-  const n = keys.length;
-  if (t <= keys[0].t) return extrap(keys, 0, t);
-  if (t >= keys[n - 1].t) return extrap(keys, n - 1, t);
-  let i = 0; while (i < n - 2 && t > keys[i + 1].t) i++;
-  const k0 = keys[Math.max(0, i - 1)], k1 = keys[i], k2 = keys[i + 1], k3 = keys[Math.min(n - 1, i + 2)];
-  const ease = E[k1.e || 'lin'];
-  const u = ease((t - k1.t) / (k2.t - k1.t));
-  const out = {};
-  for (const f in k1) {
-    if (f === 't' || f === 'e') continue;
-    const v1 = k1[f], v2 = k2[f] ?? v1, v0 = k0[f] ?? v1, v3 = k3[f] ?? v2;
-    if (Array.isArray(v1)) out[f] = v1.map((_, j) => hermite(v0[j], v1[j], v2[j], v3[j], k0.t, k1.t, k2.t, k3.t, u, k1.e));
-    else if (typeof v1 === 'number') out[f] = hermite(v0, v1, v2, v3, k0.t, k1.t, k2.t, k3.t, u, k1.e);
-    else out[f] = v1;
-  }
-  return out;
-}
-function hermite(p0, p1, p2, p3, t0, t1, t2, t3, u, e) {
-  // eased segments: straight interpolation with the easing curve (so 'in' really arrives fast, 'out' leaves fast)
-  if (e && e !== 'lin') return p1 + (p2 - p1) * u;
-  const dt = t2 - t1;
-  const m1 = (t2 - t0) > 1e-6 ? (p2 - p0) / (t2 - t0) * dt : 0;
-  const m2 = (t3 - t1) > 1e-6 ? (p3 - p1) / (t3 - t1) * dt : 0;
-  const u2 = u * u, u3 = u2 * u;
-  return (2 * u3 - 3 * u2 + 1) * p1 + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * p2 + (u3 - u2) * m2;
-}
-function extrap(keys, i, t) {
-  const o = {};
-  for (const f in keys[i]) if (f !== 't' && f !== 'e') o[f] = Array.isArray(keys[i][f]) ? keys[i][f].slice() : keys[i][f];
-  return o;
-}
-
 // deterministic hash
 function hash(n) { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }

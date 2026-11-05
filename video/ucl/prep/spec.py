@@ -222,4 +222,7 @@ CORNER_CLOTH = [(95, 512), (124, 515), (146, 742), (108, 778), (95, 790), (52, 8
 CFG[9] = {"extra_masks": {"corner": lambda o, H, W: o["corner"] | _poly(CORNER_CLOTH, H, W)}}
 
 CFG[2] = {"bg_fill": "pushpull", "bg_dilate": 3}
-CFG[11] = {"bg_fill": "pushpull", "bg_dilate": 3}
+OPEN11 = [(360, 392), (560, 380), (700, 372), (812, 385), (812, 760), (700, 790), (560, 800), (330, 800), (325, 700), (355, 560)]
+CFG[11] = {"bg_fill": "pushpull", "bg_dilate": 3,
+           # SAM latched onto Mbappe's shirt: the tunnel mouth is drawn by hand, players excluded
+           "extra_masks": {"opening": lambda o, H, W: _poly(OPEN11, H, W) & ~(o["vini"] | o["mbap"] | o["bell"] | o["valv"])}}

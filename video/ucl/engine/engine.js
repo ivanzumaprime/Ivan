@@ -387,41 +387,50 @@ class SceneRT {
     const z = this.z(dn);
     return [(px / this.W - 0.5) * 2 * this.tanX * z, (0.5 - py / this.H) * 2 * this.tanY * z, -z];
   }
+  // continuous camera: the scene's procedural rig evaluated at time t, plus the synchronized transition
+  // offsets injected by the timeline (both are pure functions of time -> motion blur sees the true motion)
   camAt(t) {
-    if (!this._keys) this._keys = this.def.keys(this);
-    const k = track(this._keys, t);
-    if (this.def.camMod) this.def.camMod(k, t, this);
+    if (!this._rig) this._rig = this.def.camera(this);
+    const k = this._rig(t);
+    const o = this.camOffset ? this.camOffset(t) : null;
+    if (o) k.off = o;
     return k;
   }
   fxAt(t) { return this.def.fx ? this.def.fx(t, this) : {}; }
-  // camera parameters -> matrices. p: {T:[px,py,dn], d, yaw, pitch, roll, fov, ap, f:[px,py,dn], sx, sy}
+  // rig output -> matrices. p: {eyeW, tgtW, roll, fov, ap, fW, off: {push, dyaw, dpitch, droll, dfov, lift}}
   cam(p) {
-    const T = this.unproj(p.T[0], p.T[1], p.T[2]);
-    const yaw = (p.yaw || 0) * Math.PI / 180, pitch = (p.pitch || 0) * Math.PI / 180, roll = (p.roll || 0) * Math.PI / 180;
-    const dir = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
-    const zT = -T[2];
-    let d = (p.d !== undefined ? p.d : 1) * zT;
-    let eye = M.add(T, M.mul(dir, d));
-    if (p.E) { eye = [p.E[0], p.E[1], -p.E[2]]; d = M.len(M.sub(T, eye)); }
-    const fwd = M.norm(M.sub(T, eye));
+    const T = p.tgtW;
+    let eye = p.eyeW.slice();
+    const off = p.off || {};
+    let fwd = M.norm(M.sub(T, eye));
+    const zT = Math.max(0.5, -T[2]);
+    // transition offsets: dolly along the view axis, then rotate the view about the eye
+    if (off.push) eye = M.add(eye, M.mul(fwd, off.push * zT));
+    if (off.lift) eye = M.add(eye, [0, off.lift * zT, 0]);
+    if (off.dyaw || off.dpitch) {
+      const yw = Math.atan2(fwd[0], -fwd[2]) + (off.dyaw || 0) * DEG;
+      const pt = Math.asin(M.clamp(fwd[1], -1, 1)) + (off.dpitch || 0) * DEG;
+      fwd = [Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)];
+    }
+    const tgt = M.add(eye, fwd);
+    const roll = ((p.roll || 0) + (off.droll || 0)) * DEG;
     const right = M.norm(M.cross(fwd, [0, 1, 0]));
     const up0 = M.cross(right, fwd);
     const up = M.add(M.mul(up0, Math.cos(roll)), M.mul(right, Math.sin(roll)));
-    const view = M.lookAt(eye, T, up);
-    const fov = (p.fov || this.def.F0) * Math.PI / 180;
-    const proj = M.persp(fov, OUT_W / OUT_H, 0.02, 2000, p.sx || 0, p.sy || 0);
+    const view = M.lookAt(eye, tgt, up);
+    const fov = M.clamp((p.fov || this.def.F0) + (off.dfov || 0), 8, 120) * DEG;
+    const proj = M.persp(fov, OUT_W / OUT_H, 0.02, 2000);
     const VP = M.mmul(proj, view);
-    // background camera: identical eye position, but its rotation is damped toward the source view
+    // background camera: identical eye position, rotation damped toward the source view (distant plate)
     const k = this.def.bgDamp !== undefined ? this.def.bgDamp : 0.45;
     const fy = Math.atan2(fwd[0], -fwd[2]) * k, fp = Math.asin(M.clamp(fwd[1], -1, 1)) * k;
     const fwdB = [Math.sin(fy) * Math.cos(fp), Math.sin(fp), -Math.cos(fy) * Math.cos(fp)];
     const rightB = M.norm(M.cross(fwdB, [0, 1, 0])), upB0 = M.cross(rightB, fwdB);
     const upB = M.add(M.mul(upB0, Math.cos(roll)), M.mul(rightB, Math.sin(roll)));
     const viewB = M.lookAt(eye, M.add(eye, fwdB), upB);
-    const fovB = (this.def.bgFov ? Math.min(fov, this.def.F0 * Math.PI / 180 * 1.08) : fov);
-    const VPbg = M.mmul(M.persp(fovB, OUT_W / OUT_H, 0.02, 2000, p.sx || 0, p.sy || 0), viewB);
-    let focus = d;
-    if (p.f) { const F = this.unproj(p.f[0], p.f[1], p.f[2]); focus = Math.max(0.05, -M.xform(view, F)[2]); }
+    const VPbg = M.mmul(M.persp(fov, OUT_W / OUT_H, 0.02, 2000), viewB);
+    const F = p.fW || T;
+    const focus = Math.max(0.05, -M.xform(view, F)[2]);
     return { VP, VPbg, view, eye, focus, T };
   }
   project(px, py, dn, C) {
