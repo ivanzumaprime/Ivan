@@ -1,0 +1,11 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UCL 3D</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;height:100vh;width:auto;margin:auto}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script><script src="story.js"></script>
+<script>
+window.ready = loadScenes(window.SCENE_CFG).then(() => true);
+if (!navigator.webdriver) window.ready.then(() => { const a = new Audio('music.wav'); let t0 = null;
+  document.body.onclick = () => { a.play(); t0 = performance.now(); };
+  const loop = () => { const t = t0 ? ((performance.now() - t0) / 1000) % 31 : 0; window.frame(t); requestAnimationFrame(loop); }; loop(); });
+</script></body></html>
