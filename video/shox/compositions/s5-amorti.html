@@ -1,0 +1,105 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--orange, #ff4b14);
+    }
+    #s5-ground {
+      position: absolute;
+      inset: 0;
+      background: var(--graphite, #141414);
+    }
+    #s5-word {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1000px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display, "Archivo Black"), sans-serif;
+      font-size: 380px;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--orange, #ff4b14);
+      white-space: nowrap;
+    }
+    #s5-cv {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1920" data-height="1080">
+    <div id="s5-ground"></div>
+    <div id="s5-word" data-layout-allow-occlusion>AMORTI</div>
+    <canvas id="s5-cv" width="1920" height="1080"></canvas>
+  </div>
+  <script>
+    (function () {
+      const S = window.SHOE;
+      const cv = document.querySelector("#s5-cv");
+      const ctx = cv.getContext("2d");
+      const D = 5.2667;
+      const N = 50, W = 1250, CX = 960, CY = 500;
+
+      function layout(t, x, offset) {
+        const H = W / S.AR, sw = W / N;
+        const src = S.img, ssw = src.width / N;
+        const gap = 12 * S.ease.inOut3(S.inv(1.0, 1.6, t)) * (1 - S.ease.inOut3(S.inv(4.25, 4.7, t)));
+        for (let i = 0; i < N; i++) {
+          const u = i / (N - 1);
+          /* A: a wave hops through the strips, toe to heel */
+          const d = t - 0.05 - i * 0.013;
+          const hop = d > 0 && d < 0.36 ? Math.sin((Math.PI * d) / 0.36) : 0;
+          /* C/D: the strips turn like blinds and close on the word, then open again */
+          const close = S.ease.inOut3(S.inv(2.0 + u * 0.4, 2.55 + u * 0.4, t));
+          const open = S.ease.inOut3(S.inv(3.75 + (1 - u) * 0.4, 4.3 + (1 - u) * 0.4, t));
+          const ang = (Math.PI / 2) * (close - open) * 0.999;
+          const k = Math.cos(ang);
+          if (k < 0.01) continue;
+          const cxs = CX + (i - (N - 1) / 2) * (sw + gap) + offset;
+          const y = CY - H / 2 - hop * 150;
+          const w = sw * k + 0.8;
+          x.drawImage(src, i * ssw, 0, ssw + 0.5, src.height, cxs - w / 2, y, w, H);
+          const shade = Math.sin(ang);
+          if (shade > 0.01) {
+            x.globalAlpha = shade * 0.7;
+            x.fillStyle = "#000";
+            x.fillRect(cxs - w / 2, y, w, H);
+            x.globalAlpha = 1;
+          }
+        }
+      }
+      function whip(t) {
+        return -2900 * S.ease.p3in(S.inv(4.95, D, t));
+      }
+      function render(t) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, 1920, 1080);
+        const draw = (x, tt) => layout(tt, x, whip(tt));
+        if (t > 4.95) S.motionBlur(ctx, t, 1 / 60, 7, draw);
+        else draw(ctx, t);
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const st = { t: 0 };
+      let ok = false;
+      tl.to(st, { t: D, duration: D, ease: "none", onUpdate: () => ok && render(st.t) }, 0);
+      /* colour flood: orange ground turns graphite as the strips part */
+      tl.fromTo("#s5-ground", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 1.0);
+      tl.fromTo("#s5-word", { x: 0 }, { x: -2900, duration: 5.2667 - 4.95, ease: "power3.in" }, 4.95);
+      S.ready("s5", () => {
+        ok = true;
+        st.t = tl.time();
+        render(st.t);
+      });
+      window.__timelines["s5"] = tl;
+    })();
+  </script>
+</template>

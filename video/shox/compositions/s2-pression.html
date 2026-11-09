@@ -1,0 +1,117 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--bone, #e9e7e2);
+    }
+    #s2-word {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      bottom: 150px;
+      text-align: center;
+      font-family: var(--font-display, "Archivo Black"), sans-serif;
+      font-size: 318px;
+      line-height: 0.8;
+      letter-spacing: -0.02em;
+      color: var(--ink, #0f0f0f);
+      white-space: nowrap;
+    }
+    #s2-word span {
+      display: inline-block;
+      transform-origin: 50% 100%;
+    }
+    #s2-cv {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080">
+    <div id="s2-word" data-layout-allow-overflow data-layout-allow-occlusion
+      ><span>P</span><span>R</span><span>E</span><span>S</span><span>S</span><span>I</span><span>O</span><span>N</span></div>
+    <canvas id="s2-cv" width="1920" height="1080"></canvas>
+  </div>
+  <script>
+    (function () {
+      const S = window.SHOE;
+      const cv = document.querySelector("#s2-cv");
+      const ctx = cv.getContext("2d");
+      const letters = Array.from(document.querySelectorAll("#s2-word span"));
+      const D = 4.1667;
+      const W = 1080, CX = 960, F = 925;
+      const L = [0.275, 0.895, 1.505];
+      const AMP = [0.3, 0.18, 0.1];
+      const R = 3.555; /* release, on the drop */
+
+      function pose(t) {
+        let by = F, c = 0;
+        if (t < L[0]) by = -40 + (F + 40) * Math.pow(t / L[0], 2);
+        else if (t < L[1]) { const s = (t - L[0]) / (L[1] - L[0]); by = F - 340 * 4 * s * (1 - s); }
+        else if (t < L[2]) { const s = (t - L[1]) / (L[2] - L[1]); by = F - 150 * 4 * s * (1 - s); }
+        else if (t >= R) { const dt = t - R; by = F - (1900 * dt + 5200 * dt * dt); }
+        for (let i = 0; i < 3; i++) {
+          const d = t - L[i];
+          if (d >= 0 && d < 0.17) c = Math.max(c, AMP[i] * Math.sin((Math.PI * d) / 0.17));
+        }
+        if (t < R) {
+          /* stepped crush, one step per beat, then the last squeeze */
+          let press = 0;
+          press += 0.17 * S.ease.expoOut(S.inv(2.185, 2.4, t));
+          press += 0.17 * S.ease.expoOut(S.inv(2.905, 3.12, t));
+          press += 0.2 * S.ease.p2in(S.inv(3.2, R, t));
+          const shake = 0.014 * Math.sin(t * 97) * S.inv(2.4, R, t);
+          c = Math.max(c, press + shake);
+        } else {
+          c = -0.16 * Math.exp(-(t - R) * 4);
+        }
+        return { by, c };
+      }
+
+      function drawShoe(x, t) {
+        const p = pose(t);
+        const tremble = t < R ? 5 * Math.sin(t * 131) * S.inv(2.6, R, t) : 0;
+        S.drawSquash(x, S.img, CX + tremble, p.by, W, p.c);
+      }
+
+      function render(t) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, 1920, 1080);
+        const p = pose(t);
+        S.shadow(ctx, CX, F + 4, W, F - p.by, 0.42);
+        const fast = t < L[0] + 0.02 || t >= R;
+        if (fast) S.motionBlur(ctx, t, 1 / 60, 7, drawShoe);
+        else drawShoe(ctx, t);
+
+        /* the word is crushed with the columns, then released with them */
+        const squash = t < R ? 1 - 0.95 * Math.max(0, p.c) : 1;
+        letters.forEach((el, i) => {
+          let sy = squash, y = 0, sx = 1 + (1 - squash) * 0.35;
+          if (t >= R) {
+            const d = t - R - 0.02 - i * 0.028;
+            const spr = S.spring(Math.max(0, t - R), 0.35, 4.5);
+            sy = 0.48 + 0.52 * spr;
+            sx = 1;
+            y = d > 0 ? -1500 * Math.pow(d / 0.42, 2.2) : 0;
+          }
+          gsap.set(el, { scaleY: sy, scaleX: sx, y });
+        });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const st = { t: 0 };
+      let ok = false;
+      tl.to(st, { t: D, duration: D, ease: "none", onUpdate: () => ok && render(st.t) }, 0);
+      S.ready("s2", () => {
+        ok = true;
+        st.t = tl.time();
+        render(st.t);
+      });
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>

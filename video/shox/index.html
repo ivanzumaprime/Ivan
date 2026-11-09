@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/lib/shoe.js"></script>
+    <style>
+      :root {
+        --orange: #ff4b14;
+        --bone: #e9e7e2;
+        --graphite: #141414;
+        --ink: #0f0f0f;
+        --font-display: "Archivo Black", sans-serif;
+        --font-body: "Inter", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--orange);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        font-family: var(--font-display);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="30"
+      data-width="1920"
+      data-height="1080"
+      data-fps="30"
+    >
+      <!-- 1 · GENÈSE : 32k particules issues des pixels de la photo s'assemblent en chaussure -->
+      <div id="s1" data-composition-id="s1" data-composition-src="compositions/s1-genesis.html"
+        data-start="0" data-duration="4" data-track-index="1" data-track-kind="graphics"
+        data-width="1920" data-height="1080"></div>
+      <!-- 2 · PRESSION : rebonds physiques, les colonnes se compriment, le mot s'écrase avec elles -->
+      <div id="s2" data-composition-id="s2" data-composition-src="compositions/s2-pression.html"
+        data-start="4" data-duration="4.1667" data-track-index="1" data-track-kind="graphics"
+        data-width="1920" data-height="1080"></div>
+      <!-- 3 · CHROME LIQUIDE : slit-scan temporel, chaque ligne de pixels vit dans un instant différent -->
+      <div id="s3" data-composition-id="s3" data-composition-src="compositions/s3-liquide.html"
+        data-start="8.1667" data-duration="5.8" data-track-index="1" data-track-kind="graphics"
+        data-width="1920" data-height="1080"></div>
+      <!-- 4 · MOSAÏQUE : la chaussure recule et devient une tuile d'une chaussure faite de chaussures -->
+      <div id="s4" data-composition-id="s4" data-composition-src="compositions/s4-mosaique.html"
+        data-start="13.9667" data-duration="5.7667" data-track-index="1" data-track-kind="graphics"
+        data-width="1920" data-height="1080"></div>
+      <!-- 5 · AMORTI : la chaussure découpée en 50 lamelles, vague, persiennes -->
+      <div id="s5" data-composition-id="s5" data-composition-src="compositions/s5-amorti.html"
+        data-start="19.7333" data-duration="5.2667" data-track-index="1" data-track-kind="graphics"
+        data-width="1920" data-height="1080"></div>
+      <!-- 6 · FINAL : lettres qui tombent, la chaussure réagit à chaque impact -->
+      <div id="s6" data-composition-id="s6" data-composition-src="compositions/s6-final.html"
+        data-start="25" data-duration="5" data-track-index="1" data-track-kind="graphics"
+        data-width="1920" data-height="1080"></div>
+
+      <!-- Musique : "Thyone [Drum and Bass]" — Hardcore Scm, CC BY 3.0 (Jamendo via Openverse). Drop à 7.55 s. -->
+      <audio id="music" class="clip" src="assets/audio/thyone.mp3" data-start="0" data-duration="30"
+        data-track-index="10" data-volume="0.8" data-fade-out="1.4"></audio>
+
+      <!-- SFX : chaque son a une cause à l'écran -->
+      <audio id="sfx-assemble" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="2.39" data-duration="2.1" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sfx-launch1" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="3.53" data-duration="0.57" data-track-index="13" data-volume="0.55"></audio>
+      <audio id="sfx-land1" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="4.26" data-duration="0.62" data-track-index="14" data-volume="0.6"></audio>
+      <audio id="sfx-land2" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="4.88" data-duration="0.6" data-track-index="15" data-volume="0.38"></audio>
+      <audio id="sfx-land3" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="5.49" data-duration="0.6" data-track-index="16" data-volume="0.24"></audio>
+      <audio id="sfx-riser" class="clip" src="assets/sfx/riser.mp3" data-start="4.085" data-duration="3.55" data-track-index="17" data-volume="0.4" data-fade-out="0.12"></audio>
+      <audio id="sfx-release" class="clip" src="assets/sfx/impact-bass-2.mp3" data-start="7.565" data-duration="1.4" data-track-index="18" data-volume="0.42" data-fade-out="0.6"></audio>
+      <audio id="sfx-release-w" class="clip" src="assets/sfx/whoosh.mp3" data-start="7.6" data-duration="0.57" data-track-index="19" data-volume="0.5"></audio>
+      <audio id="sfx-whip1" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="8.88" data-duration="0.57" data-track-index="20" data-volume="0.45"></audio>
+      <audio id="sfx-whip2" class="clip" src="assets/sfx/whoosh.mp3" data-start="9.93" data-duration="0.57" data-track-index="21" data-volume="0.45"></audio>
+      <audio id="sfx-whip3" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="11.0" data-duration="0.57" data-track-index="22" data-volume="0.45"></audio>
+      <audio id="sfx-whip4" class="clip" src="assets/sfx/whoosh.mp3" data-start="12.07" data-duration="0.57" data-track-index="23" data-volume="0.4"></audio>
+      <audio id="sfx-recede" class="clip" src="assets/sfx/whoosh-cinematic.mp3" data-start="11.47" data-duration="3.2" data-track-index="24" data-volume="0.45" data-fade-out="0.5"></audio>
+      <audio id="sfx-flip" class="clip" src="assets/sfx/glitch-1.mp3" data-start="17.66" data-duration="2.1" data-track-index="25" data-volume="0.3" data-fade-out="0.6"></audio>
+      <audio id="sfx-wave" class="clip" src="assets/sfx/whoosh.mp3" data-start="19.6" data-duration="0.57" data-track-index="26" data-volume="0.45"></audio>
+      <audio id="sfx-blinds" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="21.6" data-duration="0.57" data-track-index="27" data-volume="0.4"></audio>
+      <audio id="sfx-blinds2" class="clip" src="assets/sfx/whoosh.mp3" data-start="23.3" data-duration="0.57" data-track-index="28" data-volume="0.35"></audio>
+      <audio id="sfx-whip5" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="24.85" data-duration="0.57" data-track-index="29" data-volume="0.5"></audio>
+      <audio id="sfx-word" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="25.57" data-duration="1.6" data-track-index="30" data-volume="0.35" data-fade-out="0.4"></audio>
+      <audio id="sfx-hop" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="27.97" data-duration="2" data-track-index="31" data-volume="0.55"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

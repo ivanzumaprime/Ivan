@@ -1,0 +1,162 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--graphite, #141414);
+    }
+    .s3-word {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display, "Archivo Black"), sans-serif;
+      font-size: 400px;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+    .s3-word span {
+      display: inline-block;
+    }
+    .s3-fill {
+      color: var(--orange, #ff4b14);
+    }
+    .s3-line {
+      color: transparent;
+      -webkit-text-stroke: 3px var(--orange, #ff4b14);
+    }
+    #s3-cv {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    #s3-front {
+      position: absolute;
+      inset: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080">
+    <div id="s3-back" class="s3-wrap" style="position:absolute;inset:0" data-layout-allow-overflow>
+      <div id="s3-a" class="s3-word s3-fill" data-layout-allow-overlap data-layout-allow-occlusion
+        ><span>C</span><span>H</span><span>R</span><span>O</span><span>M</span><span>E</span></div>
+      <div id="s3-b" class="s3-word s3-fill" data-layout-allow-overlap data-layout-allow-occlusion
+        ><span>L</span><span>I</span><span>Q</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+    </div>
+    <canvas id="s3-cv" width="1920" height="1080"></canvas>
+    <div id="s3-front" data-layout-allow-overflow>
+      <div id="s3-a2" class="s3-word s3-line" data-layout-allow-overlap
+        ><span>C</span><span>H</span><span>R</span><span>O</span><span>M</span><span>E</span></div>
+      <div id="s3-b2" class="s3-word s3-line" data-layout-allow-overlap
+        ><span>L</span><span>I</span><span>Q</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const S = window.SHOE;
+      const cv = document.querySelector("#s3-cv");
+      const ctx = cv.getContext("2d");
+      const D = 5.8;
+      const W = 980;
+      const LAG = 0.1; /* seconds between the sole and the top of the collar */
+      const BANDS = 150;
+
+      /* moves land on the beats of the track */
+      const start = { x: 960, y: 1560, r: -0.24, s: 1 };
+      const moves = [
+        { a: 0.0, b: 0.55, x: 960, y: 560, r: 0, s: 1, e: "expoOut" },
+        { a: 0.82, b: 1.07, x: 560, y: 520, r: 0.15, s: 1, e: "inOut3" },
+        { a: 1.88, b: 2.12, x: 1370, y: 580, r: -0.15, s: 1, e: "inOut3" },
+        { a: 2.95, b: 3.19, x: 720, y: 520, r: 0.09, s: 1, e: "inOut3" },
+        { a: 4.02, b: 4.26, x: 960, y: 560, r: 0, s: 1, e: "inOut3" },
+        { a: 5.0, b: 5.8, x: 960, y: 540, r: 0, s: 0.36, e: "p3in" },
+      ];
+      function pose(t) {
+        let p = start;
+        for (const m of moves) {
+          if (t <= m.a) break;
+          const k = S.ease[m.e](S.inv(m.a, m.b, t));
+          p = { x: S.lerp(p.x, m.x, k), y: S.lerp(p.y, m.y, k), r: S.lerp(p.r, m.r, k), s: S.lerp(p.s, m.s, k) };
+        }
+        return p;
+      }
+
+      /* time-displaced slit-scan: each horizontal band of the shoe lives at its own instant */
+      function slit(x, t, src, alpha) {
+        const sh = src.height, sw = src.width;
+        const bh = sh / BANDS;
+        x.globalAlpha = alpha;
+        for (let i = 0; i < BANDS; i++) {
+          const v = (i + 0.5) / BANDS;
+          const p = pose(t - LAG * (1 - v));
+          const w = W * p.s, h = w / S.AR;
+          x.setTransform(1, 0, 0, 1, 0, 0);
+          x.translate(p.x, p.y);
+          x.rotate(p.r);
+          x.drawImage(src, 0, i * bh, sw, bh + 1, -w / 2, -h / 2 + (i / BANDS) * h, w, h / BANDS + 1.2);
+        }
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.globalAlpha = 1;
+      }
+
+      function speed(t) {
+        const a = pose(t), b = pose(t - 0.04);
+        return Math.hypot(a.x - b.x, a.y - b.y) / 0.04;
+      }
+
+      function render(t) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, 1920, 1080);
+        /* orange time-echoes, only while it moves */
+        const sp = S.clamp(speed(t) / 1800);
+        if (sp > 0.01) {
+          for (let k = 5; k >= 1; k--) {
+            const te = t - 0.045 * k;
+            const p = pose(te - LAG * 0.5);
+            const w = W * p.s;
+            ctx.save();
+            ctx.globalAlpha = sp * 0.55 * (1 - k / 6.2);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.r);
+            ctx.drawImage(S.orange, -w / 2, -w / S.AR / 2, w, w / S.AR);
+            ctx.restore();
+          }
+        }
+        slit(ctx, t, S.img, 1);
+
+        /* the words recede with the shoe at the end */
+        const p = pose(t);
+        const z = t > 5.0 ? p.s : 1;
+        gsap.set(["#s3-back", "#s3-front"], { scale: z, transformOrigin: "50% 50%" });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const st = { t: 0 };
+      let ok = false;
+      tl.to(st, { t: D, duration: D, ease: "none", onUpdate: () => ok && render(st.t) }, 0);
+
+      /* CHROME lands letter by letter after the shoe arrives, LIQUIDE replaces it on the third whip */
+      const A = ["#s3-a span", "#s3-a2 span"], B = ["#s3-b span", "#s3-b2 span"];
+      tl.set(B, { opacity: 0 }, 0);
+      tl.fromTo(A, { opacity: 0, filter: "blur(14px)", scale: 1.25 },
+        { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.16, ease: "power4.out", stagger: 0.07 }, 0.42);
+      tl.to(A, { opacity: 0, filter: "blur(12px)", duration: 0.14, ease: "power2.in", stagger: 0.02 }, 2.86);
+      tl.fromTo(B, { opacity: 0, filter: "blur(14px)", scale: 1.25 },
+        { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.16, ease: "power4.out", stagger: 0.06 }, 3.12);
+
+      S.ready("s3", () => {
+        ok = true;
+        st.t = tl.time();
+        render(st.t);
+      });
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>

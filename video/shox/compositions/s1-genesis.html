@@ -1,0 +1,155 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--orange, #ff4b14);
+    }
+    #s1-cv {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1920" data-height="1080">
+    <canvas id="s1-cv" width="1920" height="1080"></canvas>
+  </div>
+  <script>
+    (function () {
+      const S = window.SHOE;
+      const cv = document.querySelector("#s1-cv");
+      const ctx = cv.getContext("2d");
+      const D = 4;
+      const WD = 1250, CX = 960, CY = 560;
+      const T_ASSEMBLE = 2.405, T_LAUNCH = 3.655;
+      let P = null, img = null, buf = null;
+
+      function prepare() {
+        const sd = S.sampData.data, sw = S.samp.width, sh = S.samp.height;
+        const k = WD / sw, x0 = CX - WD / 2, y0 = CY - WD / S.AR / 2;
+        const r = S.rng(7);
+        const list = [];
+        for (let y = 0; y < sh; y += 2)
+          for (let x = 0; x < sw; x += 2) {
+            const i = (y * sw + x) * 4;
+            if (sd[i + 3] < 140) continue;
+            list.push([x0 + x * k, y0 + y * k, sd[i], sd[i + 1], sd[i + 2]]);
+          }
+        const n = list.length;
+        P = {
+          n, tx: new Float32Array(n), ty: new Float32Array(n), sx: new Float32Array(n), sy: new Float32Array(n),
+          d: new Float32Array(n), du: new Float32Array(n), A: new Float32Array(n), ca: new Float32Array(n), sa: new Float32Array(n),
+          spin: new Float32Array(n), col: new Uint32Array(n), shed: new Uint8Array(n), vx: new Float32Array(n), vy: new Float32Array(n),
+        };
+        for (let j = 0; j < n; j++) {
+          const [tx, ty, cr, cg, cb] = list[j];
+          const u = (tx - x0) / WD;
+          P.tx[j] = tx; P.ty[j] = ty;
+          P.sx[j] = 960 + (tx - 960) * 1.32 + (r() - 0.5) * 30;
+          P.sy[j] = 842 + (r() - 0.5) * 10 + (r() < 0.08 ? (r() - 0.5) * 30 : 0);
+          P.d[j] = 0.12 + 0.82 * u + 0.18 * r();
+          P.du[j] = 0.95 + 0.4 * r();
+          P.A[j] = 50 + 240 * r() * r();
+          const th = -Math.PI / 2 + (r() - 0.5) * 2.4;
+          P.ca[j] = Math.cos(th); P.sa[j] = Math.sin(th);
+          P.spin[j] = (r() - 0.5) * 2;
+          P.col[j] = (255 << 24) | (cb << 16) | (cg << 8) | cr;
+          P.shed[j] = r() < 0.09 ? 1 : 0;
+          P.vx[j] = (r() - 0.5) * 520;
+          P.vy[j] = -120 - r() * 380;
+        }
+        img = ctx.createImageData(1920, 1080);
+        buf = new Uint32Array(img.data.buffer);
+      }
+
+      function particles(t) {
+        buf.fill(0);
+        const n = P.n;
+        for (let j = 0; j < n; j++) {
+          const p = S.clamp((t - P.d[j]) / P.du[j]);
+          const e = 1 - Math.pow(1 - p, 4);
+          const arc = Math.sin(Math.PI * e);
+          const sw = arc * P.A[j];
+          const x = P.sx[j] + (P.tx[j] - P.sx[j]) * e + sw * P.ca[j] + arc * arc * 60 * P.spin[j] * P.sa[j];
+          const y = P.sy[j] + (P.ty[j] - P.sy[j]) * e + sw * P.sa[j];
+          const xi = x | 0, yi = y | 0;
+          if (xi < 0 || yi < 0 || xi > 1914 || yi > 1074) continue;
+          let c = P.col[j];
+          if (e < 0.92) {
+            /* in flight: brighter, hotter silver */
+            const kk = 0.55 * (1 - e / 0.92);
+            const cr = c & 255, cg = (c >> 8) & 255, cb = (c >> 16) & 255;
+            c = (255 << 24) | ((cb + (255 - cb) * kk) << 16) | ((cg + (255 - cg) * kk) << 8) | (cr + (255 - cr) * kk);
+          }
+          const sz = p > 0 && p < 1 ? 3 : 5;
+          let o = yi * 1920 + xi;
+          for (let a = 0; a < sz; a++, o += 1920) for (let b = 0; b < sz; b++) buf[o + b] = c;
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      /* the shoe after assembly: impact squash, anticipation, launch */
+      function shoePose(t) {
+        let c = 0, by = CY + WD / S.AR / 2, sx = 0;
+        const di = t - T_ASSEMBLE;
+        if (di >= 0 && di < 0.22) c = 0.16 * Math.sin((Math.PI * di) / 0.22);
+        if (di >= 0) sx = 9 * Math.exp(-di * 11) * Math.sin(di * 95);
+        c += 0.2 * S.ease.p2out(S.inv(3.05, 3.6, t)) * (t < T_LAUNCH ? 1 : 0);
+        if (t >= T_LAUNCH) {
+          const dt = t - T_LAUNCH;
+          by -= 1500 * dt + 6200 * dt * dt;
+          c = -0.12 * Math.exp(-dt * 5);
+        }
+        return { c, by, sx };
+      }
+      function drawShoe(x, t) {
+        const p = shoePose(t);
+        S.drawSquash(x, S.img, CX + p.sx, p.by, WD, p.c);
+      }
+
+      function render(t) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const fade = S.inv(2.18, 2.42, t);
+        if (fade < 1) particles(t);
+        else ctx.clearRect(0, 0, 1920, 1080);
+        if (fade > 0) {
+          ctx.save();
+          ctx.globalAlpha = fade;
+          if (t < T_LAUNCH) drawShoe(ctx, t);
+          ctx.restore();
+          if (t >= T_LAUNCH) S.motionBlur(ctx, t, 1 / 60, 7, drawShoe);
+        }
+        /* launch dust: a few particles shake loose and fall */
+        if (t > T_LAUNCH) {
+          const dt = t - T_LAUNCH;
+          ctx.fillStyle = "#e8e8e8";
+          for (let j = 0; j < P.n; j++) {
+            if (!P.shed[j]) continue;
+            const x = P.tx[j] + P.vx[j] * dt;
+            const y = P.ty[j] + P.vy[j] * dt + 0.5 * 2600 * dt * dt;
+            const a = S.clamp(1 - dt / 0.34);
+            if (a <= 0) break;
+            ctx.globalAlpha = a;
+            ctx.fillRect(x, y, 4, 4);
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const st = { t: 0 };
+      let ok = false;
+      tl.to(st, { t: D, duration: D, ease: "none", onUpdate: () => ok && render(st.t) }, 0);
+      S.ready("s1", () => {
+        prepare();
+        ok = true;
+        st.t = tl.time();
+        render(st.t);
+      });
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,155 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--orange, #ff4b14);
+    }
+    #s4-cv {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    #s4-count {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 872px;
+      text-align: center;
+      font-family: var(--font-display, "Archivo Black"), sans-serif;
+      font-size: 104px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink, #0f0f0f);
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1920" data-height="1080">
+    <canvas id="s4-cv" width="1920" height="1080"></canvas>
+    <div id="s4-count">×1</div>
+  </div>
+  <script>
+    (function () {
+      const S = window.SHOE;
+      const cv = document.querySelector("#s4-cv");
+      const ctx = cv.getContext("2d");
+      const countEl = document.querySelector("#s4-count");
+      const D = 5.7667;
+      const C = 40; /* columns = rows: a tile has the shoe's own aspect */
+      const Z0 = 980 * 0.36, Z1 = 1250 / C;
+      const T_PULL = 3.4, FLIP_A = 3.85, FLIP_SPAN = 0.75, FLIP_DUR = 0.3;
+      const WAVES = [0.6, 1.66, 2.79];
+      let tiles = null, f0 = null;
+
+      function prepare() {
+        const d = S.sampData.data, sw = S.samp.width, sh = S.samp.height;
+        tiles = [];
+        let best = 1e9;
+        for (let j = 0; j < C; j++)
+          for (let i = 0; i < C; i++) {
+            const x0 = Math.floor((i * sw) / C), x1 = Math.floor(((i + 1) * sw) / C);
+            const y0 = Math.floor((j * sh) / C), y1 = Math.floor(((j + 1) * sh) / C);
+            let a = 0, l = 0, n = 0;
+            for (let y = y0; y < y1; y++)
+              for (let x = x0; x < x1; x++) {
+                const o = (y * sw + x) * 4;
+                const al = d[o + 3] / 255;
+                a += al;
+                l += al * (0.3 * d[o] + 0.59 * d[o + 1] + 0.11 * d[o + 2]);
+                n++;
+              }
+            if (a / n < 0.5) continue;
+            const lum = l / a;
+            const lev = Math.max(0, Math.min(5, Math.round(((lum - 105) / 140) * 5)));
+            const t = { i, j, lev, u: (i + 0.5) / C, v: (j + 0.5) / C };
+            tiles.push(t);
+            const dd = Math.hypot(t.u - 0.52, (t.v - 0.42) / S.AR);
+            if (dd < best) { best = dd; f0 = t; }
+          }
+        const r = S.rng(11);
+        for (const t of tiles) {
+          t.dist = Math.hypot(t.i - f0.i, t.j - f0.j);
+          t.flip = FLIP_A + FLIP_SPAN * (0.78 * t.u + 0.22 * t.v) + 0.06 * r();
+        }
+      }
+
+      function hop(t, tile) {
+        let h = 0;
+        for (const w of WAVES) {
+          const d = t - w - tile.dist / 26;
+          if (d > 0 && d < 0.3) h = Math.max(h, Math.sin((Math.PI * d) / 0.3));
+        }
+        return h;
+      }
+
+      function render(t) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, 1920, 1080);
+        const e = S.ease.expoOut(S.inv(0, T_PULL, t));
+        const Z = Math.exp(S.lerp(Math.log(Z0), Math.log(Z1), e));
+        const ZH = Z / S.AR;
+        const fu = S.lerp(f0.u, 0.5, e), fv = S.lerp(f0.v, 0.5, e);
+        const ax = 960, ay = S.lerp(540, 500, e);
+        const MW = C * Z, MH = C * ZH;
+        const ox = ax - fu * MW, oy = ay - fv * MH; /* mosaic top-left on screen */
+        const big = S.img;
+
+        /* the real shoe fades in underneath as the tiles turn */
+        const under = S.inv(4.25, 4.95, t);
+        if (under > 0) {
+          ctx.globalAlpha = under;
+          ctx.drawImage(big, ox, oy, MW, MH);
+          ctx.globalAlpha = 1;
+        }
+        let visible = 0;
+        const gap = Z > 60 ? Z * 0.06 : Z * 0.08;
+        if (t < 5.3) {
+          for (const tile of tiles) {
+            const x = ox + tile.i * Z, y = oy + tile.j * ZH;
+            if (x > 1920 || y > 1080 || x + Z < 0 || y + ZH < 0) continue;
+            visible++;
+            const fp = S.clamp((t - tile.flip) / FLIP_DUR);
+            if (fp >= 1) {
+              ctx.drawImage(big, (tile.i * big.width) / C, (tile.j * big.height) / C, big.width / C, big.height / C, x, y, Z + 0.6, ZH + 0.6);
+              continue;
+            }
+            const sx = Math.abs(Math.cos(Math.PI * fp));
+            const hh = hop(t, tile) * ZH * 0.45;
+            const cx = x + Z / 2;
+            if (fp < 0.5) {
+              const lv = S.levels[tile.lev];
+              const src = Z > 140 ? (Z > 600 ? S.img : lv.s) : lv.t;
+              const w = (Z - gap) * sx, h = ZH - gap;
+              ctx.drawImage(src, cx - w / 2, y + gap / 2 - hh, w, h);
+            } else {
+              const w = Z * sx;
+              ctx.drawImage(big, (tile.i * big.width) / C, (tile.j * big.height) / C, big.width / C, big.height / C, cx - w / 2, y, w, ZH);
+            }
+          }
+        } else {
+          ctx.drawImage(big, ox, oy, MW, MH);
+        }
+        /* the counter is the real number of shoes on screen */
+        if (t < 3.6) countEl.textContent = "×" + visible.toLocaleString("fr-FR").replace(/ | /g, " ");
+        else countEl.textContent = "×" + tiles.length.toLocaleString("fr-FR").replace(/ | /g, " ");
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const st = { t: 0 };
+      let ok = false;
+      tl.to(st, { t: D, duration: D, ease: "none", onUpdate: () => ok && render(st.t) }, 0);
+      tl.fromTo("#s4-count", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 0.55);
+      tl.to("#s4-count", { opacity: 0, filter: "blur(10px)", duration: 0.2, ease: "power2.in" }, 4.3);
+      S.ready("s4", () => {
+        prepare();
+        ok = true;
+        st.t = tl.time();
+        render(st.t);
+      });
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>
