@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celebration — WebGL motion piece</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; height: 100vh; aspect-ratio: 9 / 16; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<!--
+  One still image turned into a 5 s, 60 fps shot. Everything is a pure function of time,
+  so the same code plays live in the browser and renders frame-exact through render.js.
+  URL params: ?scale=0.5 (internal resolution)  ?t=2.4 (freeze a frame)  ?offline=1 (no playback loop)
+-->
+<script src="celebration.js"></script>
+</body>
+</html>
