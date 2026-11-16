@@ -45,5 +45,5 @@ cel-shaded 3D, ruined city at dusk, no HUD, no text, no audio. 100 % Three.js, r
 - [x] Pipeline test (single frame, then 1 s at full resolution: h264 / 1080x1920 / 60 fps / 60 frames)
 - [x] Characters, environment, FX, post chain
 - [x] All shots blocked and corrected from preview stills
-- [ ] Full render
-- [ ] Final QA
+- [x] Full render (1800 frames, 26 min)
+- [x] Final QA: h264 High, 1080x1920, 60 fps, 30.000 s, 1800 frames, no audio, decode OK, no black or frozen segments
