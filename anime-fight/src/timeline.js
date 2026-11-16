@@ -172,10 +172,10 @@ shot('S5', 10.0, 11.0, (tau, S, F, t) => {
   const C = [0.0, 1.14, 0.0];
   const a = tau - HIT;
   const b = a - 0.25; // colour returns after the impact frames: burst, ring, dust
-  S.fx.star(b, { pos: [C[0], C[1], 0.3], size: 1.7, dur: 0.3, n: 11, seed: 5 });
+  S.fx.star(b, { pos: [C[0], C[1], 0.3], size: 1.25, dur: 0.3, n: 11, seed: 5 });
   S.fx.ring(b, { pos: [0, 0, 0], radius: 5.5, dur: 0.55 });
   S.fx.ring(b - 0.06, { pos: [0, 0, 0], radius: 3.4, dur: 0.5, color: [0.6, 1.3, 0.9] });
-  S.fx.puffs(b, { pos: [0, 0, 0], n: 16, speed: 5.5, size: 0.2, life: 0.75, seed: 3 });
+  S.fx.puffs(b, { pos: [0, 0, -0.3], n: 14, speed: 5.5, size: 0.15, life: 0.75, seed: 3 });
   S.fx.debris(b, { pos: [0, 0.05, 0], n: 14, speed: 4, up: 4.5, size: 0.07, seed: 4 });
   // feet skid dust while they are pushed apart
   S.fx.puffs(tau - 0.5, { pos: [-1.0, 0, 0.1], n: 6, speed: 1.6, size: 0.12, life: 0.5, seed: 8, dir: [1, 0], spread: 0.6 });
@@ -293,7 +293,7 @@ shot('S7a', 15.6, 17.0, (tau, S, F, t) => {
   S.fx.ring(tau - 0.15, { pos: [4.3, 0, 0], radius: 3.2, dur: 0.45 });
   S.girl.uniforms.uSil.value = 0.25 * smoothstep(0.3, 1.0, tau);
   const tip = S.knifeTip();
-  { const a = tau - 1.0; if (a > 0 && a < 0.36) S.fx.billboard([tip.x, tip.y, tip.z], 0.5 * Math.sin((a / 0.36) * Math.PI), { mode: 1, n: 4, seed: 0.5, color: [1.4, 1.4, 1.5], depthTest: false }); }
+  { const a = tau - 1.0; if (a > 0 && a < 0.36) S.fx.billboard([tip.x, tip.y, tip.z], 0.26 * Math.sin((a / 0.36) * Math.PI), { mode: 1, n: 4, seed: 0.5, color: [1.4, 1.4, 1.5], depthTest: false }); }
   const k = ease.inOutCubic(ramp(0.1, 1.2, tau));
   F.views[0] = {
     pos: [-0.2, 0.35, 7.4], target: [lerp(4.0, r[0] - 0.1, k), lerp(1.0, r[1] + 0.75, ramp(0.1, 0.9, tau)), 0],
@@ -330,7 +330,7 @@ shot('S7b', 17.0, 18.6, (tau, S, F, t) => {
   for (let i = 0; i < 6; i++) { const ts = 0.8 + i * 0.08; S.fx.puffs(tau - ts, { pos: [evalTrack(boy7b, ts).root.pos[0] + 0.4, 0, 0.05], n: 5, speed: 2, size: 0.13, life: 0.6, seed: 70 + i, dir: [1, 0], spread: 0.8, up: 0.25 }); }
   // falling streak behind the diving girl
   if (tau < 0.5) { F.post.lines = 0.55; F.post.linesCol = [1, 1, 1]; F.post.linesSeed = Math.floor(t * 15); F.post.linesInner = 0.4; }
-  const pan = ease.inOutCubic(ramp(0.55, 1.5, tau));
+  const pan = ease.inOutCubic(ramp(0.5, 1.15, tau));
   F.views[0] = {
     pos: [lerp(-0.6, -1.7, pan), 1.1, lerp(6.3, 8.6, pan)], target: [lerp(-0.1, -1.68, pan), lerp(1.8, 1.25, ease.inOut(ramp(0.1, 0.55, tau))), 0], fov: 46,
     shake: S.addShake(drift(t, 0.015), S.shake(tau, 0.5, 0.22, 0.7)),
@@ -400,7 +400,7 @@ shot('S8c', 21.3, 22.4, (tau, S, F, t) => {
   S.fx.debris(tau - 0.24, { pos: [-0.46, 0.05, 0], n: 9, speed: 2.2, up: 3.5, size: 0.07, seed: 91 });
   S.fx.puffs(tau - 0.24, { pos: [-0.46, 0, 0], n: 9, speed: 2, size: 0.11, life: 0.5, seed: 92 });
   S.fx.crack([-0.46, 0, 0], 5.2, 1, 0.4);
-  const fl = 0.3 + 0.2 * noise1(t * 14, 9);
+  const fl = 0.16 + 0.1 * noise1(t * 14, 9);
   S.girl.uniforms.uGlowAmt.value = fl;
   const k = ease.out(ramp(0, 1.1, tau));
   F.views[0] = {

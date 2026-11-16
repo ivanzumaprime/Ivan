@@ -122,15 +122,15 @@ export function buildFX(scene, camera) {
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       const n = Math.sin(3.3 * x + 1.3) * Math.sin(3.1 * y + 0.7) * Math.sin(3.7 * z + 2.1) + 0.5 * Math.sin(6.1 * x + 2.0 * y + 0.4) * Math.sin(5.3 * z - 1.1 * y);
-      const k = 1 + 0.24 * n;
+      const k = 1 + 0.15 * n;
       p.setXYZ(i, x * k, y * k * 0.9, z * k);
     }
     g.computeVertexNormals();
     return addOutlineNormals(g);
   })();
-  const puffMat = toonMat({ color: '#d9c2c6', shade: '#8a6f88', rim: 0.6, thresh: 0.05, fog: 0.5 });
+  const puffMat = toonMat({ color: '#e8d9da', shade: '#b29bb2', rim: 0.5, thresh: 0.0, fog: 0.5 });
   const puffMesh = new THREE.InstancedMesh(puffGeo, puffMat, MAXP);
-  const puffOut = new THREE.InstancedMesh(puffGeo, outlineMat(2.5), MAXP);
+  const puffOut = new THREE.InstancedMesh(puffGeo, outlineMat(1.8), MAXP);
   puffMesh.frustumCulled = puffOut.frustumCulled = false;
   group.add(puffMesh, puffOut);
   let nPuff = 0;

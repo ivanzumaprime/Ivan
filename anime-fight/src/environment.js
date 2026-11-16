@@ -161,7 +161,7 @@ function ruinWall(w, h, seed) {
   }
   const g = new THREE.ExtrudeGeometry(s, { depth: 0.7 + r() * 0.5, bevelEnabled: false });
   g.translate(-W / 2, 0, 0);
-  return { geo: g, W };
+  return { geo: g, W, minTop: Math.min(...tops) };
 }
 function frameRuin(nx, ny, nz, cell, flH, seed) {
   const r = rng(seed), parts = [];
@@ -253,13 +253,13 @@ export function buildEnvironment() {
         cp += vec2(uTime * 0.012, uTime * 0.004);
         float n = fbm(cp * vec2(0.55, 1.15) + 3.1);
         float n2 = fbm(cp * vec2(1.6, 3.0) + 11.7);
-        float dens = n + n2 * 0.3 - 0.69;
+        float dens = n * 1.3 + n2 * 0.28 - 0.80;
         float c0 = smoothstep(0.0, 0.015, dens);
         float c1 = smoothstep(0.045, 0.06, dens);
         float c2 = smoothstep(0.12, 0.14, dens);
         vec3 edgeCol = mix(vec3(1.0, 0.52, 0.50), vec3(1.15, 0.86, 0.50), sunAmt);
         vec3 midCol = mix(vec3(0.58, 0.25, 0.50), vec3(0.92, 0.42, 0.36), sunAmt * 0.8);
-        vec3 coreCol = mix(vec3(0.22, 0.13, 0.34), vec3(0.42, 0.18, 0.34), sunAmt * 0.6);
+        vec3 coreCol = mix(vec3(0.27, 0.15, 0.40), vec3(0.50, 0.22, 0.36), sunAmt * 0.6);
         vec3 cc = mix(edgeCol, midCol, c1); cc = mix(cc, coreCol, c2);
         float fade = smoothstep(0.015, 0.10, e);
         col = mix(col, cc, c0 * fade);
@@ -358,13 +358,14 @@ export function buildEnvironment() {
       m.position.set(x, 0, z); m.rotation.y = face;
       group.add(m);
     } else {
-      const { geo, W } = ruinWall(12 + R() * 16, tall, 200 + i);
+      const { geo, W, minTop } = ruinWall(12 + R() * 16, tall, 200 + i);
       const m = new THREE.Mesh(geo, i % 2 ? wallMat : wallMatB);
       m.position.set(x, 0, z); m.rotation.y = face;
       group.add(m);
       if (R() < 0.75) {
-        const gp = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.96, tall * 0.9), glowMat);
-        gp.position.set(0, tall * 0.45, -0.9); m.add(gp);
+        const gh = Math.max(2, minTop - 1.6);
+        const gp = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.94, gh), glowMat);
+        gp.position.set(0, gh / 2, -0.9); m.add(gp);
       }
       // side return wall for volume
       if (R() < 0.6) {
