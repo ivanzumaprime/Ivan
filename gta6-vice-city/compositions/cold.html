@@ -1,0 +1,52 @@
+<template>
+  <link rel="stylesheet" href="assets/css/common.css" />
+  <style>
+    @font-face { font-family: 'Permanent Marker'; src: url('assets/fonts/PermanentMarker-Regular.ttf') format('truetype'); }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #140c2e; }
+    #cold-tag { left: 96px; top: 84px; font-size: 32px; padding: 10px 20px; }
+    #cold-title { position: absolute; left: 96px; top: 640px; }
+    #cold-q { display: block; }
+    #cold-sub { position: absolute; left: 100px; top: 800px; }
+    #cold-rule { position: absolute; left: 100px; top: 900px; display: flex; align-items: center; gap: 22px; }
+    #cold-rule .dots i { width: 40px; height: 40px; }
+    #cold-rule .dots { position: relative; }
+    #cold-rule-txt { font-family: 'Archivo Black', sans-serif; font-size: 58px; text-transform: uppercase; color: #fff7ea; }
+    #cold-rule-txt em { font-style: normal; color: #ff4f9a; }
+    #cold-flash { background: #fff7ea; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="cold" data-width="1920" data-height="1080">
+    <div class="sc">
+      <div id="cold-cam" class="cam"><img src="assets/img/mystery.jpg" alt="Détail mystère : façade aux lignes orange et turquoise" /></div>
+      <div class="scrim-b"></div>
+      <div id="cold-tag" class="chip dark">GTA VI · Défi Vice City</div>
+      <div id="cold-title" class="h-xl"><span id="cold-q">Où est-ce<span class="pink"> ?</span></span></div>
+      <div id="cold-sub" class="body-l">Un lieu précis de Vice City.</div>
+      <div id="cold-rule">
+        <div class="dots"><i id="cold-d1"></i><i id="cold-d2"></i><i id="cold-d3"></i></div>
+        <div id="cold-rule-txt"><em>3 indices</em> pour le trouver</div>
+      </div>
+      <div id="cold-flash" class="full"></div>
+      <div data-layout-ignore class="credit">Capture officielle Rockstar Games · recadrée</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Caméra : dérive lente, l'image respire
+    tl.fromTo('#cold-cam', { scale: 1.0, x: 0, y: 0 }, { scale: 1.07, x: -30, y: -12, duration: 9.1, ease: 'none' }, 0);
+    tl.fromTo('#cold-tag', { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0.2);
+    // Titre : chaque lettre floue → nette
+    tl.fromTo('#cold-q', { opacity: 0, filter: 'blur(14px)', scale: 1.04 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: 0.45, ease: 'expo.out' }, 0.45);
+    tl.fromTo('#cold-sub', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.3, ease: 'power2.out' }, 1.5);
+    // Règle du jeu, posée sur le mot « trois »
+    tl.fromTo('#cold-rule-txt', { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, ease: 'expo.out' }, 6.75);
+    ['#cold-d1', '#cold-d2', '#cold-d3'].forEach((d, i) => {
+      tl.fromTo(d, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, 6.8 + i * 0.12);
+      tl.set(d, { className: 'on' }, 7.6 + i * 0.12);
+    });
+    // Sortie : la caméra plonge, flash crème très bref
+    tl.to(['#cold-title', '#cold-sub', '#cold-rule', '#cold-tag'], { opacity: 0, filter: 'blur(10px)', duration: 0.25, ease: 'power2.in' }, 9.0);
+    tl.to('#cold-cam', { scale: 1.35, duration: 0.5, ease: 'power3.in' }, 9.1);
+    tl.fromTo('#cold-flash', { opacity: 0 }, { opacity: 0.9, duration: 0.18, ease: 'power2.in' }, 9.4);
+    window.__timelines['cold'] = tl;
+  </script>
+</template>

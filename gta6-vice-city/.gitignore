@@ -1,0 +1,6 @@
+.hyperframes/
+renders/work-*/
+renders/.*
+renders/draft.mp4
+node_modules/
+*.log

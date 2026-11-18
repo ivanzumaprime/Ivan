@@ -1,0 +1,64 @@
+<template>
+  <link rel="stylesheet" href="assets/css/common.css" />
+  <style>
+    @font-face { font-family: 'Permanent Marker'; src: url('assets/fonts/PermanentMarker-Regular.ttf') format('truetype'); }
+    @font-face { font-family: 'Overpass'; src: url('assets/fonts/Overpass-Variable.ttf') format('truetype'); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #140c2e; }
+    #ke-sign { left: 1040px; top: 110px; }
+    #ke-board { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #ke-boardin { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #ke-pc1 { left: 120px; top: 110px; width: 860px; height: 620px; }
+    #ke-pc2 { left: 960px; top: 70px; width: 860px; height: 620px; }
+    #ke-pc3 { left: 520px; top: 420px; width: 860px; height: 620px; }
+    #ke-title { position: absolute; left: 80px; top: 950px; font-family: 'Archivo Black', sans-serif; font-size: 44px; color: #2b1d4a; text-transform: uppercase; letter-spacing: 1px; }
+    #ke-city { position: absolute; left: 520px; top: 470px; font-family: 'Permanent Marker', cursive; font-size: 92px; color: #fff7ea; text-shadow: 0 6px 24px rgba(10, 6, 26, .85), 0 0 4px rgba(10, 6, 26, .9); white-space: nowrap; }
+    #ke-city b { color: #fff7ea; font-weight: 400; }
+  </style>
+  <div id="root" data-composition-id="keys" data-width="1920" data-height="1080">
+    <div class="sc">
+      <!-- 1. Arrivée : panneau sur le grand plan aérien -->
+      <div id="ke-cam1" class="cam"><img src="assets/img/keys-01-bridge.jpg" alt="Leonida Keys vues du ciel" /></div>
+      <div class="sign" id="ke-sign">
+        <div class="sign-panel"><span class="sign-sub">Bienvenue dans les</span><span class="sign-main">Leonida Keys</span><span class="sign-foot">ÉTAPE 1 · DÉPART DU ROAD TRIP</span></div>
+        <div class="sign-posts"></div>
+      </div>
+      <!-- 2. Le carnet de voyage : trois cartes postales -->
+      <div id="ke-board" class="board" data-layout-allow-overlap>
+        <div id="ke-boardin">
+          <div class="pc" id="ke-pc1" data-layout-allow-overlap><img src="assets/img/keys-03-anchor.jpg" alt="Bar The Rusty Anchor" /><div class="cap">The Rusty Anchor</div><div class="stamp">LEONIDA<br />KEYS</div></div>
+          <div class="pc" id="ke-pc2" data-layout-allow-overlap><img src="assets/img/keys-02-iguana.jpg" alt="Un iguane traverse la route" /><div class="cap">Priorité aux iguanes</div></div>
+          <div class="pc" id="ke-pc3" data-layout-allow-overlap><img src="assets/img/keys-05-boats.jpg" alt="Bateaux dans les Keys" /><div class="cap">Pêche ? Quelle pêche ?</div></div>
+          <div id="ke-title">Carnet de route · Leonida Keys</div>
+        </div>
+      </div>
+      <div id="ke-city">Vice City <b>↑</b></div>
+      <div data-layout-ignore class="credit">Captures officielles Rockstar Games</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // 1. grand plan + panneau qui tombe (0 → 2.6)
+    tl.fromTo('#ke-cam1', { scale: 1.3, x: 220, y: 120 }, { scale: 1.18, x: 160, y: 80, duration: 3.0, ease: 'power1.out' }, 0);
+    tl.to('#ke-cam1', { scale: 1.14, x: 140, y: 70, duration: 8.6, ease: 'none' }, 3.0);
+    tl.fromTo('#ke-sign', { y: -1100, rotation: -4 }, { y: 0, rotation: 0, duration: 0.75, ease: 'back.out(1.2)' }, 0.0);
+    tl.to('#ke-sign', { y: -1100, duration: 0.35, ease: 'power3.in' }, 2.45);
+    // 2. carnet : arrive par la droite (whip), puis trois cartes postales
+    tl.fromTo('#ke-board', { x: 1920 }, { x: 0, duration: 0.45, ease: 'power3.out' }, 2.5);
+    tl.fromTo('#ke-boardin', { scale: 1.0 }, { scale: 1.04, duration: 9.6, ease: 'none' }, 2.5);
+    tl.fromTo('#ke-pc1', { x: -200, y: 1100, rotation: -18 }, { x: 0, y: 0, rotation: -5, duration: 0.55, ease: 'expo.out' }, 2.75);
+    tl.fromTo('#ke-pc2', { x: 1300, y: -40, rotation: 20 }, { x: 0, y: 0, rotation: 4, duration: 0.55, ease: 'expo.out' }, 6.1);
+    tl.fromTo('#ke-pc3', { x: 0, y: 900, rotation: 10 }, { x: 0, y: 0, rotation: -2, duration: 0.55, ease: 'expo.out' }, 8.8);
+    tl.fromTo('#ke-title', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 3.0);
+    // les cartes précédentes reculent un peu pour laisser la place
+    tl.to('#ke-pc1', { scale: 0.92, x: -40, duration: 0.6, ease: 'power2.out' }, 6.2);
+    tl.to(['#ke-pc1', '#ke-pc2'], { scale: 0.88, duration: 0.6, ease: 'power2.out' }, 8.9);
+    // 3. whip vers le grand plan (12.1) puis poussée vers la ville (14.9 → 17.3)
+    tl.to('#ke-board', { x: -1920, duration: 0.4, ease: 'power3.in' }, 11.75);
+    tl.set('#ke-cam1', { scale: 1.06, x: 0, y: 0 }, 11.7);
+    tl.to('#ke-cam1', { scale: 1.12, duration: 2.8, ease: 'none' }, 12.1);
+    tl.to('#ke-cam1', { scale: 1.9, x: 864, y: 486, duration: 2.4, ease: 'power2.inOut' }, 14.9);
+    tl.fromTo('#ke-city', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, 16.95);
+    tl.to('#ke-cam1', { scale: 1.98, duration: 4.6, ease: 'none' }, 17.3);
+    window.__timelines['keys'] = tl;
+  </script>
+</template>

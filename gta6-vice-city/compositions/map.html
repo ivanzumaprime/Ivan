@@ -1,0 +1,63 @@
+<template>
+  <link rel="stylesheet" href="assets/css/common.css" />
+  <style>
+    @font-face { font-family: 'Permanent Marker'; src: url('assets/fonts/PermanentMarker-Regular.ttf') format('truetype'); }
+    @font-face { font-family: 'Overpass'; src: url('assets/fonts/Overpass-Variable.ttf') format('truetype'); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #9fd6d8; }
+    #mp-world { position: absolute; left: 0; top: 0; width: 1600px; height: 1800px; }
+    #mp-world > img { position: absolute; left: 0; top: 0; width: 1600px; height: 1800px; }
+    .mp-lbl { position: absolute; font-family: 'Permanent Marker', cursive; font-size: 66px; color: #3b2a4f; white-space: nowrap; transform-origin: 50% 50%; }
+    .mp-lbl.big { font-family: 'Archivo Black', sans-serif; font-size: 78px; letter-spacing: 1px; text-transform: uppercase; color: #fff7ea; background: #3b2a4f; padding: 6px 22px; border-radius: 14px; }
+    #mp-panel { position: absolute; left: 0; top: 0; width: 860px; height: 1080px; background: linear-gradient(90deg, rgba(20, 12, 46, .97) 0%, rgba(20, 12, 46, .93) 78%, rgba(20, 12, 46, 0) 100%); }
+    #mp-kicker { position: absolute; left: 110px; top: 210px; font-family: Inter, sans-serif; font-weight: 900; font-size: 34px; letter-spacing: 8px; color: #3fe0d0; }
+    #mp-name { position: absolute; left: 100px; top: 262px; font-size: 168px; }
+    #mp-desc { position: absolute; left: 110px; top: 460px; width: 640px; }
+    #mp-stamp { position: absolute; left: 112px; top: 700px; padding: 18px 26px; border: 6px solid #ffa94d; border-radius: 12px; font-family: 'Archivo Black', sans-serif; font-size: 34px; line-height: 1.15; color: #ffa94d; text-transform: uppercase; }
+    #mp-q { position: absolute; left: 1440px; top: 1110px; width: 150px; height: 150px; border-radius: 50%; background: #ff4f9a; border: 10px solid #fff7ea; color: #fff7ea; font-family: 'Archivo Black', sans-serif; font-size: 110px; line-height: 132px; text-align: center; box-shadow: 0 16px 30px rgba(0, 0, 0, .35); }
+    #mp-car { position: absolute; left: 0; top: 0; width: 120px; height: 64px; }
+  </style>
+  <div id="root" data-composition-id="map" data-width="1920" data-height="1080">
+    <div class="sc">
+      <div id="mp-world">
+        <img src="assets/map/leonida.svg" alt="Carte illustrative de Leonida" />
+        <svg class="ann" viewBox="0 0 1600 1800" style="width:1600px;height:1800px">
+          <path id="mp-route" d="M906 1768 C1000 1766 1120 1748 1200 1725 C1260 1708 1310 1680 1335 1640 C1370 1560 1410 1480 1420 1360" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" fill="none" stroke="#ff4f9a" stroke-width="16" stroke-linecap="round" />
+        </svg>
+        <div class="mp-lbl" id="mp-l-pg" style="left:190px;top:300px">Port Gellhorn</div>
+        <div class="mp-lbl" id="mp-l-mk" style="left:760px;top:170px">Mount Kalaga</div>
+        <div class="mp-lbl" id="mp-l-am" style="left:930px;top:700px">Ambrosia</div>
+        <div class="mp-lbl" id="mp-l-gr" style="left:1020px;top:1380px">Grassrivers</div>
+        <div class="mp-lbl big" id="mp-l-vc" style="left:930px;top:1180px">Vice City</div>
+        <div class="mp-lbl big" id="mp-l-lk" style="left:640px;top:1600px">Leonida Keys</div>
+        <div id="mp-q">?</div>
+        <svg id="mp-car" viewBox="0 0 120 64"><rect x="6" y="6" width="108" height="52" rx="18" fill="#ff4f9a" stroke="#fff7ea" stroke-width="6" /><rect x="62" y="14" width="30" height="36" rx="7" fill="#140c2e" opacity=".85" /><rect x="22" y="16" width="22" height="32" rx="6" fill="#140c2e" opacity=".6" /></svg>
+      </div>
+      <div id="mp-panel"></div>
+      <div id="mp-kicker">LE ROAD TRIP</div>
+      <div id="mp-name" class="h-xl">Leonida</div>
+      <div id="mp-desc" class="body-l">Des Keys jusqu’à Vice City, à la recherche d’un seul endroit.</div>
+      <div id="mp-stamp">Carte illustrative<br />Pas à l’échelle</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const W = '#mp-world';
+    // Carte entière à droite de l'écran
+    tl.fromTo(W, { x: 990, y: 30, scale: 0.6, transformOrigin: '0px 0px', opacity: 0 }, { x: 975, y: 14, scale: 0.56, opacity: 1, duration: 1.2, ease: 'expo.out' }, 0);
+    tl.to(W, { x: 955, y: 4, scale: 0.572, duration: 14.0, ease: 'none' }, 1.3);
+    tl.fromTo('#mp-panel', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0);
+    tl.fromTo('#mp-kicker', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.6);
+    tl.fromTo('#mp-name', { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2 }, 2.7);
+    tl.fromTo('#mp-desc', { opacity: 0 }, { opacity: 1, duration: 0.35 }, 3.3);
+    ['#mp-l-pg', '#mp-l-mk', '#mp-l-am', '#mp-l-gr'].forEach((s, i) => tl.fromTo(s, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, 1.0 + i * 0.25));
+    // « dessinée à la main »
+    tl.fromTo('#mp-stamp', { opacity: 0, scale: 1.6, rotation: -14 }, { opacity: 1, scale: 1, rotation: -5, duration: 0.25, ease: 'power4.in' }, 5.3);
+    // m2 : Keys (9.56) → Vice City (11.24) → route (11.3–13.5) → mystère (13.9)
+    tl.fromTo('#mp-l-lk', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2)' }, 9.5);
+    tl.fromTo('#mp-car', { x: 846, y: 1736, rotation: 0, opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2)' }, 9.7);
+    tl.fromTo('#mp-l-vc', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2)' }, 11.2);
+    tl.fromTo('#mp-route', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut' }, 11.3);
+    tl.fromTo('#mp-q', { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2.4)' }, 13.85);
+    window.__timelines['map'] = tl;
+  </script>
+</template>

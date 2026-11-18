@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <!-- Schéma original et illustratif de Vice City (positions approximatives). Dessin : projet Ivanzuma. -->
+  <defs>
+    <pattern id="w2" width="70" height="30" patternUnits="userSpaceOnUse">
+      <path d="M0 15 q17 -10 35 0 t35 0" fill="none" stroke="#7fc6cf" stroke-width="2" opacity=".5"/>
+    </pattern>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <rect width="34" height="34" fill="#efd9a6"/><rect x="4" y="4" width="26" height="26" fill="#e6c98d"/>
+    </pattern>
+    <pattern id="sand" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#e0c486"/></pattern>
+    <filter id="paper2"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .3  0 0 0 .08 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  </defs>
+  <rect width="1920" height="1080" fill="#9fd6d8"/>
+  <rect width="1920" height="1080" fill="url(#w2)"/>
+  <!-- continent -->
+  <path d="M0 0 H1120 C1090 140 1110 260 1080 380 C1060 460 1090 540 1070 620 C1050 720 1100 820 1080 920 C1070 990 1090 1040 1100 1080 H0 Z" fill="#f6e3b4" stroke="#8a6a3e" stroke-width="5"/>
+  <!-- centre-ville -->
+  <path d="M760 340 H1060 C1045 420 1060 520 1050 640 H760 Z" fill="url(#grid)"/>
+  <!-- fleuve -->
+  <path d="M0 700 C200 690 380 720 520 690 C660 660 760 680 860 660 C940 645 1010 650 1068 640" fill="none" stroke="#9fd6d8" stroke-width="26" stroke-linecap="round"/>
+  <!-- île du port -->
+  <path d="M1190 400 C1260 380 1380 390 1420 420 C1430 450 1400 470 1330 472 C1260 474 1200 460 1190 440 Z" fill="#e3d3b6" stroke="#8a6a3e" stroke-width="4"/>
+  <g fill="none" stroke="#7a5c3a" stroke-width="5" stroke-linecap="round"><path d="M1260 440 v-46 l26 -10"/><path d="M1320 446 v-46 l26 -10"/><path d="M1380 440 v-42 l22 -9"/></g>
+  <!-- îlots résidentiels -->
+  <g fill="#f6e3b4" stroke="#8a6a3e" stroke-width="3.5">
+    <ellipse cx="1300" cy="640" rx="70" ry="22"/><ellipse cx="1330" cy="740" rx="60" ry="20"/><ellipse cx="1260" cy="230" rx="62" ry="20"/>
+  </g>
+  <!-- île barrière : Vice Beach -->
+  <path id="vicebeach" d="M1540 -10 C1560 200 1575 420 1580 620 C1585 820 1600 960 1620 1090 L1700 1090 C1690 960 1680 820 1676 620 C1672 420 1660 200 1640 -10 Z" fill="#f6e3b4" stroke="#8a6a3e" stroke-width="5"/>
+  <path d="M1640 -10 C1660 200 1672 420 1676 620 C1680 820 1690 960 1700 1090 L1724 1090 C1714 960 1704 820 1700 620 C1696 420 1684 200 1664 -10 Z" fill="url(#sand)" opacity=".9"/>
+  <!-- autoroutes illustratives -->
+  <g fill="none" stroke="#d9573b" stroke-linecap="round" stroke-linejoin="round">
+    <path id="hwy-ns" d="M860 -10 C850 200 870 360 860 520 C850 700 870 880 850 1090" stroke-width="16"/>
+    <path id="hwy-east" d="M860 520 C960 515 1040 512 1090 510 C1250 505 1400 500 1590 498" stroke-width="13"/>
+    <path d="M860 250 C1000 248 1160 240 1300 236 C1420 232 1500 230 1570 228" stroke-width="8" opacity=".75"/>
+  </g>
+  <!-- grande roue (repère) -->
+  <g transform="translate(1110 455)" fill="none" stroke="#3b2a4f" stroke-width="4">
+    <circle r="26"/><path d="M-26 0 H26 M0 -26 V26 M-18 -18 L18 18 M18 -18 L-18 18"/><path d="M-10 40 L0 26 L10 40" stroke-width="5"/>
+  </g>
+  <rect width="1920" height="1080" filter="url(#paper2)" fill="#fff"/>
+</svg>

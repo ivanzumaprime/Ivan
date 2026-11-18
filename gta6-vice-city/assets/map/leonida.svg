@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1800" width="1600" height="1800">
+  <!-- Carte originale et illustrative de Leonida (pas à l'échelle). Dessin : projet Ivanzuma. -->
+  <defs>
+    <pattern id="waves" width="60" height="26" patternUnits="userSpaceOnUse">
+      <path d="M0 13 q15 -9 30 0 t30 0" fill="none" stroke="#7fc6cf" stroke-width="2" opacity=".55"/>
+    </pattern>
+    <pattern id="marsh" width="34" height="22" patternUnits="userSpaceOnUse">
+      <path d="M4 18 l4 -10 M10 18 l0 -12 M16 18 l-4 -9" stroke="#5f8f4e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </pattern>
+    <pattern id="fields" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)">
+      <rect width="22" height="22" fill="#e9d28c"/><path d="M0 11 h22" stroke="#c9ad5c" stroke-width="5"/>
+    </pattern>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .3  0 0 0 .08 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  </defs>
+  <rect width="1600" height="1800" fill="#9fd6d8"/>
+  <rect width="1600" height="1800" fill="url(#waves)"/>
+  <!-- terres voisines (hors Leonida) -->
+  <path d="M0 0 H1600 V140 C1420 150 1300 170 1236 200 H0 Z" fill="#e8dcc4"/>
+  <!-- Leonida -->
+  <path id="land" d="M40 200 H1236 C1265 420 1300 640 1345 860 C1385 1060 1430 1220 1440 1360 C1450 1480 1400 1580 1330 1640 C1260 1690 1180 1680 1120 1640 C1050 1590 1010 1500 980 1420 C940 1300 900 1180 860 1080 C820 980 790 900 740 800 C690 700 620 620 540 560 C440 500 300 470 180 480 C110 486 60 470 40 450 Z"
+        fill="#f6e3b4" stroke="#8a6a3e" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M40 200 H1236" stroke="#8a6a3e" stroke-width="4" stroke-dasharray="18 12" fill="none"/>
+  <!-- régions -->
+  <path d="M760 240 C900 230 1080 250 1180 280 C1200 380 1190 470 1120 520 C1010 560 880 540 800 470 C740 410 720 300 760 240 Z" fill="#a9cf8e" opacity=".9"/>
+  <g fill="#6f9e5a" stroke="#4d7a3e" stroke-width="3" stroke-linejoin="round">
+    <path d="M880 430 l40 -70 l40 70 Z"/><path d="M950 420 l52 -92 l52 92 Z"/><path d="M1040 440 l38 -64 l38 64 Z"/>
+  </g>
+  <path d="M900 640 C1000 600 1150 610 1230 650 C1260 760 1250 840 1180 880 C1080 910 950 880 900 800 C870 740 870 680 900 640 Z" fill="url(#fields)" opacity=".95"/>
+  <ellipse cx="1170" cy="1010" rx="74" ry="56" fill="#86c9d2" stroke="#8a6a3e" stroke-width="3"/>
+  <path d="M1010 1260 C1100 1220 1260 1230 1340 1290 C1360 1400 1330 1500 1260 1560 C1180 1600 1090 1580 1040 1500 C1000 1430 990 1330 1010 1260 Z" fill="#c7dfa2"/>
+  <path d="M1010 1260 C1100 1220 1260 1230 1340 1290 C1360 1400 1330 1500 1260 1560 C1180 1600 1090 1580 1040 1500 C1000 1430 990 1330 1010 1260 Z" fill="url(#marsh)"/>
+  <!-- routes illustratives -->
+  <g fill="none" stroke="#d9573b" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M200 400 C420 380 640 380 860 420 C1000 445 1120 470 1230 520" stroke-width="7"/>
+    <path d="M1230 520 C1270 700 1320 900 1370 1080 C1400 1200 1420 1290 1420 1350" stroke-width="7"/>
+    <path d="M1060 760 C1150 900 1250 980 1330 1050" stroke-width="5" opacity=".8"/>
+    <path d="M1420 1350 C1400 1470 1370 1560 1335 1640" stroke-width="7"/>
+  </g>
+  <!-- Keys -->
+  <g fill="#f6e3b4" stroke="#8a6a3e" stroke-width="3.5">
+    <ellipse cx="1295" cy="1688" rx="34" ry="13" transform="rotate(-28 1295 1688)"/>
+    <ellipse cx="1240" cy="1712" rx="36" ry="12" transform="rotate(-20 1240 1712)"/>
+    <ellipse cx="1184" cy="1731" rx="34" ry="12" transform="rotate(-14 1184 1731)"/>
+    <ellipse cx="1128" cy="1745" rx="32" ry="11" transform="rotate(-10 1128 1745)"/>
+    <ellipse cx="1073" cy="1755" rx="30" ry="11" transform="rotate(-6 1073 1755)"/>
+    <ellipse cx="1018" cy="1762" rx="30" ry="11" transform="rotate(-3 1018 1762)"/>
+    <ellipse cx="963" cy="1766" rx="28" ry="11"/>
+    <ellipse cx="906" cy="1768" rx="34" ry="14"/>
+  </g>
+  <path d="M906 1768 C1000 1766 1120 1748 1200 1725 C1260 1708 1310 1680 1335 1640" fill="none" stroke="#d9573b" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <!-- villes -->
+  <g>
+    <circle cx="330" cy="420" r="16" fill="#3b2a4f"/>
+    <circle cx="1420" cy="1350" r="26" fill="#ff4f9a" stroke="#3b2a4f" stroke-width="6"/>
+    <g fill="#3b2a4f" transform="translate(1390 1268)">
+      <rect x="0" y="22" width="12" height="36"/><rect x="15" y="0" width="14" height="58"/><rect x="32" y="12" width="12" height="46"/><rect x="47" y="30" width="10" height="28"/>
+    </g>
+  </g>
+  <rect width="1600" height="1800" filter="url(#paper)" fill="#fff"/>
+  <!-- rose des vents -->
+  <g transform="translate(220 1500)" fill="#3b2a4f" font-family="Overpass, sans-serif" font-weight="800" font-size="40" text-anchor="middle">
+    <circle r="78" fill="none" stroke="#3b2a4f" stroke-width="4"/>
+    <path d="M0 -96 L20 0 L0 96 L-20 0 Z" opacity=".85"/><path d="M-96 0 L0 -16 L96 0 L0 16 Z" opacity=".45"/>
+    <text y="-112">N</text>
+  </g>
+</svg>

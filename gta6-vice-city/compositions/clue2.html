@@ -1,0 +1,148 @@
+<template>
+  <link rel="stylesheet" href="assets/css/common.css" />
+  <style>
+    @font-face { font-family: 'Permanent Marker'; src: url('assets/fonts/PermanentMarker-Regular.ttf') format('truetype'); }
+    @font-face { font-family: 'Overpass'; src: url('assets/fonts/Overpass-Variable.ttf') format('truetype'); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #140c2e; }
+    .k-kicker { position: absolute; left: 120px; top: 330px; font-family: Inter, sans-serif; font-weight: 900; font-size: 44px; letter-spacing: 8px; color: #3fe0d0; }
+    .k-title { position: absolute; left: 110px; top: 400px; }
+    .k-dots { left: 124px; top: 720px; }
+    #c2-num { left: 1180px; top: 140px; }
+    /* fausse piste */
+    #c2-lead { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #c2-pc { left: 760px; top: 130px; width: 1000px; height: 700px; }
+    #c2-lead-h { position: absolute; left: 110px; top: 220px; width: 600px; }
+    #c2-lead-q { left: 110px; top: 520px; }
+    #c2-2s { position: absolute; left: 1120px; top: 760px; padding: 12px 24px; border: 8px solid #ff3b3b; border-radius: 14px; font-family: 'Archivo Black', sans-serif; font-size: 48px; color: #ff3b3b; background: rgba(255, 247, 234, .92); text-transform: uppercase; white-space: nowrap; }
+    /* panneau */
+    #c2-cam img { object-fit: fill; }
+    #c2-box { fill: none; stroke: #ff4f9a; stroke-width: 7; }
+    #c2-read { position: absolute; left: 1250px; top: 120px; width: 600px; padding: 36px 40px; border-radius: 26px; background: rgba(20, 12, 46, .94); box-shadow: 0 30px 60px rgba(0, 0, 0, .4); }
+    #c2-read h4 { font-family: Inter, sans-serif; font-weight: 900; font-size: 32px; letter-spacing: 4px; color: #3fe0d0; margin-bottom: 18px; }
+    #c2-gsign { background: #0e6b3d; border: 6px solid #f4f1e6; border-radius: 16px; padding: 22px 26px; font-family: Overpass, sans-serif; color: #f4f1e6; }
+    .c2-line { font-weight: 900; font-size: 58px; line-height: 1.12; text-transform: uppercase; border-radius: 8px; padding: 0 10px; }
+    .c2-line.small { font-size: 40px; letter-spacing: 3px; }
+    #c2-east { position: absolute; left: 1250px; top: 510px; font-size: 54px; }
+    #c2-mini { left: 1300px; top: 640px; width: 500px; height: 330px; padding: 14px 14px 60px; }
+    #c2-mini .cap { font-size: 36px; bottom: 10px; }
+    #c2-notici { position: absolute; left: 1390px; top: 740px; padding: 10px 22px; border: 8px solid #ff3b3b; border-radius: 12px; font-family: 'Archivo Black', sans-serif; font-size: 64px; color: #ff3b3b; background: rgba(255, 247, 234, .9); white-space: nowrap; }
+    /* carte */
+    #c2-map { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+    #c2-mapcam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #c2-mapcam > img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .m-lbl { position: absolute; font-family: 'Archivo Black', sans-serif; font-size: 40px; text-transform: uppercase; color: #3b2a4f; white-space: nowrap; }
+    #c2-vb-lbl { left: 1450px; top: 120px; }
+    #c2-hw-lbl { left: 1120px; top: 560px; }
+    #c2-zone-lbl { left: 470px; top: 880px; }
+    #c2-keys { position: absolute; left: 60px; top: 90px; width: 640px; padding: 30px 36px; border-radius: 24px; background: rgba(20, 12, 46, .94); }
+    #c2-keys .t { font-family: Inter, sans-serif; font-weight: 900; font-size: 30px; letter-spacing: 3px; color: #3fe0d0; }
+    #c2-keys .v { font-family: Overpass, sans-serif; font-weight: 900; font-size: 60px; text-transform: uppercase; color: #fff7ea; margin-top: 6px; }
+    #c2-merci { position: absolute; left: 120px; top: 330px; font-family: 'Permanent Marker', cursive; font-size: 64px; color: #140c2e; background: #ffe066; padding: 8px 24px; box-shadow: 0 10px 24px rgba(0, 0, 0, .35); white-space: nowrap; }
+    #c2-mapnote { position: absolute; right: 30px; bottom: 22px; font-family: Inter, sans-serif; font-weight: 800; font-size: 24px; color: #3b2a4f; background: rgba(255, 247, 234, .85); padding: 6px 14px; border-radius: 8px; }
+  </style>
+  <div id="root" data-composition-id="clue2" data-width="1920" data-height="1080">
+    <div class="sc">
+      <!-- Carte (3e temps) -->
+      <div id="c2-map">
+        <div id="c2-mapcam">
+          <img src="assets/map/vicecity.svg" alt="Schéma illustratif de Vice City" />
+          <svg class="ann" viewBox="0 0 1920 1080">
+            <path id="c2-vb-hatch" d="M1540 -10 C1560 200 1575 420 1580 620 C1585 820 1600 960 1620 1090 L1724 1090 C1714 960 1704 820 1700 620 C1696 420 1684 200 1664 -10 Z" fill="rgba(60,40,80,.55)" />
+            <path id="c2-vb-x1" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" d="M1530 300 L1720 500" stroke="#ff3b3b" stroke-width="16" stroke-linecap="round" />
+            <path id="c2-vb-x2" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" d="M1720 300 L1530 500" stroke="#ff3b3b" stroke-width="16" stroke-linecap="round" />
+            <path id="c2-hw" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" d="M860 -10 C850 200 870 360 860 520 C850 700 870 880 850 1090 M860 520 C960 515 1040 512 1090 510 C1250 505 1400 500 1590 498" fill="none" stroke="#ffe066" stroke-width="22" stroke-linecap="round" opacity=".95" />
+            <ellipse id="c2-zone-old" cx="1020" cy="500" rx="200" ry="290" fill="none" stroke="#ff4f9a" stroke-width="8" stroke-dasharray="18 16" opacity=".8" />
+            <ellipse id="c2-zone" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" cx="985" cy="470" rx="110" ry="120" fill="rgba(255,79,154,.18)" stroke="#ff4f9a" stroke-width="10" />
+          </svg>
+          <div class="m-lbl" style="left:770px;top:280px">Centre-ville</div>
+        </div>
+        <div id="c2-vb-lbl" class="chip">Vice Beach ✕</div>
+        <div id="c2-hw-lbl" class="chip cream">L’autoroute</div>
+        <div id="c2-zone-lbl" class="chip">Sur le continent, collé à l’autoroute</div>
+        <div id="c2-keys"><div class="t">LE PANNEAU PROPOSE AUSSI :</div><div class="v">← Leonida Keys</div></div>
+        <div id="c2-merci">Merci… on en vient.</div>
+        <div id="c2-mapnote">Schéma illustratif</div>
+      </div>
+      <!-- Le panneau (2e temps) -->
+      <div id="c2-sign">
+        <div id="c2-cam" class="cam">
+          <img src="assets/img/clue2-context.jpg" alt="Autoroute de Vice City et ses panneaux" />
+          <svg class="ann" viewBox="0 0 1920 1080"><rect id="c2-box" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" x="636" y="528" width="222" height="256" rx="10" /></svg>
+        </div>
+        <div class="timer" id="c2-timer"><span class="lbl">À toi de chercher</span><div class="segs"><div class="seg"><b id="c2-s1"></b></div><div class="seg"><b id="c2-s2"></b></div><div class="seg"><b id="c2-s3"></b></div></div></div>
+        <div id="c2-read">
+          <h4>LE PANNEAU DIT :</h4>
+          <div id="c2-gsign">
+            <div class="c2-line small" id="c2-ln0">East</div>
+            <div class="c2-line" id="c2-ln1">Vice Beaches</div>
+            <div class="c2-line" id="c2-ln2">Leonida Keys</div>
+          </div>
+        </div>
+        <div id="c2-east" class="chip teal">Direction : est →</div>
+        <div class="pc" id="c2-mini"><img src="assets/img/lead-vicebeach-mini.jpg" alt="" /><div class="cap">Vice Beach</div></div>
+        <div id="c2-notici">PAS ICI</div>
+        <div data-layout-ignore class="credit">Capture officielle Rockstar Games · recadrée</div>
+      </div>
+      <!-- La fausse piste (1er temps) -->
+      <div id="c2-lead" class="night">
+        <div id="c2-lead-h" class="h-l">La piste <span class="orange">évidente</span></div>
+        <div id="c2-lead-q" class="chip">Vice Beach ?</div>
+        <div class="pc" id="c2-pc"><img src="assets/img/lead-vicebeach.jpg" alt="Néons et police à Vice Beach" /><div class="cap">Néons de Vice Beach</div></div>
+        <div id="c2-2s">Pendant 2 secondes</div>
+      </div>
+      <!-- Carte de chapitre -->
+      <div id="c2-card" class="full night">
+        <div class="card-num" id="c2-num">2</div>
+        <div class="k-kicker">INDICE 2 / 3</div>
+        <div class="k-title h-xl">La fausse<br /><span class="pink">piste</span></div>
+        <div class="dots k-dots"><i class="on"></i><i class="on"></i><i></i></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Carte de chapitre 0 → 3.0
+    tl.fromTo('#c2-num', { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' }, 0);
+    tl.fromTo('#c2-card .k-kicker', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, 0.1);
+    tl.fromTo('#c2-card .k-title', { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2 }, 0.25);
+    tl.to('#c2-card', { opacity: 0, duration: 0.18, ease: 'power2.in' }, 2.95);
+    // Fausse piste (3.1 → 11.5)
+    tl.fromTo('#c2-lead-h', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2 }, 3.2);
+    tl.fromTo('#c2-pc', { x: 900, y: 80, rotation: 16 }, { x: 0, y: 0, rotation: 3, duration: 0.55, ease: 'expo.out' }, 3.05);
+    tl.fromTo('#c2-pc', { scale: 1.0 }, { scale: 1.03, duration: 7.5, ease: 'none', immediateRender: false }, 3.6);
+    tl.fromTo('#c2-lead-q', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, 5.6);
+    tl.fromTo('#c2-2s', { opacity: 0, scale: 1.7, rotation: -16 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.22, ease: 'power4.in' }, 9.95);
+    tl.to('#c2-lead', { x: -1920, duration: 0.4, ease: 'power3.in' }, 11.25);
+    tl.set('#c2-lead', { opacity: 0 }, 11.66);
+    // Panneau : sans annotation (11.6 → 16.6)
+    tl.fromTo('#c2-cam', { x: 1920, scale: 1.0 }, { x: 0, duration: 0.45, ease: 'power3.out' }, 11.5);
+    tl.fromTo('#c2-timer', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 12.95);
+    [['#c2-s1', 13.0], ['#c2-s2', 14.0], ['#c2-s3', 15.0]].forEach(([s, t]) => tl.fromTo(s, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'none' }, t));
+    tl.to('#c2-timer', { opacity: 0, duration: 0.3 }, 16.3);
+    // Recadrage sur le panneau (16.8) + contour + lecture
+    tl.to('#c2-cam', { scale: 1.7, x: -(1.7 * (747 - 960)) - 280, y: -(1.7 * (656 - 540)), duration: 0.9, ease: 'power3.inOut' }, 16.75);
+    tl.fromTo('#c2-box', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.out' }, 17.4);
+    tl.fromTo('#c2-read', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.45, ease: 'expo.out' }, 17.2);
+    tl.fromTo('#c2-ln1', { backgroundColor: 'rgba(255,79,154,0)' }, { backgroundColor: 'rgba(255,79,154,.85)', duration: 0.2 }, 17.3);
+    tl.fromTo('#c2-ln0', { backgroundColor: 'rgba(63,224,208,0)', color: '#f4f1e6' }, { backgroundColor: 'rgba(63,224,208,1)', color: '#140c2e', duration: 0.2 }, 19.55);
+    tl.fromTo('#c2-east', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, 19.6);
+    tl.fromTo('#c2-mini', { opacity: 0, y: 200, rotation: 8 }, { opacity: 1, y: 0, rotation: -3, duration: 0.45, ease: 'expo.out' }, 20.05);
+    tl.fromTo('#c2-notici', { opacity: 0, scale: 1.8, rotation: -20 }, { opacity: 1, scale: 1, rotation: -9, duration: 0.2, ease: 'power4.in' }, 20.45);
+    // Carte : Vice Beach barrée, autoroute en jaune, la zone se resserre (22.2)
+    tl.to('#c2-sign', { opacity: 0, scale: 0.92, duration: 0.45, ease: 'power2.in' }, 22.1);
+    tl.fromTo('#c2-mapcam', { scale: 1.14, transformOrigin: '1100px 500px' }, { scale: 1.22, duration: 8.0, ease: 'power1.inOut' }, 22.2);
+    tl.fromTo('#c2-vb-hatch', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 22.5);
+    tl.fromTo('#c2-vb-x1', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.2 }, 22.6);
+    tl.fromTo('#c2-vb-x2', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.2 }, 22.8);
+    tl.fromTo('#c2-vb-lbl', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, 22.75);
+    tl.fromTo('#c2-hw', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, 23.0);
+    tl.fromTo('#c2-hw-lbl', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, 23.4);
+    tl.fromTo('#c2-zone', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, 23.6);
+    tl.to('#c2-zone-old', { opacity: 0.25, duration: 0.6 }, 23.8);
+    tl.fromTo('#c2-zone-lbl', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 23.9);
+    // « Leonida Keys… merci, on en vient » (b5 à 24.6)
+    tl.fromTo('#c2-keys', { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease: 'expo.out' }, 26.5);
+    tl.fromTo('#c2-merci', { opacity: 0, rotation: -14, scale: 1.4 }, { opacity: 1, rotation: -4, scale: 1, duration: 0.3, ease: 'power3.in' }, 27.85);
+    window.__timelines['clue2'] = tl;
+  </script>
+</template>

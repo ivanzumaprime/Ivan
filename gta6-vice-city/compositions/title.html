@@ -1,0 +1,53 @@
+<template>
+  <link rel="stylesheet" href="assets/css/common.css" />
+  <style>
+    @font-face { font-family: 'Permanent Marker'; src: url('assets/fonts/PermanentMarker-Regular.ttf') format('truetype'); }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #140c2e; }
+    #ti-bg img { opacity: .42; }
+    #ti-tint { background: linear-gradient(90deg, rgba(20, 12, 46, .96) 0%, rgba(20, 12, 46, .82) 52%, rgba(20, 12, 46, .45) 100%); }
+    #ti-brand { position: absolute; left: 120px; top: 150px; font-family: Inter, sans-serif; font-weight: 900; font-size: 34px; letter-spacing: 10px; color: #3fe0d0; }
+    #ti-h { position: absolute; left: 112px; top: 220px; width: 980px; }
+    #ti-h .l { display: block; }
+    #ti-sub { position: absolute; left: 120px; top: 600px; font-family: Inter, sans-serif; font-weight: 800; font-size: 46px; color: #fff7ea; }
+    #ti-sub b { color: #ffa94d; }
+    #ti-card { position: absolute; left: 1110px; top: 210px; width: 720px; padding: 44px 48px 40px; border-radius: 28px; background: rgba(255, 247, 234, .96); color: #140c2e; box-shadow: 0 30px 70px rgba(0, 0, 0, .45); }
+    #ti-card h3 { font-family: 'Archivo Black', sans-serif; font-size: 40px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 26px; color: #140c2e; }
+    .ti-row { display: flex; align-items: center; gap: 22px; padding: 18px 0; border-top: 3px dashed rgba(20, 12, 46, .22); }
+    .ti-row .k { font-family: Inter, sans-serif; font-weight: 900; font-size: 36px; width: 210px; text-transform: uppercase; white-space: nowrap; }
+    .ti-row .arrow { font-family: Inter, sans-serif; font-weight: 900; font-size: 40px; color: #c2185b; }
+    .ti-row .v { font-family: "Permanent Marker", cursive; font-size: 54px; color: #c2185b; white-space: nowrap; }
+    #ti-sympa { position: absolute; left: 1560px; top: 668px; font-family: 'Permanent Marker', cursive; font-size: 44px; color: #fff7ea; background: #ff4f9a; padding: 6px 18px; border-radius: 10px; }
+  </style>
+  <div id="root" data-composition-id="title" data-width="1920" data-height="1080">
+    <div class="sc">
+      <div id="ti-bg" class="cam"><img src="assets/img/vc-27-night.jpg" alt="" /></div>
+      <div id="ti-tint" class="full"></div>
+      <div id="ti-brand">IVANZUMA</div>
+      <div id="ti-h" class="h-l"><span class="l" id="ti-l1">Peux-tu</span><span class="l" id="ti-l2">retrouver</span><span class="l pink" id="ti-l3">cet endroit ?</span></div>
+      <div id="ti-sub">GTA 6 · Vice City · <b>3 indices</b></div>
+      <div id="ti-card">
+        <h3>Ton score</h3>
+        <div class="ti-row" id="ti-r1"><span class="k">Indice 1</span><span class="arrow">→</span><span class="v">Légende</span></div>
+        <div class="ti-row" id="ti-r2"><span class="k">Indice 2</span><span class="arrow">→</span><span class="v">Vrai local</span></div>
+        <div class="ti-row" id="ti-r3"><span class="k">Indice 3</span><span class="arrow">→</span><span class="v">Touriste</span></div>
+      </div>
+      <div id="ti-sympa">(sympa)</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo('#ti-bg', { scale: 1.12, x: 40 }, { scale: 1.04, x: 0, duration: 8.6, ease: 'power1.out' }, 0);
+    tl.fromTo('#ti-brand', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.6, ease: 'expo.out' }, 0.05);
+    ['#ti-l1', '#ti-l2', '#ti-l3'].forEach((s, i) => tl.fromTo(s, { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power2.out' }, 0.15 + i * 0.12));
+    tl.fromTo('#ti-sub', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.6);
+    tl.fromTo('#ti-card', { opacity: 0, x: 80, rotation: 3 }, { opacity: 1, x: 0, rotation: -1.5, duration: 0.7, ease: 'expo.out' }, 0.5);
+    // Barème, calé sur la voix : « premier » 1.1 · « deuxième » 3.05 · « troisième » 4.75 · « sympa » 7.0
+    [['#ti-r1', 1.1], ['#ti-r2', 3.05], ['#ti-r3', 4.75]].forEach(([s, t]) => {
+      tl.fromTo(s, { opacity: 0.12 }, { opacity: 1, duration: 0.2, ease: 'power2.out' }, t);
+      tl.fromTo(s + ' .v', { scale: 0.6, transformOrigin: '0% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2.2)' }, t);
+    });
+    tl.fromTo('#ti-sympa', { opacity: 0, scale: 0.4, rotation: -14 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.4, ease: 'back.out(2)' }, 6.95);
+    tl.to(['#ti-h', '#ti-sub', '#ti-card', '#ti-sympa', '#ti-brand'], { opacity: 0, x: -60, duration: 0.3, ease: 'power3.in', stagger: 0.03 }, 8.2);
+    window.__timelines['title'] = tl;
+  </script>
+</template>

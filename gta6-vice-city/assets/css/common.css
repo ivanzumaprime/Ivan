@@ -1,0 +1,63 @@
+/* Habillage commun « Road trip à Leonida » — chaîne Ivanzuma.
+   Palette : nuit #140c2e · crème #fff7ea · rose #ff4f9a · orange #ffa94d · turquoise #3fe0d0 */
+.sc { position: absolute; inset: 0; overflow: hidden; font-family: Inter, sans-serif; color: #fff7ea; }
+.full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 50% 50%; }
+.cam > img, img.cover { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; display: block; }
+.night { background: radial-gradient(120% 90% at 70% 20%, #3a1660 0%, #1c0f3d 45%, #0d0820 100%); }
+.board { background: #efe2c6; background-image: repeating-linear-gradient(0deg, rgba(120, 90, 50, .05) 0 2px, transparent 2px 9px), radial-gradient(90% 80% at 50% 40%, #f6ecd6 0%, #e4d2ad 100%); }
+.scrim-b { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: linear-gradient(0deg, rgba(10, 6, 26, .88) 0%, rgba(10, 6, 26, .55) 45%, rgba(10, 6, 26, 0) 100%); }
+.scrim-t { position: absolute; left: 0; right: 0; top: 0; height: 260px; background: linear-gradient(180deg, rgba(10, 6, 26, .7) 0%, rgba(10, 6, 26, 0) 100%); }
+
+/* Typo */
+.h-xl { font-family: 'Archivo Black', sans-serif; font-size: 150px; line-height: .92; letter-spacing: -2px; text-transform: uppercase; }
+.h-l { font-family: 'Archivo Black', sans-serif; font-size: 96px; line-height: .95; letter-spacing: -1px; text-transform: uppercase; }
+.h-m { font-family: 'Archivo Black', sans-serif; font-size: 64px; line-height: 1; text-transform: uppercase; }
+.body-l { font-family: Inter, sans-serif; font-weight: 700; font-size: 50px; line-height: 1.15; }
+.hand { font-family: 'Permanent Marker', cursive; }
+.pink { color: #ff4f9a; } .teal { color: #3fe0d0; } .orange { color: #ffa94d; }
+
+/* Puce / étiquette */
+.chip { position: absolute; display: inline-flex; align-items: center; gap: 14px; padding: 14px 26px; border-radius: 14px; background: #ff4f9a; color: #140c2e; font-family: Inter, sans-serif; font-weight: 900; font-size: 40px; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.chip.dark { background: rgba(14, 8, 32, .86); color: #fff7ea; border: 3px solid #3fe0d0; }
+.chip.teal { background: #3fe0d0; color: #140c2e; }
+.chip.cream { background: #fff7ea; color: #140c2e; }
+.chip .n { display: inline-flex; width: 52px; height: 52px; border-radius: 50%; background: #140c2e; color: #fff7ea; align-items: center; justify-content: center; font-size: 32px; }
+
+/* Panneau routier (style autoroute, dessin original) */
+.sign { position: absolute; width: 760px; }
+.sign-panel { position: relative; background: #0e6b3d; border: 9px solid #f4f1e6; border-radius: 26px; box-shadow: 0 0 0 7px #0e6b3d, 0 26px 50px rgba(0, 0, 0, .45); padding: 30px 40px 34px; text-align: center; font-family: Overpass, sans-serif; color: #f4f1e6; }
+.sign-sub { display: block; line-height: 1.15; font-weight: 700; font-size: 38px; letter-spacing: 2px; text-transform: uppercase; opacity: .95; }
+.sign-main { display: block; font-weight: 900; font-size: 104px; line-height: 1.08; letter-spacing: 1px; text-transform: uppercase; margin-top: 8px; }
+.sign-foot { display: block; line-height: 1.2; font-weight: 700; font-size: 32px; margin-top: 14px; letter-spacing: 1px; }
+.sign-posts { position: relative; height: 340px; }
+.sign-posts::before, .sign-posts::after { content: ''; position: absolute; top: 0; width: 26px; height: 340px; background: linear-gradient(90deg, #8d9399, #d9dde0 45%, #7b8187); }
+.sign-posts::before { left: 170px; } .sign-posts::after { right: 170px; }
+
+/* Carte postale */
+.pc { position: absolute; background: #fffaf0; padding: 22px 22px 96px; box-shadow: 0 30px 60px rgba(30, 15, 0, .4), 0 4px 10px rgba(30, 15, 0, .25); }
+.pc img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pc .cap { position: absolute; left: 30px; right: 30px; bottom: 18px; font-family: 'Permanent Marker', cursive; font-size: 54px; color: #2b1d4a; line-height: 1.1; white-space: nowrap; }
+.pc .stamp { position: absolute; right: 26px; top: 26px; width: 150px; height: 150px; border: 5px dashed #ff4f9a; border-radius: 6px; background: rgba(255, 247, 234, .9); display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'Archivo Black', sans-serif; font-size: 28px; color: #d81b72; line-height: 1.05; }
+
+/* Carte de chapitre (indices) */
+.card-num { position: absolute; font-family: 'Archivo Black', sans-serif; font-size: 820px; line-height: .8; color: transparent; -webkit-text-stroke: 6px #3fe0d0; }
+.dots { position: absolute; display: flex; gap: 22px; }
+.dots i { display: block; width: 34px; height: 34px; border-radius: 50%; border: 5px solid #fff7ea; }
+.dots i.on { background: #ff4f9a; border-color: #ff4f9a; }
+
+/* Minuteur de recherche */
+.timer { position: absolute; left: 660px; top: 968px; width: 600px; display: flex; align-items: center; gap: 18px; }
+.timer .lbl { font-family: Inter, sans-serif; font-weight: 900; font-size: 30px; letter-spacing: 3px; text-transform: uppercase; color: #fff7ea; text-shadow: 0 2px 10px rgba(0, 0, 0, .8); white-space: nowrap; }
+.timer .segs { display: flex; gap: 10px; flex: 1; }
+.timer .seg { flex: 1; height: 16px; border-radius: 8px; background: rgba(255, 247, 234, .28); overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.timer .seg b { display: block; width: 100%; height: 100%; background: #3fe0d0; transform-origin: 0 50%; }
+
+/* Crédit image */
+.credit { position: absolute; right: 28px; bottom: 22px; padding: 6px 12px; border-radius: 6px; background: rgba(10, 6, 26, .6); font-family: Inter, sans-serif; font-weight: 700; font-size: 20px; color: rgba(255, 247, 234, .85); }
+
+/* SVG annotations */
+svg.ann { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.stroke-pink { fill: none; stroke: #ff4f9a; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.stroke-teal { fill: none; stroke: #3fe0d0; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.stroke-cream { fill: none; stroke: #fff7ea; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }

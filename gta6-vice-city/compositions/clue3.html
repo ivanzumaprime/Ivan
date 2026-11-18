@@ -1,0 +1,108 @@
+<template>
+  <link rel="stylesheet" href="assets/css/common.css" />
+  <style>
+    @font-face { font-family: 'Permanent Marker'; src: url('assets/fonts/PermanentMarker-Regular.ttf') format('truetype'); }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #140c2e; }
+    .k-kicker { position: absolute; left: 120px; top: 330px; font-family: Inter, sans-serif; font-weight: 900; font-size: 44px; letter-spacing: 8px; color: #3fe0d0; }
+    .k-title { position: absolute; left: 110px; top: 400px; }
+    .k-dots { left: 124px; top: 640px; }
+    #c3-num { left: 1180px; top: 140px; }
+    #c3-bg { background: radial-gradient(90% 90% at 50% 40%, #2a1752 0%, #140c2e 70%); }
+    #c3-frame { position: absolute; left: 200px; top: 40px; width: 1520px; height: 1000px; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 70px rgba(0, 0, 0, .55); }
+    #c3-frame img { position: absolute; left: 0; top: 0; width: 1520px; height: 1000px; }
+    #c3-frame svg { position: absolute; left: 0; top: 0; width: 1520px; height: 1000px; overflow: visible; }
+    #c3-loupe { position: absolute; left: 1440px; top: 60px; width: 400px; height: 400px; border-radius: 50%; overflow: hidden; border: 12px solid #3fe0d0; box-shadow: 0 20px 50px rgba(0, 0, 0, .55); }
+    #c3-loupe img { position: absolute; left: -110px; top: -40px; width: 620px; height: 517px; }
+    #c3-l-ball { left: 1470px; top: 480px; }
+    #c3-l-logo { left: 1250px; top: 930px; }
+    #c3-list { position: absolute; left: 900px; top: 90px; width: 960px; padding: 36px 44px; border-radius: 26px; background: rgba(255, 247, 234, .97); color: #140c2e; box-shadow: 0 30px 60px rgba(0, 0, 0, .4); }
+    #c3-list h4 { font-family: 'Archivo Black', sans-serif; font-size: 44px; text-transform: uppercase; margin-bottom: 14px; }
+    .c3-it { display: flex; align-items: center; gap: 24px; padding: 12px 0; font-family: Inter, sans-serif; font-weight: 800; font-size: 44px; white-space: nowrap; }
+    .c3-it .box { width: 56px; height: 56px; border-radius: 12px; border: 5px solid #140c2e; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+    .c3-it .box b { font-family: 'Archivo Black', sans-serif; font-size: 40px; color: #ff4f9a; line-height: 1; }
+    .c3-it .src { font-family: 'Permanent Marker', cursive; font-weight: 400; font-size: 34px; color: #ff4f9a; }
+    #c3-mini { position: absolute; left: 900px; top: 640px; width: 960px; height: 400px; border-radius: 26px; overflow: hidden; border: 6px solid #fff7ea; box-shadow: 0 30px 60px rgba(0, 0, 0, .4); }
+    #c3-minimap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #c3-minimap > img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #c3-pin { position: absolute; left: 1030px; top: 470px; width: 0; height: 0; }
+    #c3-pin div { position: absolute; left: -46px; top: -112px; width: 92px; height: 92px; border-radius: 50%; background: #ff4f9a; border: 7px solid #fff7ea; color: #fff7ea; font-family: 'Archivo Black', sans-serif; font-size: 56px; line-height: 78px; text-align: center; }
+    #c3-mapnote { position: absolute; left: 920px; top: 990px; font-family: Inter, sans-serif; font-weight: 800; font-size: 22px; color: #3b2a4f; background: rgba(255, 247, 234, .85); padding: 4px 12px; border-radius: 8px; }
+  </style>
+  <div id="root" data-composition-id="clue3" data-width="1920" data-height="1080">
+    <div class="sc">
+      <div id="c3-bg" class="full"></div>
+      <div id="c3-frame">
+        <img src="assets/img/clue3-board.jpg" alt="Écran géant au coin d'un bâtiment, ballon de basket" />
+        <svg viewBox="0 0 1520 1000">
+          <path id="c3-poly" class="stroke-pink" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" d="M503 336 L942 261 L1021 871 L713 998 Z" />
+          <circle id="c3-ring" class="stroke-teal" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" cx="839" cy="578" r="105" />
+          <path id="c3-under" class="stroke-pink" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" d="M690 840 L965 805" stroke-width="12" />
+        </svg>
+      </div>
+      <div id="c3-loupe"><img src="assets/img/clue3-ball.jpg" alt="" /></div>
+      <div id="c3-l-ball" class="chip teal">Ballon de basket</div>
+      <div id="c3-l-logo" class="chip">Logo d’équipe</div>
+      <div class="timer" id="c3-timer"><span class="lbl">À toi de chercher</span><div class="segs"><div class="seg"><b id="c3-s1"></b></div><div class="seg"><b id="c3-s2"></b></div><div class="seg"><b id="c3-s3"></b></div></div></div>
+      <div data-layout-ignore class="credit" id="c3-credit">Capture officielle Rockstar Games · recadrée</div>
+      <!-- Portrait-robot + carte -->
+      <div id="c3-list">
+        <h4>Le portrait-robot</h4>
+        <div class="c3-it" id="c3-i1"><span class="box"><b>✓</b></span>Énorme, presque sans fenêtres</div>
+        <div class="c3-it" id="c3-i2"><span class="box"><b>✓</b></span>Au bord de la baie <span class="src">indice 1</span></div>
+        <div class="c3-it" id="c3-i3"><span class="box"><b>✓</b></span>À côté de l’autoroute <span class="src">indice 2</span></div>
+        <div class="c3-it" id="c3-i4"><span class="box"><b>✓</b></span>Du basket sur la façade <span class="src">indice 3</span></div>
+      </div>
+      <div id="c3-mini">
+        <div id="c3-minimap">
+          <img src="assets/map/vicecity.svg" alt="" />
+          <svg class="ann" viewBox="0 0 1920 1080">
+            <ellipse id="c3-zone" cx="985" cy="470" rx="110" ry="120" fill="rgba(255,79,154,.18)" stroke="#ff4f9a" stroke-width="10" />
+          </svg>
+          <div id="c3-pin"><div>?</div></div>
+        </div>
+      </div>
+      <div id="c3-mapnote">Schéma illustratif</div>
+      <!-- Carte de chapitre -->
+      <div id="c3-card" class="full night">
+        <div class="card-num" id="c3-num">3</div>
+        <div class="k-kicker">INDICE 3 / 3</div>
+        <div class="k-title h-xl">Le <span class="pink">détail</span></div>
+        <div class="dots k-dots"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo('#c3-num', { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' }, 0);
+    tl.fromTo('#c3-card .k-kicker', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, 0.1);
+    tl.fromTo('#c3-card .k-title', { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2 }, 0.25);
+    tl.to('#c3-card', { opacity: 0, duration: 0.15, ease: 'power2.in' }, 2.7);
+    // Image seule (2.8 → 6.5)
+    tl.fromTo('#c3-frame', { scale: 1.04 }, { scale: 1.0, duration: 3.7, ease: 'power1.out' }, 2.8);
+    tl.fromTo('#c3-timer', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 2.85);
+    [['#c3-s1', 2.9], ['#c3-s2', 3.9], ['#c3-s3', 4.9]].forEach(([s, t]) => tl.fromTo(s, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'none' }, t));
+    tl.to('#c3-timer', { opacity: 0, duration: 0.3 }, 6.2);
+    // Guidage (e2 à 6.6) : contour, loupe, soulignement
+    tl.fromTo('#c3-poly', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' }, 6.7);
+    tl.fromTo('#c3-ring', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out' }, 7.55);
+    tl.fromTo('#c3-loupe', { opacity: 0, scale: 0.4, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' }, 7.65);
+    tl.fromTo('#c3-l-ball', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: 'expo.out' }, 7.85);
+    tl.fromTo('#c3-under', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.35, ease: 'power2.out' }, 8.8);
+    tl.fromTo('#c3-l-logo', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: 'expo.out' }, 8.9);
+    // Le cadre se range à gauche, le portrait-robot arrive (10.0)
+    tl.to(['#c3-loupe', '#c3-l-ball', '#c3-l-logo', '#c3-credit'], { opacity: 0, duration: 0.25 }, 9.9);
+    tl.to('#c3-frame', { x: -140, y: 170, scale: 0.5, transformOrigin: '0px 0px', duration: 0.7, ease: 'power3.inOut' }, 10.0);
+    tl.fromTo('#c3-list', { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.5, ease: 'expo.out' }, 10.25);
+    tl.fromTo('#c3-mini', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, 10.4);
+    tl.fromTo('#c3-mapnote', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 10.6);
+    tl.fromTo('#c3-minimap', { x: 480 - 1000 * 1.5, y: 200 - 480 * 1.5, scale: 1.5, transformOrigin: '0px 0px' }, { x: 480 - 1030 * 2.2, y: 230 - 470 * 2.2, scale: 2.2, duration: 7.0, ease: 'power1.inOut' }, 10.4);
+    [['#c3-i1', 10.5], ['#c3-i2', 12.75], ['#c3-i3', 13.8], ['#c3-i4', 15.3]].forEach(([s, t]) => {
+      tl.fromTo(s, { opacity: 0.25 }, { opacity: 1, duration: 0.2 }, t - 0.05);
+      tl.fromTo(s + ' .box b', { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2.5)' }, t);
+    });
+    // « Tu vois où je veux en venir » : la zone devient un point (17.15)
+    tl.to('#c3-zone', { attr: { cx: 1030, cy: 470, rx: 36, ry: 36 }, duration: 0.6, ease: 'power3.inOut' }, 16.9);
+    tl.fromTo('#c3-pin div', { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2.2)' }, 17.2);
+    window.__timelines['clue3'] = tl;
+  </script>
+</template>

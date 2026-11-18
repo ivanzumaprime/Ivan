@@ -1,0 +1,200 @@
+[
+ {
+  "id": "c1",
+  "scene": "cold",
+  "text": "Ces lignes orange et turquoise existent quelque part à Vice City.",
+  "tts": "Ces lignes orange et turquoise existent quelque part à Vaïsse Siti."
+ },
+ {
+  "id": "c2",
+  "scene": "cold",
+  "text": "Ton défi : trouver l'endroit exact. Tu as trois indices. Pas un de plus.",
+  "tts": "Ton défi : trouver l'endroit exact. Tu as trois indices. Pas un de plus."
+ },
+ {
+  "id": "t1",
+  "scene": "title",
+  "text": "Trouvé au premier indice ? Tu es une légende. Au deuxième ? Un vrai local. Au troisième… un touriste. Mais un touriste sympa.",
+  "tts": "Trouvé au premier indice ? Tu es une légende. Au deuxième ? Un vrai local. Au troisième... un touriste. Mais un touriste sympa."
+ },
+ {
+  "id": "m1",
+  "scene": "map",
+  "text": "Pour chercher, on part en road trip à travers Leonida. Enfin, ma version de Leonida : dessinée à la main, et pas du tout à l'échelle.",
+  "tts": "Pour chercher, on part en rôde trip à travers Léonida. Enfin, ma version de Léonida : dessinée à la main, et pas du tout à l'échelle."
+ },
+ {
+  "id": "m2",
+  "scene": "map",
+  "text": "Départ tout en bas, dans les Leonida Keys. Arrivée : Vice City. Et quelque part au bout de la route, notre mystère.",
+  "tts": "Départ tout en bas, dans les Léonida Kiz. Arrivée : Vaïsse Siti. Et quelque part au bout de la route, notre mystère."
+ },
+ {
+  "id": "k1",
+  "scene": "keys",
+  "text": "Première étape : les Keys.",
+  "tts": "Première étape : les Kiz."
+ },
+ {
+  "id": "k2",
+  "scene": "keys",
+  "text": "Ici, on trouve des bars de pêcheurs comme le Rusty Anchor…",
+  "tts": "Ici, on trouve des bars de pêcheurs, comme le Rasti Ankeur..."
+ },
+ {
+  "id": "k3",
+  "scene": "keys",
+  "text": "des iguanes qui traversent sans regarder…",
+  "tts": "des igouanes qui traversent sans regarder..."
+ },
+ {
+  "id": "k4",
+  "scene": "keys",
+  "text": "et des bateaux où personne ne pêche vraiment.",
+  "tts": "et des bateaux où personne ne pêche vraiment."
+ },
+ {
+  "id": "k5",
+  "scene": "keys",
+  "text": "Franchement, on pourrait rester là. Mais regarde tout au fond, derrière le pont : la ville. C'est là-bas qu'on va.",
+  "tts": "Franchement, on pourrait rester là. Mais regarde tout au fond, derrière le pont : la ville. C'est là-bas qu'on va."
+ },
+ {
+  "id": "d1",
+  "scene": "drive",
+  "text": "On remonte la route des îles, on double trois camping-cars et un iguane… et on arrive.",
+  "tts": "On remonte la route des îles, on double trois campinng-carz et un igouane... et on arrive."
+ },
+ {
+  "id": "v1",
+  "scene": "vicecity",
+  "text": "Vice City. Des tours, des plages, et des néons partout.",
+  "tts": "Vaïsse Siti. Des tours, des plages, et des néons partout."
+ },
+ {
+  "id": "v2",
+  "scene": "vicecity",
+  "text": "Autant te dire que des lignes lumineuses, ici, il y en a sur un bâtiment sur deux. Il nous faut des indices.",
+  "tts": "Autant te dire que des lignes lumineuses, ici, il y en a sur un bâtiment sur deux. Il nous faut des indices."
+ },
+ {
+  "id": "a1",
+  "scene": "clue1",
+  "text": "Indice numéro un. Regarde bien.",
+  "tts": "Indice numéro un. Regarde bien."
+ },
+ {
+  "id": "a2",
+  "scene": "clue1",
+  "text": "On est au bord de l'eau, côté centre-ville. Sur la baie, là où tourne cette grande roue. Retiens-la, elle va revenir.",
+  "tts": "On est au bord de l'eau, côté centre-ville. Sur la baie, là où tourne cette grande roue. Retiens-la, elle va revenir."
+ },
+ {
+  "id": "a3",
+  "scene": "clue1",
+  "text": "Donc on oublie les Keys, on oublie les marais, on oublie Port Gellhorn. Notre mystère a les pieds dans la baie.",
+  "tts": "Donc on oublie les Kiz, on oublie les marais, on oublie Port Gèl-horne. Notre mystère a les pieds dans la baie."
+ },
+ {
+  "id": "b1",
+  "scene": "clue2",
+  "text": "Indice numéro deux. Mais d'abord, la fausse piste.",
+  "tts": "Indice numéro deux. Mais d'abord, la fausse piste."
+ },
+ {
+  "id": "b2",
+  "scene": "clue2",
+  "text": "Des néons à Vice City ? Tout le monde pense à Vice Beach et à ses hôtels art déco. Moi aussi, j'y ai pensé. Pendant deux secondes.",
+  "tts": "Des néons à Vaïsse Siti ? Tout le monde pense à Vaïsse Bitche, et à ses hôtels art déco. Moi aussi, j'y ai pensé. Pendant deux secondes."
+ },
+ {
+  "id": "b3",
+  "scene": "clue2",
+  "text": "Maintenant, regarde ce panneau.",
+  "tts": "Maintenant, regarde ce panneau."
+ },
+ {
+  "id": "b4",
+  "scene": "clue2",
+  "text": "Pour aller à Vice Beach, il faut prendre l'autoroute, plein est. Donc on n'y est pas. Notre lieu est sur le continent, collé à l'autoroute.",
+  "tts": "Pour aller à Vaïsse Bitche, il faut prendre l'autoroute, plein est. Donc on n'y est pas. Notre lieu est sur le continent, collé à l'autoroute."
+ },
+ {
+  "id": "b5",
+  "scene": "clue2",
+  "text": "Et le panneau propose même de retourner dans les Leonida Keys. Merci. On en vient.",
+  "tts": "Et le panneau propose même de retourner dans les Léonida Kiz. Merci. On en vient."
+ },
+ {
+  "id": "e1",
+  "scene": "clue3",
+  "text": "Dernier indice. Le plus facile. Promis.",
+  "tts": "Dernier indice. Le plus facile. Promis."
+ },
+ {
+  "id": "e2",
+  "scene": "clue3",
+  "text": "Un écran géant, un ballon de basket, et un logo d'équipe.",
+  "tts": "Un écran géant, un ballon de basket, et un logo d'équipe."
+ },
+ {
+  "id": "e3",
+  "scene": "clue3",
+  "text": "Un bâtiment énorme, presque sans fenêtres, au bord de la baie, à côté de l'autoroute… avec du basket sur la façade. Tu vois où je veux en venir.",
+  "tts": "Un bâtiment énorme, presque sans fenêtres, au bord de la baie, à côté de l'autoroute... avec du basket sur la façade. Tu vois où je veux en venir."
+ },
+ {
+  "id": "l1",
+  "scene": "lastcall",
+  "text": "Dernière chance. Dis ta réponse à voix haute. Je ne juge pas. Enfin… un peu.",
+  "tts": "Dernière chance. Dis ta réponse à voix haute. Je ne juge pas. Enfin... un peu."
+ },
+ {
+  "id": "r1",
+  "scene": "reveal",
+  "text": "La réponse…",
+  "tts": "La réponse..."
+ },
+ {
+  "id": "r2",
+  "scene": "reveal",
+  "text": "c'est la Sahara Arena. Son nom est même écrit en lettres blanches sur la façade.",
+  "tts": "c'est la Sahara Arèna. Son nom est même écrit en lettres blanches, sur la façade."
+ },
+ {
+  "id": "r3",
+  "scene": "reveal",
+  "text": "Et tout colle. Derrière, sur la baie : la grande roue de l'indice numéro un.",
+  "tts": "Et tout colle. Derrière, sur la baie : la grande roue de l'indice numéro un."
+ },
+ {
+  "id": "r4",
+  "scene": "reveal",
+  "text": "À droite, au bord de l'autoroute : le panneau de l'indice numéro deux. Vice Beaches, Leonida Keys.",
+  "tts": "À droite, au bord de l'autoroute : le panneau de l'indice numéro deux. Vaïsse Bitchiz, Léonida Kiz."
+ },
+ {
+  "id": "r5",
+  "scene": "reveal",
+  "text": "Et sur le coin du bâtiment : l'écran géant de l'indice numéro trois.",
+  "tts": "Et sur le coin du bâtiment : l'écran géant de l'indice numéro trois."
+ },
+ {
+  "id": "r6",
+  "scene": "reveal",
+  "text": "Nos fameuses lignes orange et turquoise ? Ce sont les néons de la façade.",
+  "tts": "Nos fameuses lignes orange et turquoise ? Ce sont les néons de la façade."
+ },
+ {
+  "id": "o1",
+  "scene": "outro",
+  "text": "Alors, sois honnête : tu l'avais trouvé à quel indice ?",
+  "tts": "Alors, sois honnête : tu l'avais trouvé à quel indice ?"
+ },
+ {
+  "id": "o2",
+  "scene": "outro",
+  "text": "Dis-le en commentaire. Et si tu as triché, dis-le aussi. Je veux savoir.",
+  "tts": "Dis-le en commentaire. Et si tu as triché, dis-le aussi. Je veux savoir."
+ }
+]

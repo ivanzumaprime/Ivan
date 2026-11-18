@@ -1,0 +1,108 @@
+<template>
+  <link rel="stylesheet" href="assets/css/common.css" />
+  <style>
+    @font-face { font-family: 'Permanent Marker'; src: url('assets/fonts/PermanentMarker-Regular.ttf') format('truetype'); }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #140c2e; }
+    .k-kicker { position: absolute; left: 120px; top: 330px; font-family: Inter, sans-serif; font-weight: 900; font-size: 44px; letter-spacing: 8px; color: #3fe0d0; }
+    .k-title { position: absolute; left: 110px; top: 400px; }
+    .k-dots { left: 124px; top: 640px; }
+    #c1-num { left: 1180px; top: 140px; }
+    #c1-cam img { object-position: 50% 50%; }
+    #c1-l-shore { left: 1240px; top: 860px; }
+    #c1-l-bay { left: 1480px; top: 640px; }
+    #c1-l-wheel { left: 1090px; top: 470px; }
+    #c1-note { position: absolute; left: 1150px; top: 380px; font-family: 'Permanent Marker', cursive; font-size: 50px; color: #140c2e; background: #ffe066; padding: 6px 20px; box-shadow: 0 10px 24px rgba(0, 0, 0, .35); white-space: nowrap; }
+    #c1-map { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+    #c1-mapcam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #c1-mapcam > img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .m-lbl { position: absolute; font-family: 'Archivo Black', sans-serif; font-size: 40px; text-transform: uppercase; color: #3b2a4f; white-space: nowrap; }
+    .m-lbl.water { color: #2a6f78; }
+    #c1-panel { position: absolute; left: 60px; top: 120px; width: 640px; padding: 44px 48px; border-radius: 28px; background: rgba(20, 12, 46, .94); box-shadow: 0 30px 60px rgba(0, 0, 0, .35); }
+    #c1-panel h4 { font-family: Inter, sans-serif; font-weight: 900; font-size: 38px; letter-spacing: 4px; color: #3fe0d0; margin-bottom: 18px; }
+    .c1-row { position: relative; font-family: 'Archivo Black', sans-serif; font-size: 50px; text-transform: uppercase; color: #fff7ea; padding: 14px 0; white-space: nowrap; }
+    .c1-row small { display: block; font-family: Inter, sans-serif; font-weight: 700; font-size: 28px; text-transform: none; color: rgba(255, 247, 234, .7); margin-top: 4px; }
+    .c1-row .strike { position: absolute; left: -10px; top: 42px; width: 520px; height: 10px; border-radius: 5px; background: #ff4f9a; transform-origin: 0 50%; }
+    #c1-zone-lbl { left: 760px; top: 900px; }
+    #c1-mapnote { position: absolute; right: 30px; bottom: 22px; font-family: Inter, sans-serif; font-weight: 800; font-size: 24px; color: #3b2a4f; background: rgba(255, 247, 234, .85); padding: 6px 14px; border-radius: 8px; }
+  </style>
+  <div id="root" data-composition-id="clue1" data-width="1920" data-height="1080">
+    <div class="sc">
+      <!-- Indice 1 : la photo -->
+      <div id="c1-cam" class="cam"><img src="assets/img/clue1-bay.jpg" alt="La baie de Vice City au coucher du soleil, avec une grande roue" /></div>
+      <svg class="ann" viewBox="0 0 1920 1080">
+        <path id="c1-shore" class="stroke-pink" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" d="M800 772 C900 760 1000 752 1110 762 C1300 780 1520 815 1900 890" />
+        <ellipse id="c1-wheel" class="stroke-teal" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" cx="1010" cy="650" rx="64" ry="92" />
+        <path id="c1-lead" class="stroke-cream" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" d="M1066 600 L1100 548" />
+      </svg>
+      <div id="c1-l-shore" class="chip">Au bord de l’eau</div>
+      <div id="c1-l-bay" class="chip cream">La baie</div>
+      <div id="c1-l-wheel" class="chip teal">Grande roue</div>
+      <div id="c1-note">À retenir !</div>
+      <div class="timer" id="c1-timer"><span class="lbl">À toi de chercher</span><div class="segs"><div class="seg"><b id="c1-s1"></b></div><div class="seg"><b id="c1-s2"></b></div><div class="seg"><b id="c1-s3"></b></div></div></div>
+      <div data-layout-ignore class="credit" id="c1-credit">Capture officielle Rockstar Games</div>
+      <!-- Indice 1 : la carte se resserre -->
+      <div id="c1-map">
+        <div id="c1-mapcam">
+          <img src="assets/map/vicecity.svg" alt="Schéma illustratif de Vice City" />
+          <div class="m-lbl" style="left:770px;top:280px">Centre-ville</div>
+          <div class="m-lbl water" style="left:1250px;top:560px">Baie</div>
+          <div class="m-lbl" style="left:1500px;top:900px;transform:rotate(-86deg);transform-origin:0 0">Vice Beach</div>
+          <div class="m-lbl water" style="left:1740px;top:760px">Océan</div>
+          <div class="m-lbl" style="left:1220px;top:340px;font-size:30px">Port</div>
+          <svg class="ann" viewBox="0 0 1920 1080">
+            <ellipse id="c1-zone" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" cx="1020" cy="500" rx="200" ry="290" fill="rgba(255,79,154,.14)" stroke="#ff4f9a" stroke-width="10" />
+          </svg>
+        </div>
+        <div id="c1-panel">
+          <h4>ON OUBLIE :</h4>
+          <div class="c1-row" id="c1-r1">Leonida Keys<small>trop au sud</small><div class="strike" id="c1-x1"></div></div>
+          <div class="c1-row" id="c1-r2">Grassrivers<small>les marais</small><div class="strike" id="c1-x2"></div></div>
+          <div class="c1-row" id="c1-r3">Port Gellhorn<small>de l’autre côté de Leonida</small><div class="strike" id="c1-x3"></div></div>
+        </div>
+        <div id="c1-zone-lbl" class="chip">Zone : front de mer du centre-ville</div>
+        <div id="c1-mapnote">Schéma illustratif</div>
+      </div>
+      <!-- Carte de chapitre -->
+      <div id="c1-card" class="full night">
+        <div class="card-num" id="c1-num">1</div>
+        <div class="k-kicker">INDICE 1 / 3</div>
+        <div class="k-title h-xl">La <span class="pink">zone</span></div>
+        <div class="dots k-dots"><i class="on"></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Carte de chapitre 0 → 2.45
+    tl.fromTo('#c1-num', { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' }, 0);
+    tl.fromTo('#c1-card .k-kicker', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, 0.1);
+    tl.fromTo('#c1-card .k-title', { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2 }, 0.25);
+    tl.fromTo('#c1-card .k-dots', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.5);
+    tl.to('#c1-card', { opacity: 0, duration: 0.15, ease: 'power2.in' }, 2.35);
+    // Photo : sans annotation, elle respire
+    tl.fromTo('#c1-cam', { scale: 1.0 }, { scale: 1.04, duration: 10.4, ease: 'none' }, 2.5);
+    // Minuteur (tic à 3.0, 4.0, 5.0)
+    tl.fromTo('#c1-timer', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 2.6);
+    [['#c1-s1', 2.6], ['#c1-s2', 3.6], ['#c1-s3', 4.6]].forEach(([s, t]) => tl.fromTo(s, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'none' }, t));
+    tl.to('#c1-timer', { opacity: 0, duration: 0.3 }, 6.0);
+    // Guidage, calé sur la voix (a2 à 6.4)
+    tl.fromTo('#c1-shore', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 1.0, ease: 'power2.inOut' }, 7.05);
+    tl.fromTo('#c1-l-shore', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 7.3);
+    tl.fromTo('#c1-l-bay', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, 8.95);
+    tl.fromTo('#c1-wheel', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' }, 10.2);
+    tl.fromTo('#c1-lead', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.2 }, 10.6);
+    tl.fromTo('#c1-l-wheel', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, 10.7);
+    tl.fromTo('#c1-note', { opacity: 0, rotation: -18, scale: 1.4 }, { opacity: 1, rotation: -6, scale: 1, duration: 0.3, ease: 'power3.in' }, 10.95);
+    // Passage à la carte (12.9)
+    tl.fromTo('#c1-map', { clipPath: 'circle(0px at 1010px 650px)' }, { clipPath: 'circle(2300px at 1010px 650px)', duration: 0.7, ease: 'power3.in' }, 12.85);
+    tl.fromTo('#c1-mapcam', { scale: 1.0, transformOrigin: '1100px 500px' }, { scale: 1.14, duration: 8.0, ease: 'power1.inOut' }, 13.0);
+    tl.fromTo('#c1-panel', { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.5, ease: 'expo.out' }, 13.3);
+    [['#c1-x1', '#c1-r1', 13.95], ['#c1-x2', '#c1-r2', 15.05], ['#c1-x3', '#c1-r3', 15.85]].forEach(([x, r, t]) => {
+      tl.fromTo(x, { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: 'power2.out' }, t);
+      tl.to(r, { opacity: 0.45, duration: 0.25 }, t + 0.2);
+    });
+    tl.fromTo('#c1-zone', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 18.35);
+    tl.fromTo('#c1-zone-lbl', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 18.7);
+    window.__timelines['clue1'] = tl;
+  </script>
+</template>
