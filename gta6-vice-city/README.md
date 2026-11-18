@@ -3,7 +3,8 @@
 Vidéo YouTube horizontale (1920 × 1080, 30 i/s, 3 min 19) pour la chaîne **Ivanzuma**, montée en JavaScript avec
 [HyperFrames](https://hyperframes.heygen.com) (HTML + GSAP rendu image par image).
 
-- **MP4 final** : `renders/gta6-vice-city-3-indices.mp4`
+- **MP4 final** : `renders/gta6-vice-city-3-indices.mp4` (H.264, 1920×1080, 30 i/s, 3:19, −15 LUFS, 54 Mo). Le master
+  de rendu à 148 Mo n'est pas versionné à cause de la limite de 100 Mo de GitHub ; `npx hyperframes render -q delivery` le recrée.
 - **Narration minutée, prête à enregistrer** : [`NARRATION.md`](NARRATION.md)
 - **Sources, preuves de chaque indice et licences** : [`SOURCES.md`](SOURCES.md)
 
