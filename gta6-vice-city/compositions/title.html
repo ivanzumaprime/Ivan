@@ -5,7 +5,6 @@
     #root { position: absolute; inset: 0; overflow: hidden; background: #140c2e; }
     #ti-bg img { opacity: .42; }
     #ti-tint { background: linear-gradient(90deg, rgba(20, 12, 46, .96) 0%, rgba(20, 12, 46, .82) 52%, rgba(20, 12, 46, .45) 100%); }
-    #ti-brand { position: absolute; left: 120px; top: 150px; font-family: Inter, sans-serif; font-weight: 900; font-size: 34px; letter-spacing: 10px; color: #3fe0d0; }
     #ti-h { position: absolute; left: 112px; top: 220px; width: 980px; }
     #ti-h .l { display: block; }
     #ti-sub { position: absolute; left: 120px; top: 600px; font-family: Inter, sans-serif; font-weight: 800; font-size: 46px; color: #fff7ea; }
@@ -23,7 +22,6 @@
     <div class="sc">
       <div id="ti-bg" class="cam"><img src="assets/img/vc-27-night.jpg" alt="" /></div>
       <div id="ti-tint" class="full"></div>
-      <div id="ti-brand">IVANZUMA</div>
       <div id="ti-h" class="h-l"><span class="l" id="ti-l1">Peux-tu</span><span class="l" id="ti-l2">retrouver</span><span class="l pink" id="ti-l3">cet endroit ?</span></div>
       <div id="ti-sub">GTA 6 · Vice City · <b>3 indices</b></div>
       <div id="ti-src" class="chip dark">Toutes les preuves : captures officielles Rockstar</div>
@@ -39,7 +37,6 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo('#ti-bg', { scale: 1.12, x: 40 }, { scale: 1.04, x: 0, duration: 8.6, ease: 'power1.out' }, 0);
-    tl.fromTo('#ti-brand', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.6, ease: 'expo.out' }, 0.05);
     ['#ti-l1', '#ti-l2', '#ti-l3'].forEach((s, i) => tl.fromTo(s, { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power2.out' }, 0.15 + i * 0.12));
     tl.fromTo('#ti-sub', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.6);
     tl.fromTo('#ti-src', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 1.2);
@@ -50,7 +47,7 @@
       tl.fromTo(s + ' .v', { scale: 0.6, transformOrigin: '0% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2.2)' }, t);
     });
     tl.fromTo('#ti-sympa', { opacity: 0, scale: 0.4, rotation: -14 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.4, ease: 'back.out(2)' }, 6.95);
-    tl.to(['#ti-h', '#ti-sub', '#ti-src', '#ti-card', '#ti-sympa', '#ti-brand'], { opacity: 0, x: -60, duration: 0.3, ease: 'power3.in', stagger: 0.03 }, 8.2);
+    tl.to(['#ti-h', '#ti-sub', '#ti-src', '#ti-card', '#ti-sympa'], { opacity: 0, x: -60, duration: 0.3, ease: 'power3.in', stagger: 0.03 }, 8.2);
     window.__timelines['title'] = tl;
   </script>
 </template>

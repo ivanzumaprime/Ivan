@@ -15,7 +15,6 @@
     .ou-o .v { font-family: 'Permanent Marker', cursive; font-size: 54px; margin-top: 6px; }
     #ou-ctaw { position: absolute; left: 0; top: 880px; width: 1920px; display: flex; justify-content: center; }
     #ou-ctaw .chip { position: relative; font-size: 46px; padding: 18px 34px; }
-    #ou-brand { position: absolute; left: 0; top: 1000px; width: 1920px; text-align: center; font-family: Inter, sans-serif; font-weight: 900; font-size: 30px; letter-spacing: 12px; color: #3fe0d0; }
   </style>
   <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
     <div class="sc">
@@ -34,7 +33,6 @@
         <div class="ou-o" id="ou-o3"><div class="n">3</div><div class="t">Indice 3</div><div class="v">Touriste (sympa)</div></div>
       </div>
       <div id="ou-ctaw"><div id="ou-cta" class="chip">Réponds en commentaire ↓</div></div>
-      <div id="ou-brand">IVANZUMA</div>
     </div>
   </div>
   <script>
@@ -45,7 +43,6 @@
     tl.fromTo('#ou-q', { opacity: 0, filter: 'blur(12px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.25, ease: 'power2.out' }, 0.4);
     ['#ou-o1', '#ou-o2', '#ou-o3'].forEach((s, i) => tl.fromTo(s, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, 1.5 + i * 0.08));
     tl.fromTo('#ou-cta', { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2)' }, 4.25);
-    tl.fromTo('#ou-brand', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 6.0);
     window.__timelines['outro'] = tl;
   </script>
 </template>
