@@ -19,15 +19,15 @@ trouver le lieu, en suivant un road trip des Leonida Keys jusqu'à Vice City. La
 | 0:00 | `cold.html` | Le détail mystère en plein écran, « Où est-ce ? », « 3 indices » |
 | 0:09 | `title.html` | Titre et barème (indice 1 = légende, 2 = vrai local, 3 = touriste) |
 | 0:18 | `map.html` | Carte originale de Leonida, départ des Keys, arrivée à Vice City |
-| 0:33 | `keys.html` | Panneau « Leonida Keys », trois cartes postales, grand plan vers la ville |
-| 0:55 | `drive.html` | La voiture suit l'itinéraire illustratif, plongée sur le schéma de Vice City |
+| 0:33 | `keys.html` | Panneau « Leonida Keys » en coin avec étiquette, trois cartes postales, grand plan vers la ville |
+| 0:55 | `drive.html` | La voiture suit l'itinéraire illustratif. La carte postale de Vice City s'épingle, puis la caméra plonge dedans jusqu'au plein écran |
 | 1:04 | `vicecity.html` | Panneau « Vice City », grands plans de la ville |
 | 1:16 | `clue1.html` | Indice 1 · la zone (baie et grande roue), puis la carte se resserre |
 | 1:38 | `clue2.html` | Indice 2 · la fausse piste (Vice Beach), le panneau d'autoroute, Vice Beach barrée |
 | 2:08 | `clue3.html` | Indice 3 · l'écran de basket, le portrait-robot, la zone devient un point |
 | 2:28 | `lastcall.html` | Dernière chance : le détail et un compte à rebours 3-2-1 |
 | 2:37 | `reveal.html` | Le détail devient une carte postale qui se cale dans le plan large, puis on élargit. Apparaissent la Sahara Arena et les trois indices entourés |
-| 3:08 | `outro.html` | « Tu l'avais trouvé à quel indice ? » |
+| 3:08 | `outro.html` | Retour sur la carte de Leonida et l'itinéraire complet, puis « Tu l'avais trouvé à quel indice ? » |
 
 Chaque indice commence par l'image sans annotation, pendant 3,7 à 3,8 s, avec une barre « À toi de chercher ».
 Ensuite viennent le guidage et une mise en scène différente à chaque fois : contours animés et étiquettes, puis

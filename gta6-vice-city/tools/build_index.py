@@ -100,7 +100,7 @@ SFX = [
     ('amb-cold', 'assets/sfx/amb-city-a.mp3', 'cold', 0.0, 0.55),
     ('sfx-cold-pop', 'assets/sfx/pop.mp3', 'cold', 0.42, 0.5),
     ('sfx-cold-pop2', 'assets/sfx/pop.mp3', 'cold', 6.8, 0.45),
-    ('sfx-cut-title', 'assets/sfx/whoosh-cinematic.mp3', 'cold', 5.0, 0.35),
+    ('sfx-cut-title', 'assets/sfx/whoosh-cinematic.mp3', 'cold', 6.95, 0.35),  # pic mesuré à 2,5 s → coupe à 9,45
     ('sfx-title-pop1', 'assets/sfx/pop.mp3', 'title', 1.1, 0.4),
     ('sfx-title-pop2', 'assets/sfx/pop.mp3', 'title', 3.05, 0.4),
     ('sfx-title-pop3', 'assets/sfx/pop.mp3', 'title', 4.75, 0.4),
@@ -135,9 +135,11 @@ SFX = [
     ('sfx-c3-loupe', 'assets/sfx/pop.mp3', 'clue3', 7.65, 0.45),
     ('sfx-c3-pin', 'assets/sfx/pop.mp3', 'clue3', 17.2, 0.45),
     ('sfx-last-in', 'assets/sfx/whoosh.mp3', 'lastcall', 0.0, 0.4),
-    ('sfx-riser', 'assets/sfx/riser.mp3', 'lastcall', 6.2 + 8.6 - 10.03, 0.45),
-    ('sfx-impact', 'assets/sfx/impact-bass-2.mp3', 'reveal', 6.2 - 0.35, 0.55),
-    ('sfx-crowd', 'assets/sfx/crowd-cheer.mp3', 'reveal', 6.25, 0.4),
+    ('amb-night', 'assets/sfx/amb-city-a.mp3', 'lastcall', 0.0, 0.5),
+    ('sfx-riser', 'assets/sfx/riser.mp3', 'reveal', 6.15 - 3.0, 0.5),  # pic mesuré à 3,0 s → impact à 6,15
+    ('sfx-reveal-swell', 'assets/sfx/whoosh-cinematic.mp3', 'reveal', 5.8 - 2.5, 0.3),
+    ('sfx-impact', 'assets/sfx/impact-bass-2.mp3', 'reveal', 6.15, 0.5),  # frappe dès 0 s
+    ('sfx-crowd', 'assets/sfx/crowd-cheer.mp3', 'reveal', 6.3, 0.22),
     ('sfx-rv-1', 'assets/sfx/pop.mp3', 'reveal', 12.95, 0.45),
     ('sfx-rv-2', 'assets/sfx/pop.mp3', 'reveal', 17.0, 0.45),
     ('sfx-rv-3', 'assets/sfx/pop.mp3', 'reveal', 22.35, 0.45),
@@ -173,7 +175,7 @@ for mid, f, s, ms, d, fi, fo in MUSIC:
 lines.append('      <!-- ===== AMBIANCES ET BRUITAGES ===== -->')
 def sfx_track(xid):
     if xid.startswith('amb-'): return 5
-    return {'sfx-riser': 6, 'sfx-impact': 7, 'sfx-crowd': 8}.get(xid, 4)
+    return {'sfx-riser': 6, 'sfx-impact': 7, 'sfx-crowd': 8, 'sfx-reveal-swell': 9}.get(xid, 4)
 for xid, f, sid, off, vol in SFX:
     s = START[sid] + off
     lines.append(f'      <audio id="{xid}" class="clip" src="{f}" data-start="{fmt(s)}" '
