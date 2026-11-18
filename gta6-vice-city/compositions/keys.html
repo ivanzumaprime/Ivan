@@ -4,7 +4,7 @@
     @font-face { font-family: 'Permanent Marker'; src: url('assets/fonts/PermanentMarker-Regular.ttf') format('truetype'); }
     @font-face { font-family: 'Overpass'; src: url('assets/fonts/Overpass-Variable.ttf') format('truetype'); font-weight: 100 900; }
     #root { position: absolute; inset: 0; overflow: hidden; background: #140c2e; }
-    #ke-sign { left: 1040px; top: 110px; }
+    #ke-sign { left: 70px; top: 60px; }
     #ke-board { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
     #ke-boardin { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
     #ke-pc1 { left: 120px; top: 110px; width: 860px; height: 620px; }
@@ -18,9 +18,9 @@
     <div class="sc">
       <!-- 1. Arrivée : panneau sur le grand plan aérien -->
       <div id="ke-cam1" class="cam"><img src="assets/img/keys-01-bridge.jpg" alt="Leonida Keys vues du ciel" /></div>
-      <div class="sign" id="ke-sign">
+      <div class="sign corner" id="ke-sign">
         <div class="sign-panel"><span class="sign-sub">Bienvenue dans les</span><span class="sign-main">Leonida Keys</span><span class="sign-foot">ÉTAPE 1 · DÉPART DU ROAD TRIP</span></div>
-        <div class="sign-posts"></div>
+        <div class="sign-tag" id="ke-tag">« Même les iguanes sont en vacances »</div>
       </div>
       <!-- 2. Le carnet de voyage : trois cartes postales -->
       <div id="ke-board" class="board" data-layout-allow-overlap>
@@ -40,8 +40,8 @@
     // 1. grand plan + panneau qui tombe (0 → 2.6)
     tl.fromTo('#ke-cam1', { scale: 1.3, x: 220, y: 120 }, { scale: 1.18, x: 160, y: 80, duration: 3.0, ease: 'power1.out' }, 0);
     tl.to('#ke-cam1', { scale: 1.14, x: 140, y: 70, duration: 8.6, ease: 'none' }, 3.0);
-    tl.fromTo('#ke-sign', { y: -1100, rotation: -4 }, { y: 0, rotation: 0, duration: 0.75, ease: 'back.out(1.2)' }, 0.0);
-    tl.to('#ke-sign', { y: -1100, duration: 0.35, ease: 'power3.in' }, 2.45);
+    tl.fromTo('#ke-sign', { y: -500, rotation: -4 }, { y: 0, rotation: 0, duration: 0.7, ease: 'back.out(1.3)' }, 0.0);
+    tl.fromTo('#ke-tag', { opacity: 0, rotation: -12, scale: 0.6 }, { opacity: 1, rotation: -3, scale: 1, duration: 0.35, ease: 'back.out(2)' }, 1.4);
     // 2. carnet : arrive par la droite (whip), puis trois cartes postales
     tl.fromTo('#ke-board', { x: 1920 }, { x: 0, duration: 0.45, ease: 'power3.out' }, 2.5);
     tl.fromTo('#ke-boardin', { scale: 1.0 }, { scale: 1.04, duration: 9.6, ease: 'none' }, 2.5);

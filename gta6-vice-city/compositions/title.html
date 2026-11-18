@@ -16,6 +16,7 @@
     .ti-row .k { font-family: Inter, sans-serif; font-weight: 900; font-size: 36px; width: 210px; text-transform: uppercase; white-space: nowrap; }
     .ti-row .arrow { font-family: Inter, sans-serif; font-weight: 900; font-size: 40px; color: #c2185b; }
     .ti-row .v { font-family: "Permanent Marker", cursive; font-size: 54px; color: #c2185b; white-space: nowrap; }
+    #ti-src { left: 120px; top: 700px; font-size: 30px; padding: 10px 20px; }
     #ti-sympa { position: absolute; left: 1560px; top: 668px; font-family: 'Permanent Marker', cursive; font-size: 44px; color: #fff7ea; background: #ff4f9a; padding: 6px 18px; border-radius: 10px; }
   </style>
   <div id="root" data-composition-id="title" data-width="1920" data-height="1080">
@@ -25,6 +26,7 @@
       <div id="ti-brand">IVANZUMA</div>
       <div id="ti-h" class="h-l"><span class="l" id="ti-l1">Peux-tu</span><span class="l" id="ti-l2">retrouver</span><span class="l pink" id="ti-l3">cet endroit ?</span></div>
       <div id="ti-sub">GTA 6 · Vice City · <b>3 indices</b></div>
+      <div id="ti-src" class="chip dark">Toutes les preuves : captures officielles Rockstar</div>
       <div id="ti-card">
         <h3>Ton score</h3>
         <div class="ti-row" id="ti-r1"><span class="k">Indice 1</span><span class="arrow">→</span><span class="v">Légende</span></div>
@@ -40,6 +42,7 @@
     tl.fromTo('#ti-brand', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.6, ease: 'expo.out' }, 0.05);
     ['#ti-l1', '#ti-l2', '#ti-l3'].forEach((s, i) => tl.fromTo(s, { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power2.out' }, 0.15 + i * 0.12));
     tl.fromTo('#ti-sub', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.6);
+    tl.fromTo('#ti-src', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 1.2);
     tl.fromTo('#ti-card', { opacity: 0, x: 80, rotation: 3 }, { opacity: 1, x: 0, rotation: -1.5, duration: 0.7, ease: 'expo.out' }, 0.5);
     // Barème, calé sur la voix : « premier » 1.1 · « deuxième » 3.05 · « troisième » 4.75 · « sympa » 7.0
     [['#ti-r1', 1.1], ['#ti-r2', 3.05], ['#ti-r3', 4.75]].forEach(([s, t]) => {
@@ -47,7 +50,7 @@
       tl.fromTo(s + ' .v', { scale: 0.6, transformOrigin: '0% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2.2)' }, t);
     });
     tl.fromTo('#ti-sympa', { opacity: 0, scale: 0.4, rotation: -14 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.4, ease: 'back.out(2)' }, 6.95);
-    tl.to(['#ti-h', '#ti-sub', '#ti-card', '#ti-sympa', '#ti-brand'], { opacity: 0, x: -60, duration: 0.3, ease: 'power3.in', stagger: 0.03 }, 8.2);
+    tl.to(['#ti-h', '#ti-sub', '#ti-src', '#ti-card', '#ti-sympa', '#ti-brand'], { opacity: 0, x: -60, duration: 0.3, ease: 'power3.in', stagger: 0.03 }, 8.2);
     window.__timelines['title'] = tl;
   </script>
 </template>

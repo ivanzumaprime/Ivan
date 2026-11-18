@@ -8,12 +8,11 @@
     .dr-lbl { position: absolute; font-family: 'Archivo Black', sans-serif; font-size: 78px; letter-spacing: 1px; text-transform: uppercase; color: #fff7ea; background: #3b2a4f; padding: 6px 22px; border-radius: 14px; white-space: nowrap; }
     #dr-car { position: absolute; left: 0; top: 0; width: 120px; height: 64px; }
     #dr-panel { position: absolute; left: 0; top: 0; width: 860px; height: 1080px; background: linear-gradient(90deg, rgba(20, 12, 46, .97) 0%, rgba(20, 12, 46, .93) 78%, rgba(20, 12, 46, 0) 100%); }
-    #dr-metro { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-    #dr-metro img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-    #dr-vc { position: absolute; left: 600px; top: 120px; font-size: 130px; color: #fff7ea; text-shadow: 0 8px 30px rgba(20, 12, 46, .6); }
-    #dr-vc-bg { position: absolute; left: 560px; top: 100px; width: 800px; height: 180px; border-radius: 26px; background: #3b2a4f; }
-    #dr-note { position: absolute; left: 60px; top: 1000px; font-family: Inter, sans-serif; font-weight: 800; font-size: 30px; color: #3b2a4f; background: rgba(255, 247, 234, .9); padding: 6px 14px; border-radius: 8px; }
     #dr-tag { left: 70px; top: 70px; }
+    #dr-pc { position: absolute; left: 1060px; top: 285px; width: 516px; height: 348px; background: #fffaf0; box-shadow: 0 24px 50px rgba(20, 10, 0, .45); }
+    #dr-pc img { position: absolute; left: 18px; top: 18px; width: 480px; height: 270px; object-fit: cover; }
+    #dr-pc .cap { position: absolute; left: 22px; bottom: 8px; font-family: 'Permanent Marker', cursive; font-size: 34px; color: #2b1d4a; white-space: nowrap; }
+    #dr-pin { position: absolute; left: 1290px; top: 262px; width: 40px; height: 40px; border-radius: 50%; background: #ff4f9a; border: 6px solid #fff7ea; box-shadow: 0 6px 12px rgba(0, 0, 0, .4); }
   </style>
   <div id="root" data-composition-id="drive" data-width="1920" data-height="1080">
     <div class="sc">
@@ -22,18 +21,14 @@
         <svg class="ann" viewBox="0 0 1600 1800" style="width:1600px;height:1800px">
           <path id="dr-route" d="M906 1768 C1000 1766 1120 1748 1200 1725 C1260 1708 1310 1680 1335 1640 C1370 1560 1410 1480 1420 1360" fill="none" stroke="#ff4f9a" stroke-width="16" stroke-linecap="round" />
         </svg>
-        <div class="dr-lbl" style="left:930px;top:1180px">Vice City</div>
-        <div class="dr-lbl" style="left:640px;top:1600px">Leonida Keys</div>
+        <div class="dr-lbl" style="left:900px;top:1130px">Vice City<span class="real">≈ Miami</span></div>
+        <div class="dr-lbl" style="left:600px;top:1540px">Leonida Keys<span class="real">≈ Florida Keys</span></div>
         <svg id="dr-car" viewBox="0 0 120 64"><rect x="6" y="6" width="108" height="52" rx="18" fill="#ff4f9a" stroke="#fff7ea" stroke-width="6" /><rect x="62" y="14" width="30" height="36" rx="7" fill="#140c2e" opacity=".85" /><rect x="22" y="16" width="22" height="32" rx="6" fill="#140c2e" opacity=".6" /></svg>
       </div>
       <div id="dr-panel"></div>
       <div id="dr-tag" class="chip dark">Itinéraire illustratif</div>
-      <div id="dr-metro">
-        <img src="assets/map/vicecity.svg" alt="Schéma illustratif de Vice City" />
-        <div id="dr-vc-bg"></div>
-        <div id="dr-vc" class="h-xl">Vice City</div>
-        <div id="dr-note">Schéma illustratif · positions approximatives</div>
-      </div>
+      <div id="dr-pc"><img src="assets/img/vc-01-sign.jpg" alt="Vice City, carte postale" /><div class="cap">Prochain arrêt : Vice City</div></div>
+      <div id="dr-pin"></div>
     </div>
   </div>
   <script>
@@ -57,12 +52,14 @@
     tl.fromTo('#dr-tag', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.6);
     // La voiture suit le tracé
     tl.fromTo(prog, { p: 0 }, { p: 1, duration: 5.0, ease: 'power1.inOut', onUpdate: placeCar }, 0.5);
-    // Plongée sur Vice City puis passage au schéma de la ville
-    tl.to(W, { x: 960 - 1420 * 2.8, y: 540 - 1350 * 2.8, scale: 2.8, duration: 2.0, ease: 'power3.in' }, 5.6);
-    tl.to('#dr-tag', { opacity: 0, duration: 0.2 }, 5.6);
-    tl.fromTo('#dr-metro', { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'expo.out' }, 7.3);
-    tl.fromTo(['#dr-vc-bg', '#dr-vc'], { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.35, ease: 'expo.out' }, 7.7);
-    tl.fromTo('#dr-note', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 7.4);
+    // Arrivée : la carte postale de Vice City s'épingle sur la carte (5.7)
+    tl.fromTo('#dr-pc', { opacity: 0, y: 60, rotation: 10, scale: 0.7, transformOrigin: '258px 153px' }, { opacity: 1, y: 0, rotation: -4, scale: 1, duration: 0.5, ease: 'back.out(1.6)' }, 5.7);
+    tl.fromTo('#dr-pin', { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'power3.in' }, 6.0);
+    tl.to('#dr-tag', { opacity: 0, duration: 0.2 }, 6.6);
+    // Plongée dans la photo : elle devient le plan d'ouverture de Vice City (même cadrage, échelle 1,05)
+    tl.to(W, { x: 960 - 1420 * 2.0, y: 540 - 1350 * 2.0, scale: 2.0, duration: 1.6, ease: 'power3.in' }, 7.1);
+    tl.to('#dr-pin', { opacity: 0, duration: 0.15 }, 7.1);
+    tl.to('#dr-pc', { x: 960 - 1318, y: 540 - 438, rotation: 0, scale: 1920 * 1.05 / 480, duration: 1.5, ease: 'power3.inOut' }, 7.25);
     window.__timelines['drive'] = tl;
   </script>
 </template>

@@ -81,8 +81,17 @@ l'écriture manuscrite.
 ## Vidéo de référence
 
 https://youtu.be/j4FrSyRDaYw (« Go on a Road Trip Through Leonida With Me Before GTA 6 Finally Comes Out! », 31 min 30 s).
-Le titre et la durée sont accessibles, mais le téléchargement est bloqué par la vérification anti-robot de YouTube.
-La vidéo n'a donc pas pu être visionnée. Le montage applique les principes décrits dans la demande : carte générale
-qui se resserre sur un lieu, panneau routier à chaque arrivée, photos présentées comme des cartes postales. Il le
-fait avec un habillage, des animations et une narration originaux. Aucune image de la vidéo de référence n'est
-utilisée.
+Je l'ai analysée à partir du fichier fourni (`Leonida_30Mo.mov`) : planches d'images toutes les secondes sur
+0:00–1:40, 6:40–7:50 et 28:50–31:30, plus la transcription de l'ouverture et de l'entrée dans Vice City.
+Aucune image ni aucun son de cette vidéo n'est repris. Voici les principes retenus, chacun avec sa transposition :
+
+| Ce que fait la référence | Où et comment c'est transposé ici |
+|---|---|
+| Elle ouvre sur une carte vivement colorée, avec une voiture rouge et un tracé rose, puis resserre de l'État vers la ville et le quartier | Carte originale façon carnet de voyage (`map.html`, `drive.html`). Elle se resserre ensuite à chaque indice : État, puis ville, puis front de mer, puis un point (`clue1-3.html`), et revient à l'État à la fin (`outro.html`) |
+| Arrivée dans les Keys (0:45) et dans Vice City (6:48) : panneau vert compact en haut à gauche, slogan sur une étiquette blanche, grand plan du décor dessous | `.sign.corner` + `.sign-tag` avec des slogans originaux (« Même les iguanes sont en vacances », « Population : beaucoup trop ») sur Leonida_Keys_01 et Vice_City_01 |
+| Les photos sont des cartes postales : éventail de cartes, photo épinglée sur la carte avant d'entrer dans le lieu | Carnet de cartes postales des Keys. Sur la carte, la carte postale de Vice City s'épingle, puis la caméra plonge dedans jusqu'au plein écran, en raccord avec le plan suivant |
+| Les noms du jeu sont doublés de leur équivalent réel : « Vice City (Miami) », fiche « Key Largo, Florida » | « ≈ Florida Keys », « ≈ Miami », « ≈ Everglades » sur la carte. À la révélation : « Dans la vraie vie : sans doute le Kaseya Center de Miami » |
+| Transparence sur les sources (« whenever a name only comes from fans… I'll tell you ») | Puce « Toutes les preuves : captures officielles Rockstar » dans le titre, crédits sur chaque image, et ce fichier |
+| Tampons roses (« LOCKED IN », « NAMES WIPED »), mots-clés en rose dans les titres | Tampons « PAS ICI », « PENDANT 2 SECONDES », mot-clé en rose dans chaque titre |
+| Ton : première personne, petites piques (« not the most relaxing welcome sign », « that one stings a little ») | Narration française en « je/tu » avec mauvaise foi dosée (voir les répliques 😏 de `NARRATION.md`) |
+| Chapitre final : retour sur la carte entière et question en commentaire | `outro.html` : la carte de Leonida dézoome sur tout l'itinéraire, puis « Tu l'avais trouvé à quel indice ? » |

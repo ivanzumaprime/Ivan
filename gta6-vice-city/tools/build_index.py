@@ -115,6 +115,8 @@ SFX = [
     ('sfx-pc3', 'assets/sfx/shutter.mp3', 'keys', 9.3, 0.5),
     ('sfx-keys-wide', 'assets/sfx/whoosh-short.mp3', 'keys', 12.05, 0.4),
     ('sfx-drive-in', 'assets/sfx/whoosh.mp3', 'drive', 0.0, 0.4),
+    ('sfx-drive-pc', 'assets/sfx/shutter.mp3', 'drive', 5.75, 0.5),
+    ('sfx-drive-dive', 'assets/sfx/whoosh-short.mp3', 'drive', 7.9, 0.4),
     ('amb-city', 'assets/sfx/amb-city-b.mp3', 'vicecity', 0.0, 0.6),
     ('sfx-vc-sign', 'assets/sfx/impact-bass-2.mp3', 'vicecity', 0.1, 0.3),
     ('sfx-vc-whip', 'assets/sfx/whoosh-short.mp3', 'vicecity', 4.2, 0.45),

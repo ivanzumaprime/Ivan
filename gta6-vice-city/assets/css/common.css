@@ -61,3 +61,12 @@ svg.ann { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; ov
 .stroke-pink { fill: none; stroke: #ff4f9a; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .stroke-teal { fill: none; stroke: #3fe0d0; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .stroke-cream { fill: none; stroke: #fff7ea; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Panneau d'arrivée compact, en haut à gauche, avec étiquette manuscrite */
+.sign.corner { width: 600px; }
+.sign.corner .sign-panel { padding: 20px 30px 22px; border-width: 7px; border-radius: 20px; box-shadow: 0 0 0 6px #0e6b3d, 0 20px 40px rgba(0, 0, 0, .45); }
+.sign.corner .sign-sub { font-size: 28px; }
+.sign.corner .sign-main { font-size: 84px; }
+.sign.corner .sign-foot { font-size: 26px; margin-top: 8px; }
+.sign-tag { position: absolute; left: 40px; top: 100%; margin-top: 22px; padding: 10px 24px; background: #fffaf0; color: #2b1d4a; font-family: 'Permanent Marker', cursive; font-size: 40px; white-space: nowrap; box-shadow: 0 12px 26px rgba(0, 0, 0, .4); }
+.real { display: block; font-family: Inter, sans-serif; font-weight: 800; font-size: .42em; letter-spacing: 2px; text-transform: uppercase; opacity: .85; margin-top: 2px; }

@@ -3,7 +3,9 @@
   <style>
     @font-face { font-family: 'Permanent Marker'; src: url('assets/fonts/PermanentMarker-Regular.ttf') format('truetype'); }
     #root { position: absolute; inset: 0; overflow: hidden; background: #140c2e; }
-    #ou-tint { background: linear-gradient(180deg, rgba(20, 12, 46, .72) 0%, rgba(20, 12, 46, .86) 100%); }
+    #ou-tint { background: linear-gradient(180deg, rgba(20, 12, 46, .62) 0%, rgba(20, 12, 46, .84) 100%); }
+    #ou-world { position: absolute; left: 0; top: 0; width: 1600px; height: 1800px; }
+    #ou-world > img { position: absolute; left: 0; top: 0; width: 1600px; height: 1800px; }
     #ou-ans { left: 120px; top: 90px; font-size: 34px; }
     #ou-q { position: absolute; left: 0; top: 200px; width: 1920px; text-align: center; font-size: 118px; }
     #ou-opts { position: absolute; left: 0; top: 520px; width: 1920px; display: flex; justify-content: center; gap: 46px; }
@@ -17,9 +19,14 @@
   </style>
   <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
     <div class="sc">
-      <div id="ou-cam" class="cam"><img src="assets/img/vc08-soft.jpg" alt="" /></div>
+      <div id="ou-world">
+        <img src="assets/map/leonida.svg" alt="" />
+        <svg viewBox="0 0 1600 1800" style="position:absolute;left:0;top:0;width:1600px;height:1800px">
+          <path id="ou-route" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" d="M906 1768 C1000 1766 1120 1748 1200 1725 C1260 1708 1310 1680 1335 1640 C1370 1560 1410 1480 1420 1360" fill="none" stroke="#ff4f9a" stroke-width="18" stroke-linecap="round" />
+        </svg>
+      </div>
       <div id="ou-tint" class="full"></div>
-      <div id="ou-ans" class="chip dark">Réponse : Sahara Arena · Vice City</div>
+      <div id="ou-ans" class="chip dark">Road trip terminé : Leonida Keys → Sahara Arena</div>
       <div id="ou-q" class="h-l">Tu l’avais trouvé<br /><span class="pink">à quel indice ?</span></div>
       <div id="ou-opts">
         <div class="ou-o" id="ou-o1"><div class="n">1</div><div class="t">Indice 1</div><div class="v">Légende</div></div>
@@ -32,7 +39,8 @@
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo('#ou-cam', { scale: 1.08 }, { scale: 1.0, duration: 11, ease: 'power1.out' }, 0);
+    tl.fromTo('#ou-world', { x: 960 - 1180 * 1.1, y: 540 - 1500 * 1.1, scale: 1.1, transformOrigin: '0px 0px' }, { x: 960 - 1000 * 0.62, y: 540 - 1000 * 0.62, scale: 0.62, duration: 11, ease: 'power2.out' }, 0);
+    tl.fromTo('#ou-route', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut' }, 0.1);
     tl.fromTo('#ou-ans', { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 0.2);
     tl.fromTo('#ou-q', { opacity: 0, filter: 'blur(12px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.25, ease: 'power2.out' }, 0.4);
     ['#ou-o1', '#ou-o2', '#ou-o3'].forEach((s, i) => tl.fromTo(s, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, 1.5 + i * 0.08));
