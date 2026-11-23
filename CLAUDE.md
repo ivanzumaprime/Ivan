@@ -47,8 +47,8 @@ D'autres comptes viendront plus tard : un sous-dossier et une section de style p
   avec contour noir épais. Position : **juste sous le menton** (vers le milieu de l'écran).
   Couleurs qui alternent : cyan, jaune, vert, blanc.
 - **Titre d'accroche** : au début, choisi par moi. Les sous-titres restent affichés en même temps.
-- **Zooms** : on alterne **zoom progressif** (lent, continu) et **zoom brut** (on passe d'un plan
-  large à un plan serré d'un coup, sur une coupe).
+- **Zooms** : cadrage stable avec dérive lente par défaut ; un zoom d'accent fluide seulement sur
+  une phrase forte (voir « Règles apprises » du 2026-11-23, qui priment).
 - **Images d'illustration** : environ la moitié de la vidéo. Elles arrivent sur le mot qui en parle
   (joueur, club, score), légère animation, et les sous-titres restent par-dessus.
 - **Transitions** : flou de mouvement ou coupe sèche.
@@ -84,4 +84,15 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 
 ## Règles apprises
 
-_(vide pour l'instant : chaque correction d'Ivan s'ajoute ici, datée)_
+### 2026-11-23 — retours sur « Malédiction du Ballon d'Or » (V1 → V2)
+
+- **Zooms brusques = exception.** Uniquement sur une phrase vraiment forte (révélation, phrase choc),
+  et en interpolation fluide (ease-in/out), pas en coupe sèche. Pas de zoom à chaque nouvelle phrase.
+  Par défaut : cadrage stable, légère dérive lente. Le dynamisme vient des coupes, des images et du calage sur la voix.
+- **Images d'illustration : effet « bonbon pétillant ».** Apparition propre (fondu court ou coupe sèche),
+  puis mouvement discret : flottement de quelques px, oscillation douce, petit rebond souple, parallax ou Ken Burns lent.
+  Échelle ~1 à 3 %, vitesses progressives, un mouvement différent pour chaque image.
+- **Jamais de zoom agressif sur les images** : pas de gros grossissement à l'apparition, pas de visages
+  agrandis, ne pas couper les éléments importants. L'image doit rester lisible en entier.
+- **Sous-titres validés tels quels** (typo, couleurs, taille, position, un mot à la fois) : ne plus y toucher.
+- Règle générale : chaque animation doit servir (compréhension, rythme ou impact), sinon on ne la met pas.
