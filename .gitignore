@@ -1,0 +1,8 @@
+*.mp4
+*.mov
+*.wav
+*.words.json
+!video/*.mp4
+.env
+*.token
+node_modules/
