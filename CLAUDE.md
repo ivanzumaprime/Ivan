@@ -53,6 +53,8 @@ D'autres comptes viendront plus tard : un sous-dossier et une section de style p
   (joueur, club, score), légère animation, et les sous-titres restent par-dessus.
 - **Transitions** : flou de mouvement ou coupe sèche.
 - **Bruitages** : whoosh sur les zooms bruts et les transitions, impacts sur les mots forts.
+  Insert d'image plein écran qui illustre un propos simple : un son de `assets/sfx/insert/`
+  (voir « Règles apprises » du 2026-11-27).
 - **Musique** : aucune. Ivan l'ajoute dans l'app au moment de poster.
 - **Ennemi n°1** : le manque de dynamisme. Il faut que quelque chose change à l'écran
   toutes les 1 à 2 secondes (coupe, zoom, image, couleur).
@@ -96,3 +98,11 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   agrandis, ne pas couper les éléments importants. L'image doit rester lisible en entier.
 - **Sous-titres validés tels quels** (typo, couleurs, taille, position, un mot à la fois) : ne plus y toucher.
 - Règle générale : chaque animation doit servir (compréhension, rythme ou impact), sinon on ne la met pas.
+
+### 2026-11-27
+- **Bruitages d'insert** : `assets/sfx/insert/insert_01.m4a`, `insert_02.m4a`, `insert_03.m4a`
+  (sons courts, ~0,3 s, recoupés pour démarrer sans silence). À chaque **insert d'image complète**
+  (plein écran) qui illustre un **propos basique**, je cale un de ces 3 sons pile sur l'apparition
+  de l'image. Je choisis librement parmi les 3 à chaque fois, en variant pour ne pas répéter
+  le même deux fois d'affilée.
+
