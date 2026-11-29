@@ -20,7 +20,8 @@ D'autres comptes viendront plus tard : un sous-dossier et une section de style p
    - choisir les bonnes prises (voir « Nettoyage des prises ») ;
    - corriger l'orthographe des sous-titres, surtout les noms de joueurs et de clubs
      (la transcription se trompe : « la Miniamal » → Lamine Yamal, « Julcundé » → Jules Koundé).
-3. **Images d'illustration** (B-roll) : fournies par Ivan. Je n'en cherche pas et je n'en génère pas.
+3. **Images d'illustration** (B-roll) : fournies par Ivan, ou trouvées par moi sur internet
+   **après validation d'Ivan** (voir « Règles apprises » du 2026-11-29). Je n'en génère jamais.
 4. **Bruitages** : fournis par Ivan, rangés dans `assets/sfx/`.
 
 ## Pipeline
@@ -105,4 +106,16 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   (plein écran) qui illustre un **propos basique**, je cale un de ces 3 sons pile sur l'apparition
   de l'image. Je choisis librement parmi les 3 à chaque fois, en variant pour ne pas répéter
   le même deux fois d'affilée.
+
+### 2026-11-29 — motion design (vidéo « OM 2-0 Levski Sofia », validée comme référence)
+- **Toujours du motion design avancé**, au niveau de ce montage, sur chaque vidéo :
+  compositions à plusieurs calques, logos en 3D (profondeur, lumière, reflets), habillages façon
+  retransmission (bandeau de score, lower thirds, tags), stats animées (compteurs, séries, jauges),
+  parallaxe et caméra virtuelle, détourages, transitions créatives facecam ↔ illustration,
+  inserts plein écran avec les sous-titres gardés par-dessus. Tout calé sur les mots importants.
+  Une animation différente pour chaque composition, et la facecam reste l'élément principal.
+- **Avant de lancer le montage** : je propose à Ivan une liste des moments à illustrer et des
+  sources d'images supplémentaires (ce qu'il peut m'envoyer, ou ce que je peux chercher sur
+  internet). On valide ensemble les images retenues, puis seulement je lance le montage.
+  Une image trouvée sur internet n'est jamais utilisée sans son accord.
 
