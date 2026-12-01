@@ -133,4 +133,6 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   d'Ivan**, dans la zone libre du haut (y ≈ 40–460 px), pas sur le maillot.
 - Sur cette vidéo, Ivan a retiré le titre d'accroche pour laisser cette zone aux compositions.
   Si une composition arrive dans les 2 premières secondes, je n'y mets pas de titre.
+- **Aucun fondu depuis le noir au début de la vidéo** : la première image est directement la facecam
+  (le hook doit accrocher dès la première frame).
 
