@@ -45,7 +45,8 @@ D'autres comptes viendront plus tard : un sous-dossier et une section de style p
 ## Style actuel (vidéo de référence, à améliorer ensemble)
 
 - **Sous-titres** : du début à la fin, **un mot à la fois**, en MAJUSCULES, police très grasse
-  avec contour noir épais. Position : **juste sous le menton** (vers le milieu de l'écran).
+  avec contour noir épais. Position : **sous le menton, au niveau du col du maillot**
+  (centre vers y ≈ 1235 px sur 1920, voir « Règles apprises » du 2026-12-01).
   Couleurs qui alternent : cyan, jaune, vert, blanc.
 - **Titre d'accroche** : au début, choisi par moi. Les sous-titres restent affichés en même temps.
 - **Zooms** : cadrage stable avec dérive lente par défaut ; un zoom d'accent fluide seulement sur
@@ -121,3 +122,8 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   internet). On valide ensemble les images retenues, puis seulement je lance le montage.
   Une image trouvée sur internet n'est jamais utilisée sans son accord.
 
+### 2026-12-01 — retours sur « La règle qui tue le foot » (V1 → V2)
+- **Sous-titres un peu plus bas** : centre vers y ≈ 1235 px (haut du bloc à 1180 px sur 1920),
+  au niveau du col du maillot, au lieu de juste sous le menton (≈ 1090 px). Les graphismes du bas
+  (cartes, panneaux, bulles) se placent en dessous pour ne pas chevaucher les sous-titres.
+- **Pas de virgule collée au mot dans les sous-titres** (« FOOT, » → « FOOT »).
