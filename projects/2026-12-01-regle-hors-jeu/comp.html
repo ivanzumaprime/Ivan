@@ -55,7 +55,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
   </div>
   <!-- C5 split panel -->
   <div id="L5" class="layer" style="z-index:24">
-    <div id="panel" class="abs" style="top:1300px;width:1080px;height:640px;border-radius:46px 46px 0 0;overflow:hidden;
+    <div id="panel" class="abs" style="top:1300px;width:1080px;height:620px;border-radius:46px 46px 0 0;overflow:hidden;
       background:linear-gradient(#1c6b33,#11451f);box-shadow:0 -20px 60px rgba(0,0,0,.5);border-top:8px solid #fff">
       <svg id="s5" width="1080" height="800" viewBox="0 0 1080 800"></svg>
       <div id="mag" class="abs" style="width:300px;height:300px;border-radius:50%;overflow:hidden;border:10px solid #fff;
@@ -155,16 +155,15 @@ function player(o){
     <rect x="${x-34*s}" y="${hipY-116*s}" width="${68*s}" height="${112*s}" rx="${24*s}" fill="${o.jersey}" stroke="#000" stroke-width="${3*s}"/>
     <rect x="${x-31*s}" y="${hipY-14*s}" width="${62*s}" height="${36*s}" rx="${10*s}" fill="${o.shorts}" stroke="#000" stroke-width="${3*s}"/>
     <text x="${x}" y="${hipY-42*s}" font-family="Anton" font-size="${44*s}" fill="${o.num}" text-anchor="middle">${o.n}</text>
-    <circle cx="${x+f*8*s}" cy="${hipY-146*s}" r="${27*s}" fill="${SK}" stroke="#000" stroke-width="${3*s}"/>
-    <path d="M${x+f*8*s-27*s},${hipY-150*s} a${27*s},${27*s} 0 0 1 ${54*s},0 q${-27*s},${-12*s} ${-54*s},0z" fill="#1a1209"/>
+    ${o.head?`<image href="a/${o.head}" x="${x+f*4*s-58*s}" y="${hipY-116*s+24*s-116*s*o.hr}" width="${116*s}" height="${116*s*o.hr}"/>`:''}
   </g>`;
   xs.push(x+34*s,x-34*s,x+f*8*s+f*27*s,x+f*8*s-f*27*s);
   front+=leg(-ph,o.kf??30,false)+arm(ph*1.1,false);
   const svg=`<ellipse cx="${x}" cy="${o.gy+4*s}" rx="${70*s}" ry="${10*s}" fill="rgba(0,0,0,.3)"/>`+back+body+front;
   return {svg,max:Math.max(...xs),min:Math.min(...xs)};
 }
-const ATT={jersey:'#1f5fff',shorts:'#fff',socks:'#1f5fff',num:'#fff',n:'9',face:1};
-const DEF={jersey:'#e3262e',shorts:'#111',socks:'#e3262e',num:'#fff',n:'4',face:-1};
+const ATT={jersey:'#c8102e',shorts:'#1b2a5c',socks:'#c8102e',num:'#ffd400',n:'9',face:1,head:'headA.png',hr:500/493};
+const DEF={jersey:'#3b4fae',shorts:'#2a2f45',socks:'#3b4fae',num:'#fff',n:'4',face:-1,head:'headD.png',hr:500/461};
 
 /* ---------------- C1 cards ---------------- */
 const cards=[];
@@ -204,9 +203,9 @@ function C1(t){
   <div style="position:absolute;left:430px;top:120px;width:740px;height:420px;border:8px solid #fffd;border-top:none"></div>
   <div style="position:absolute;left:600px;top:120px;width:400px;height:150px;border:8px solid #fffd;border-top:none"></div>
   <div style="position:absolute;left:150px;top:1192px;width:1300px;height:8px;background:#fffd"></div>
-  <div id="lnR" style="position:absolute;left:0;top:${1000-5}px;width:1600px;height:10px;background:#ff2a2a;box-shadow:0 0 20px #ff2a2a"></div>
-  <div id="lnB" style="position:absolute;left:0;top:${992-5}px;width:1600px;height:10px;background:#36b6ff;box-shadow:0 0 20px #36b6ff"></div>
-  ${[[560,1000,'#e3262e','4'],[1050,1060,'#e3262e','5'],[860,1003+2,'#1f5fff','9']].map(([x,y,c,n],i)=>
+  <div id="lnR" style="position:absolute;left:0;top:${1000-5}px;width:1600px;height:10px;background:#36b6ff;box-shadow:0 0 20px #36b6ff"></div>
+  <div id="lnB" style="position:absolute;left:0;top:${992-5}px;width:1600px;height:10px;background:#ffd400;box-shadow:0 0 20px #ffd400"></div>
+  ${[[560,1000,'#3b4fae','4'],[1050,1060,'#3b4fae','5'],[860,1003+2,'#c8102e','9']].map(([x,y,c,n],i)=>
    `<div class="pl" style="position:absolute;left:${x-48}px;top:${y-48}px;width:96px;height:96px;border-radius:50%;background:${c};border:7px solid #fff;
      box-shadow:0 18px 20px rgba(0,0,0,.45);font:400 54px/82px Anton;color:#fff;text-align:center">${n}</div>`).join('')}
   <div style="position:absolute;left:${905}px;top:${960}px;width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid #111"></div>`;
@@ -250,7 +249,7 @@ function C5(t){
   const L=$('L5');const on=t>=7.72&&t<9.95;L.style.opacity=on?1:0;if(!on)return;
   const k=eo(P(t,7.72,0.3));const sh=shake(t,9.34,0.4,26);
   $('panel').style.transform=`translate(${sh[0]}px,${(1-k)*820+sh[1]}px)`;
-  const gy=520,lineX=640;
+  const gy=600,lineX=640;
   const de=player({...DEF,x:lineX-60,gy,s:1.65,ph:6,kb:10,kf:10,lean:-2});
   const dl=de.max; // defender line (nearest goal, right side)
   // attacker: toe from just behind line to just past
@@ -324,16 +323,16 @@ function C7(t){
 const crowd=[];for(let i=0;i<520;i++)crowd.push([rnd()*1700-300,rnd()*520+330,rnd()*9+5,rnd()]);
 function C8(t){
   const L=$('L8');const on=t>=11.1&&t<14.95;L.style.opacity=on?1:0;if(!on)return;
-  const gy=1700;
+  const gy=1880;
   const ph=Math.sin(t*11)*34*(t<13.7?1:0.3);
-  const de0=player({...DEF,x:640,gy:gy-6,s:2.2,ph:5,kb:12,kf:12,lean:-2}).max;
-  const t0=player({...ATT,x:0,gy,s:2.2,ph,lean:12});const wd=t0.max-t0.min;
+  const de0=player({...DEF,x:640,gy:gy-6,s:1.7,ph:5,kb:12,kf:12,lean:-2}).max;
+  const t0=player({...ATT,x:0,gy,s:1.7,ph,lean:12});const wd=t0.max-t0.min;
   const F=kf(t,[[11.24,250],[12.1,de0+45],[12.9,de0+120],[13.56,de0+40+wd],[14.5,de0+80+wd]]);
   const ax=F-t0.max;
   const camx=(ax-300)*0.35;
-  const de=player({...DEF,x:640,gy:gy-6,s:2.2,ph:5,kb:12,kf:12,lean:-2});
+  const de=player({...DEF,x:640,gy:gy-6,s:1.7,ph:5,kb:12,kf:12,lean:-2});
   const dl=de.max;
-  const at=player({...ATT,x:ax,gy,s:2.2,ph,lean:12});
+  const at=player({...ATT,x:ax,gy,s:1.7,ph,lean:12});
   const status=at.min>dl?2:(at.max>dl?1:0);
   // background parallax
   let bg=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b18"/><stop offset="1" stop-color="#14283f"/></linearGradient>
@@ -346,8 +345,8 @@ function C8(t){
   bg+=`<g transform="translate(${-camx} 0)">`+[...Array(12)].map((_,i)=>`<rect x="${i*220-400}" y="1350" width="110" height="570" fill="#ffffff10"/>`).join('')+`</g>`;
   // world
   const w=`<g transform="translate(${-camx} 0)">${de.svg}${at.svg}
-   <line x1="${dl}" y1="1370" x2="${dl}" y2="${gy+40}" stroke="#ff2a2a" stroke-width="8" style="filter:drop-shadow(0 0 10px #ff2a2a)"/>
-   ${t>12.0?`<line x1="${at.min}" y1="1370" x2="${at.min}" y2="${gy+40}" stroke="#36b6ff" stroke-width="8" style="filter:drop-shadow(0 0 10px #36b6ff)" opacity="${eo(P(t,12.0,0.2))}"/>`:''}
+   <line x1="${dl}" y1="1370" x2="${dl}" y2="${gy+40}" stroke="#36b6ff" stroke-width="9" style="filter:drop-shadow(0 0 10px #36b6ff)"/>
+   ${t>12.0?`<line x1="${at.min}" y1="1370" x2="${at.min}" y2="${gy+40}" stroke="#ffd400" stroke-width="9" style="filter:drop-shadow(0 0 10px #ffd400)" opacity="${eo(P(t,12.0,0.2))}"/>`:''}
    ${status==2?`<rect x="${dl}" y="1370" width="${at.min-dl}" height="${gy+40-1370}" fill="#ffd40055"/>`:''}
    ${scan(t,at)}
    </g>`;
@@ -357,11 +356,11 @@ function C8(t){
   if(status===1&&t>12.0){const k=back(P(t,12.08,0.3));v.innerHTML=`<span class="ext" style="display:inline-block;font-size:96px;color:#6dff5c;transform:scale(${k});text-shadow:${ext(8,2,2,'#155a14')}">PAS HORS-JEU ✓</span>`}
   else if(status===2){const k=back(P(t,13.56,0.3));v.innerHTML=`<span class="ext" style="display:inline-block;font-size:110px;white-space:nowrap;color:#ffd400;transform:scale(${k}) rotate(-3deg);text-shadow:${ext(10,2,2,'#6b5600')}">⚑ HORS-JEU</span>`}
   else v.innerHTML='';
-  v.style.top='1775px';
+  v.style.top='990px';
 }
-function scan(t,at){
+const gy0=1880;function scan(t,at){
   const k=P(t,12.7,0.6);if(k<=0||k>=1)return '';
-  const top=1700-2.2*175,bot=1700+10,y=lerp(top,bot,eio(k));
+  const top=gy0-1.7*300,bot=gy0+10,y=lerp(top,bot,eio(k));
   return `<rect x="${at.min-10}" y="${top}" width="${at.max-at.min+20}" height="${bot-top}" fill="none" stroke="#fff" stroke-width="6" rx="20" opacity="${Math.sin(k*Math.PI)}"/>
    <rect x="${at.min-20}" y="${y-6}" width="${at.max-at.min+40}" height="12" fill="#fff" style="filter:drop-shadow(0 0 16px #36b6ff)" opacity="${Math.sin(k*Math.PI)}"/>`;
 }
@@ -392,7 +391,7 @@ function C10(t){
 
 /* ---------------- title ---------------- */
 function title(t){
-  const T=$('title');const on=t<2.6;T.style.opacity=on?1:0;if(!on)return;
+  const T=$('title');const on=false;T.style.opacity=on?1:0;if(!on)return;
   const k1=back(P(t,0.0,0.35)),k2=back(P(t,0.18,0.35)),o=ei(P(t,2.3,0.25));
   $('t1').style.textShadow=ext(12,0,3,'#333');$('t2').style.textShadow=ext(12,0,3,'#6b5600');
   $('t1').style.transform=`rotateX(${(1-k1)*-80+Math.sin(t*2)*4}deg) scale(${k1}) translateY(${-o*400}px)`;
@@ -412,14 +411,14 @@ function camera(t){
   dx+=sh1[0]+sh2[0];dy+=sh1[1]+sh2[1];
   // PiP iris for C8
   const pin=eio(P(t,11.24,0.4)),pout=eio(P(t,14.5,0.35));const p=pin*(1-pout);
-  const cs=lerp(s,0.62,p);
-  // whip in after ball insert
+  const cs=lerp(s,1.02,p);
   const wi=P(t,10.72,0.2),whip=(t>=10.72&&t<10.92)?(1-eio(wi))*1080:0;
-  const tx=lerp(FACE[0]*(1-s)+dx,250-FACE[0]*0.62,p)+whip, ty=lerp(FACE[1]*(1-s)+dy,350-FACE[1]*0.62,p);
+  const tx=lerp(FACE[0]*(1-s)+dx,-11,p)+whip, ty=lerp(FACE[1]*(1-s)+dy,470-FACE[1]+dy*0.5,p);
   const cam=$('cam');cam.style.transform=`translate(${tx}px,${ty}px) scale(${cs})`;
   cam.style.filter=whip>0?`blur(${Math.sin(wi*Math.PI)*16}px)`:'none';
-  const R=lerp(1300,205,p);$('camWrap').style.clipPath=`circle(${R}px at ${lerp(540,250,p)}px ${lerp(960,350,p)}px)`;
-  const ring=$('ring');ring.style.opacity=p>0.05?1:0;ring.style.left=(250-R-10)+'px';ring.style.top=(350-R-10)+'px';ring.style.width=ring.style.height=(2*R+20)+'px';
+  const cut=lerp(0,960,p);$('camWrap').style.clipPath=`inset(0 0 ${cut}px 0)`;
+  const ring=$('ring');ring.style.opacity=p>0.02?1:0;ring.style.left='0px';ring.style.width='1080px';ring.style.height='12px';
+  ring.style.top=(1920-cut-6)+'px';ring.style.borderRadius='0';ring.style.border='none';ring.style.background='#fff';
 }
 
 window.seek=function(t){
