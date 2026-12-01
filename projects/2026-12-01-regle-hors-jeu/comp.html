@@ -171,7 +171,7 @@ const cards=[];
   d.innerHTML=`<div class="hd">LOI</div><div class="num">${i}</div>`;c.appendChild(d);cards.push(d)}})();
 const drop=[];for(let i=0;i<17;i++)drop.push([rnd()*2-1,rnd()]);
 function C1(t){
-  const L=$('L1');const on=t>0.8&&t<3.85;L.style.opacity=on?1:0;if(!on)return;
+  const L=$('L1');const on=false;L.style.opacity=on?1:0;if(!on)return;
   for(let i=0;i<17;i++){const d=cards[i];const a=(i-8)*7.2;
     const kin=back(P(t,0.85+i*0.025,0.3));
     let x=540,y=1640,rz=a,ry=0,sc=0.95*kin,op=kin>0?1:0,ty=-380,tz=0;
