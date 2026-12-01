@@ -127,3 +127,10 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   au niveau du col du maillot, au lieu de juste sous le menton (≈ 1090 px). Les graphismes du bas
   (cartes, panneaux, bulles) se placent en dessous pour ne pas chevaucher les sous-titres.
 - **Pas de virgule collée au mot dans les sous-titres** (« FOOT, » → « FOOT »).
+
+### 2026-12-01 — retours sur « Álvarez infiltré » (V1 → V2)
+- **Les petites compositions (logos + chiffres, médaillon joueur + nom) vont au-dessus de la tête
+  d'Ivan**, dans la zone libre du haut (y ≈ 40–460 px), pas sur le maillot.
+- Sur cette vidéo, Ivan a retiré le titre d'accroche pour laisser cette zone aux compositions.
+  Si une composition arrive dans les 2 premières secondes, je n'y mets pas de titre.
+
