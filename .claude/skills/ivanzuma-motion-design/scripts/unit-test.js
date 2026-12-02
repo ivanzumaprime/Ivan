@@ -1,0 +1,22 @@
+// Tests unitaires de lib/motion.js (node scripts/unit-test.js)
+const M = require('../lib/motion.js'); const a = require('assert');
+const b = M.E.bezier(0.42, 0, 0.58, 1); a(Math.abs(b(0.5) - 0.5) < 1e-4, 'bezier symétrique'); a(b(0) === 0 && b(1) === 1);
+a(M.E.enter(0.25) > 0.6, 'enter part vite');
+a(M.E.exit(0.25) < 0.1, 'exit part lentement');
+a(Math.abs(M.spring(5, { zeta: 0.75 }) - 1) < 1e-3, 'ressort converge');
+a(Math.max(...[...Array(100)].map((_, i) => M.spring(i / 100, { zeta: 0.4 }))) > 1.1, 'ressort 0.4 dépasse');
+a(Math.max(...[...Array(200)].map((_, i) => M.spring(i / 100, { zeta: 1 }))) <= 1.0001, 'ressort critique sans rebond');
+a(M.nudge(0) === 0 && Math.abs(M.nudge(1) - 1) < 1e-9, 'nudge bornes');
+const r1 = M.rng(5), r2 = M.rng(5); a(r1() === r2(), 'rng déterministe');
+a(M.noise(1.3, 2) === M.noise(1.3, 2), 'noise déterministe');
+const o = M.cutTheCurve(1.0, 1.0, 'in'); a(o.visible && Math.abs(o.x - 130) < 1e-9, 'cut-the-curve entrée à mi-course');
+const p = M.cutTheCurve(0.999, 1.0, 'out'); a(p.x < -120 && !M.cutTheCurve(1.0, 1.0, 'out').visible, 'cut-the-curve sortie, zéro chevauchement');
+const zi = M.zoomThrough(1.0, 1.0, 'in'), zo = M.zoomThrough(0.999, 1.0, 'out'); a(zi.s < 1 && zo.s > 1.15, 'zoom-through : tout grandit');
+const ii = M.zoomThrough(1.0, 1.0, 'in', { inverse: true }), io = M.zoomThrough(0.999, 1.0, 'out', { inverse: true }); a(ii.s > 1 && io.s < 0.85, 'inverse : tout rétrécit');
+a(M.kf(0.5, [[0, 0], [1, 10]], M.E.linear) === 5, 'kf');
+a(M.iris(1, 0).startsWith('circle('), 'iris');
+a(M.particles(1, 0).length > 100 && M.particles(5, 0) === '', 'particules bornées dans le temps');
+a(M.countUp(2, 0, 1, 100) === '100', 'countUp atterrit');
+a(Math.abs(M.beat(32, 128) - 15) < 1e-9, 'beat grid sans dérive');
+a(M.shake(0.5, 0, 0.35)[0] === 0, 'shake terminé');
+console.log('unit-test OK');

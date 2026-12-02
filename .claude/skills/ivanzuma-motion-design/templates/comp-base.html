@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- ivanzuma-motion-design — gabarit de composition (copier dans projects/<date>-<sujet>/comp.html)
+     Contrat du moteur (identique aux montages existants) :
+       window.setFrame(src)  → charge l'image de la facecam pour l'instant courant
+       window.seek(t)        → dessine EXACTEMENT l'image à t secondes (fonction pure du temps)
+     Rendu : node ../../.claude/skills/ivanzuma-motion-design/scripts/render.js comp.html out --dur <s> --cam fr/%04d.jpg
+     Les SOUS-TITRES ne sont pas ici : ils sont rendus à part avec video/subtitles/ivanzuma/ (preset officiel)
+     puis superposés par scripts/assemble.py.
+     Zones 1080x1920 (facecam Ivan) : tête ≈ y 460–1150 · zone libre du haut y 40–460 · sous-titres centre y ≈ 1170 -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 42%,transparent 38%,rgba(0,0,0,.65) 100%)}
+#flash{z-index:90;background:#fff}
+/* polices disponibles localement : Montserrat, Anton (vérifier avec fc-list) */
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam">
+  <div id="vig" class="layer"></div>
+
+  <!-- Une composition = un calque .layer avec un id, piloté par une fonction Cn(t) ci-dessous -->
+  <div id="L1" class="layer" style="z-index:30;overflow:hidden">
+    <!-- ex. insert plein écran : <img id="i1" src="a/image.png" class="abs" style="width:1080px;height:1920px;object-fit:cover"> -->
+  </div>
+
+  <div id="flash" class="layer"></div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+
+/* ---------- plan (rempli depuis la transcription, temps APRÈS coupes) ----------
+   Chaque entrée : mot d'ancrage, instant, traitement A (facecam seule) / B (composition par-dessus) / C (plein écran),
+   timing lead (structure 6 images avant) / sync (sur le mot) / wait (révélation). Voir references/09. */
+const PLAN = [
+  // {t: 0.96, mot: 'MERDE', type: 'C', timing: 'sync', compo: 'L1'},
+];
+const ACCENTS = [ /* zoom d'accent fluide sur UNE phrase forte : {t0: 7.6, t1: 8.8, amp: 0.13} */ ];
+
+/* ---------- compositions ---------- */
+function C1(t){ const L=$('L1'); const a=0, b=0; /* fenêtre [a,b) */
+  if(!on(t,a,b)){ L.style.opacity=0; return; } L.style.opacity=1;
+  // entrée : const k=E.enter(P(t,a,0.25)); sortie : const o=E.exit(P(t,b-0.18,0.18));
+}
+
+/* ---------- caméra facecam : cadre stable + dérive lente ---------- */
+function camera(t){
+  const c=M.faceDrift(t,{accents:ACCENTS});
+  $('cam').style.transform=`translate(${c.tx}px,${c.ty}px) scale(${c.s})`;
+  const acc=ACCENTS.find(a=>on(t,a.t0,a.t1));
+  $('vig').style.opacity=acc?E.outCubic(P(t,acc.t0,0.4))*0.8:0;
+}
+
+window.seek=function(t){ camera(t); C1(t); };
+window.setFrame=async function(src){ const c=$('cam'); c.src=src; await c.decode(); };
+window.ready=Promise.all([document.fonts.load('900 100px Montserrat'),document.fonts.load('400 100px Anton')]);
+</script>
+</body></html>
