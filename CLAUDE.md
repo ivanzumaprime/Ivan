@@ -154,3 +154,9 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   le montage » du 2026-11-29). Je travaille avec les images fournies.
 - **Ne pas vérifier les infos du script** : le script d'Ivan fait foi, pas de recherche pour
   vérifier les faits. Je ne m'en sers que pour l'orthographe et le choix des prises.
+
+### 2026-12-02 — étalonnage couleur (demande d'Ivan)
+- **Chaque vidéo passe par l'étalonnage de `video/effects.sh`** (branche `claude/video-effects-professional-q9whyv`) :
+  contraste et saturation légèrement renforcés, courbe de lumière, balance chaude/froide, léger
+  accentuage, vignettage et grain fin. Ivan trouve que ça rend bien.
+- Je ne l'applique qu'après le rendu final des sous-titres et des compositions, sur la vidéo complète.
