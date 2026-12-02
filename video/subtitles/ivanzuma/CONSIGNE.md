@@ -21,7 +21,7 @@ Les dimensions ci-dessous sont données pour du 1080 × 1920. Multiplie les vale
 | Remplissage | Couleur plate par mot. Blanc `#FFFFFF`. Accents mesurés dans les lettres du MP4, à prendre comme cibles visuelles. Vert fluo `#26FA0B`, cyan `#2CF0F5`, menthe `#39EDBB`, jaune `#F9EE00`, magenta `#FD3BF8`. Accentue ponctuellement un nom ou un mot porteur. |
 | Trait | Contour noir `#000000` franc, environ 4 à 6 px visibles **à l’extérieur** des lettres. Si le moteur ne propose qu’un trait centré, commence à 8–12 px et dessine le remplissage net par-dessus. |
 | Ombre | Noir doux, serré autour des lettres. Point de départ pour le rendu à 1080 px de large, décalage (0, 3 px), flou 9 px, opacité 65 %. |
-| Halo | Pour chaque mot, ajoute derrière le trait et l’ombre un halo diffus de sa couleur, blanc/gris pour un mot blanc. Pars sur deux copies colorées floutées, une à 22 px vers 30 % d’opacité et une à 52 px vers 22 % d’opacité. Ajuste après comparaison sur noir. Le halo s’étale largement et reste doux. Le cœur des lettres reste net et opaque. |
+| Halo | Pour chaque mot, ajoute derrière le trait et l’ombre un halo diffus de sa couleur, **noir pour un mot blanc** (jamais de halo blanc, demande d’Ivan du 2026-12-02). Pars sur deux copies colorées floutées, une à 22 px vers 30 % d’opacité et une à 52 px vers 22 % d’opacité. Ajuste après comparaison sur noir. Le halo s’étale largement et reste doux. Le cœur des lettres reste net et opaque. |
 
 Superpose dans cet ordre du fond vers l’avant. Halo coloré, ombre noire, trait noir, remplissage. Garde l’arrière-plan transparent dans le montage. Le noir de la vidéo de référence sert à observer l’habillage.
 
