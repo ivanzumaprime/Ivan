@@ -1,0 +1,644 @@
+{
+"groups": [
+{
+"start": 0.09,
+"end": 0.53,
+"lines": [
+{
+"words": [
+{
+"t": "LES"
+}
+]
+},
+{
+"words": [
+{
+"t": "JOUEURS"
+}
+],
+"start": 0.27
+}
+]
+},
+{
+"start": 0.53,
+"end": 0.97,
+"lines": [
+{
+"words": [
+{
+"t": "DU"
+},
+{
+"t": "BAYERN",
+"c": "jaune"
+}
+]
+}
+]
+},
+{
+"start": 0.97,
+"end": 1.31,
+"lines": [
+{
+"words": [
+{
+"t": "MUNICH"
+}
+]
+}
+]
+},
+{
+"start": 1.31,
+"end": 1.61,
+"lines": [
+{
+"words": [
+{
+"t": "NE"
+},
+{
+"t": "JOUENT"
+}
+]
+}
+]
+},
+{
+"start": 1.61,
+"end": 1.89,
+"lines": [
+{
+"words": [
+{
+"t": "PLUS"
+},
+{
+"t": "AU"
+}
+]
+}
+]
+},
+{
+"start": 1.89,
+"end": 2.27,
+"lines": [
+{
+"words": [
+{
+"t": "FOOTBALL",
+"c": "vert"
+}
+]
+}
+]
+},
+{
+"start": 2.27,
+"end": 2.47,
+"lines": [
+{
+"words": [
+{
+"t": "ILS"
+},
+{
+"t": "JOUENT"
+}
+]
+}
+]
+},
+{
+"start": 2.47,
+"end": 2.98,
+"lines": [
+{
+"words": [
+{
+"t": "À"
+}
+]
+},
+{
+"words": [
+{
+"t": "FORTNITE",
+"c": "cyan"
+}
+],
+"start": 2.57
+}
+]
+},
+{
+"start": 3.03,
+"end": 3.43,
+"lines": [
+{
+"words": [
+{
+"t": "ÇA"
+},
+{
+"t": "FAIT"
+}
+]
+}
+]
+},
+{
+"start": 3.43,
+"end": 4.21,
+"lines": [
+{
+"words": [
+{
+"t": "5",
+"c": "jaune"
+}
+]
+},
+{
+"words": [
+{
+"t": "MATCHS"
+}
+],
+"start": 3.85
+}
+]
+},
+{
+"start": 4.21,
+"end": 4.77,
+"lines": [
+{
+"words": [
+{
+"t": "CONSÉCUTIFS"
+}
+]
+}
+]
+},
+{
+"start": 4.77,
+"end": 5.17,
+"lines": [
+{
+"words": [
+{
+"t": "QU'AU"
+},
+{
+"t": "MOINS"
+}
+]
+}
+]
+},
+{
+"start": 5.17,
+"end": 5.37,
+"lines": [
+{
+"words": [
+{
+"t": "UN"
+},
+{
+"t": "DE"
+}
+]
+}
+]
+},
+{
+"start": 5.37,
+"end": 5.71,
+"lines": [
+{
+"words": [
+{
+"t": "LEURS"
+}
+]
+},
+{
+"words": [
+{
+"t": "JOUEURS"
+}
+],
+"start": 5.47
+}
+]
+},
+{
+"start": 5.71,
+"end": 6.12,
+"lines": [
+{
+"words": [
+{
+"t": "SE"
+},
+{
+"t": "BLESSE",
+"c": "magenta"
+}
+]
+}
+]
+},
+{
+"start": 6.17,
+"end": 6.38,
+"lines": [
+{
+"words": [
+{
+"t": "WESH",
+"c": "vert"
+}
+]
+}
+]
+},
+{
+"start": 6.4,
+"end": 6.78,
+"lines": [
+{
+"words": [
+{
+"t": "C'EST"
+},
+{
+"t": "QUOI"
+}
+]
+}
+]
+},
+{
+"start": 6.78,
+"end": 7.26,
+"lines": [
+{
+"words": [
+{
+"t": "LE"
+},
+{
+"t": "DÉLIRE",
+"c": "jaune"
+}
+]
+}
+]
+},
+{
+"start": 7.3,
+"end": 7.5,
+"lines": [
+{
+"words": [
+{
+"t": "ILS"
+},
+{
+"t": "SE"
+}
+]
+}
+]
+},
+{
+"start": 7.5,
+"end": 7.76,
+"lines": [
+{
+"words": [
+{
+"t": "PRENNENT"
+}
+]
+},
+{
+"words": [
+{
+"t": "DES"
+}
+],
+"start": 7.6
+}
+]
+},
+{
+"start": 7.76,
+"end": 8.04,
+"lines": [
+{
+"words": [
+{
+"t": "BALLES"
+},
+{
+"t": "DE"
+}
+]
+}
+]
+},
+{
+"start": 8.04,
+"end": 8.36,
+"lines": [
+{
+"words": [
+{
+"t": "SPAS-12",
+"c": "cyan"
+}
+]
+}
+]
+},
+{
+"start": 8.36,
+"end": 8.66,
+"lines": [
+{
+"words": [
+{
+"t": "OU"
+},
+{
+"t": "QUOI"
+}
+]
+}
+]
+},
+{
+"start": 8.66,
+"end": 8.98,
+"lines": [
+{
+"words": [
+{
+"t": "POUR"
+},
+{
+"t": "TOUS"
+}
+]
+}
+]
+},
+{
+"start": 8.98,
+"end": 9.16,
+"lines": [
+{
+"words": [
+{
+"t": "FINIR"
+}
+]
+}
+]
+},
+{
+"start": 9.16,
+"end": 9.36,
+"lines": [
+{
+"words": [
+{
+"t": "K.O.",
+"c": "magenta"
+}
+]
+}
+]
+},
+{
+"start": 9.36,
+"end": 9.8,
+"lines": [
+{
+"words": [
+{
+"t": "COMME"
+},
+{
+"t": "ÇA"
+}
+]
+}
+]
+},
+{
+"start": 9.83,
+"end": 10.02,
+"lines": [
+{
+"words": [
+{
+"t": "À"
+},
+{
+"t": "CE"
+}
+]
+}
+]
+},
+{
+"start": 10.02,
+"end": 10.46,
+"lines": [
+{
+"words": [
+{
+"t": "RYTHME-LÀ"
+}
+]
+}
+]
+},
+{
+"start": 10.52,
+"end": 10.78,
+"lines": [
+{
+"words": [
+{
+"t": "LE"
+}
+]
+},
+{
+"words": [
+{
+"t": "DERNIER"
+}
+],
+"start": 10.6
+}
+]
+},
+{
+"start": 10.78,
+"end": 11.06,
+"lines": [
+{
+"words": [
+{
+"t": "JOUEUR"
+}
+]
+}
+]
+},
+{
+"start": 11.06,
+"end": 11.2,
+"lines": [
+{
+"words": [
+{
+"t": "ENCORE"
+}
+]
+}
+]
+},
+{
+"start": 11.2,
+"end": 11.52,
+"lines": [
+{
+"words": [
+{
+"t": "DEBOUT",
+"c": "vert"
+}
+]
+}
+]
+},
+{
+"start": 11.52,
+"end": 11.74,
+"lines": [
+{
+"words": [
+{
+"t": "VA"
+},
+{
+"t": "DEVOIR"
+}
+]
+}
+]
+},
+{
+"start": 11.74,
+"end": 11.96,
+"lines": [
+{
+"words": [
+{
+"t": "JOUER"
+}
+]
+}
+]
+},
+{
+"start": 11.96,
+"end": 12.28,
+"lines": [
+{
+"words": [
+{
+"t": "TOUT"
+},
+{
+"t": "SEUL",
+"c": "jaune"
+}
+]
+}
+]
+},
+{
+"start": 12.28,
+"end": 12.5,
+"lines": [
+{
+"words": [
+{
+"t": "CONTRE"
+}
+]
+}
+]
+},
+{
+"start": 12.5,
+"end": 12.82,
+"lines": [
+{
+"words": [
+{
+"t": "ONZE",
+"c": "magenta"
+}
+]
+}
+]
+},
+{
+"start": 12.87,
+"end": 13.33,
+"lines": [
+{
+"words": [
+{
+"t": "ÇA"
+},
+{
+"t": "CRAINT"
+}
+]
+}
+]
+},
+{
+"start": 13.33,
+"end": 13.68,
+"lines": [
+{
+"words": [
+{
+"t": "LES"
+},
+{
+"t": "GARS"
+}
+]
+}
+]
+}
+]
+}
