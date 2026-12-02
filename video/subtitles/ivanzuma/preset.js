@@ -15,7 +15,8 @@ window.IVZ_PRESET = {
     blanc: '#FFFFFF', vert: '#26FA0B', cyan: '#2CF0F5',
     menthe: '#39EDBB', jaune: '#F9EE00', magenta: '#FD3BF8'
   },
-  haloWhite: '#000000', // halo des mots blancs en NOIR (demande d'Ivan 2026-12-02)
+  haloColor: '#000000',   // halo NOIR sur TOUS les mots, blancs et en couleur (demande d'Ivan 2026-12-02)
+  haloWhite: '#000000',
   enterMs: 60,             // entrée : compression X + flou horizontal
   exitMs: 100,              // sortie : étirement X / écrasement Y + flou
   line2Ms: 100,            // 2e ligne : descend de ~16 px avec léger fondu

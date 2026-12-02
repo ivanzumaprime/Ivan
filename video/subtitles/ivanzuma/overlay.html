@@ -55,7 +55,7 @@ function lineCanvas(words) {
   for (const h of P.halo) {
     g.save(); g.filter = `blur(${h.blur * S}px)`; g.globalAlpha = h.alpha;
     for (const w of m.items) {
-      const col = color(w.c); g.fillStyle = col === P.colors.blanc ? P.haloWhite : col;
+      const col = color(w.c); g.fillStyle = P.haloColor || (col === P.colors.blanc ? P.haloWhite : col);
       g.strokeStyle = g.fillStyle; g.lineWidth = P.stroke * S * 2;
       g.strokeText(w.t, pad + w.x, base); g.fillText(w.t, pad + w.x, base);
     }
