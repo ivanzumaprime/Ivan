@@ -28,7 +28,7 @@ D'autres comptes viendront plus tard : un sous-dossier et une section de style p
 
 1. Transcription mot à mot avec horodatage (faster-whisper, en français).
 2. Alignement transcription ↔ script → liste des passages gardés (timecodes).
-3. **Montage proposé dans le chat** : liste des coupes, titre d'accroche, placement des images.
+3. ~~Montage proposé dans le chat~~ : supprimé le 2026-12-02, je monte directement (voir « Règles apprises »).
 4. Rendu HyperFrames → vidéo envoyée dans le chat.
 5. Ivan valide → copie dans `exports/ivanzuma/`. Pas de validation = rien n'est rangé ni publié.
 
@@ -147,3 +147,10 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Pas de médaillon / tête découpée au-dessus de la tête d'Ivan sur cette vidéo** (rond Jorge Jesus
   du début, rond « ABSURDE », tête avec le caca de la fin) : Ivan les a retirés. Ne pas en abuser.
 
+
+### 2026-12-02 — « Bayern = Fortnite »
+- **Plus de plan de montage** : je monte directement dès réception du rush, du script et des images,
+  sans proposer de liste de coupes ni de moments à illustrer (remplace la règle « Avant de lancer
+  le montage » du 2026-11-29). Je travaille avec les images fournies.
+- **Ne pas vérifier les infos du script** : le script d'Ivan fait foi, pas de recherche pour
+  vérifier les faits. Je ne m'en sers que pour l'orthographe et le choix des prises.
