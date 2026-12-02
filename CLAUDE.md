@@ -38,9 +38,11 @@ Test du skill : `bash .claude/skills/ivanzuma-motion-design/scripts/selftest.sh`
 
 ## Pipeline
 
-1. Transcription mot à mot avec horodatage (faster-whisper, en français).
+1. Transcription mot à mot avec horodatage (faster-whisper, en français). Si le modèle Whisper n'est pas
+   téléchargeable (Hugging Face bloqué), `tools/transcribe_parakeet.py` (modèle Parakeet TDT v3 de sherpa-onnx,
+   téléchargé depuis les releases GitHub k2-fsa/sherpa-onnx). Puis `tools/silences.py` pour les coupes.
 2. Alignement transcription ↔ script → liste des passages gardés (timecodes).
-3. **Montage proposé dans le chat** : liste des coupes, titre d'accroche, placement des images.
+3. **Montage proposé dans le chat** : liste des coupes, placement des images (pas de titre d'accroche).
 4. Rendu (moteur `seek(t)` + Playwright, outils du skill `ivanzuma-motion-design`) → contrôle `qa.py` +
    planches → vidéo envoyée dans le chat.
 5. Ivan valide → copie dans `exports/ivanzuma/`. Pas de validation = rien n'est rangé ni publié.
@@ -61,7 +63,7 @@ Test du skill : `bash .claude/skills/ivanzuma-motion-design/scripts/selftest.sh`
   avec contour noir épais. Position : **sous le menton, au niveau du col du maillot**
   (centre vers y ≈ 1235 px sur 1920, voir « Règles apprises » du 2026-12-01).
   Couleurs qui alternent : cyan, jaune, vert, blanc.
-- **Titre d'accroche** : au début, choisi par moi. Les sous-titres restent affichés en même temps.
+- **Titre d'accroche** : **jamais** (règle 2026-12-02). Aucun titre sur les vidéos.
 - **Zooms** : cadrage stable avec dérive lente par défaut ; un zoom d'accent fluide seulement sur
   une phrase forte (voir « Règles apprises » du 2026-11-23, qui priment).
 - **Images d'illustration** : environ la moitié de la vidéo. Elles arrivent sur le mot qui en parle
@@ -171,3 +173,16 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Tête d'Ivan toujours recadrée au centre** (axe horizontal x = 540) sur toutes les vidéos, à chaque plan
   facecam, zooms compris. Mesurer la position réelle du visage dans le rush (2–3 images), puis
   `M.faceDrift(t, {face: [x_mesuré, y_mesuré], target: [540, y]})`.
+
+### 2026-12-02 — retours sur « Real – Real Sociedad / on va fermer vos bouches » (V1 → V2)
+- **Jamais de titre sur les vidéos** (ni titre d'accroche au début, ni gros titre de texte en haut de l'écran).
+  Les sous-titres suffisent. Remplace l'ancienne consigne « titre d'accroche choisi par moi ».
+- **Silences coupés au ras de la voix** : quand Ivan finit une phrase, on coupe juste après le dernier son
+  (≈ 0,08 s de marge), on ne laisse pas de blanc. Les mots de fin de la transcription (Whisper/Parakeet)
+  débordent souvent de 0,3 à 0,7 s dans le silence : ne pas s'y fier, couper sur l'**énergie de la voix**
+  (seuil ≈ −40 dB pour la fin, ≈ −52 dB pour reculer le début et ne pas couper l'attaque du mot ;
+  pause interne > 0,20 s supprimée). Outil : `tools/silences.py`. Après coupe, re-transcrire pour
+  vérifier qu'aucun mot n'a sauté.
+- **Pas de doublon d'image** : une image/composition déjà montrée n'est pas réutilisée une 2e fois
+  dans la même vidéo (Ivan a retiré le retour de la carte du score 1-2 sur « des défaites du Real »).
+- **Bruitages d'insert moins forts** : `gain` ≈ 0.4 dans `sfx.json` (au lieu de 0.8), à chaque fois.

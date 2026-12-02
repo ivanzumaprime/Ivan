@@ -1,0 +1,933 @@
+{
+"groups": [
+{
+"start": -0.03,
+"end": 0.29,
+"lines": [
+{
+"words": [
+{
+"t": "VOUS"
+},
+{
+"t": "NOUS"
+}
+]
+}
+]
+},
+{
+"start": 0.29,
+"end": 0.61,
+"lines": [
+{
+"words": [
+{
+"t": "ÊTES"
+},
+{
+"t": "TOUS"
+}
+]
+}
+]
+},
+{
+"start": 0.61,
+"end": 0.93,
+"lines": [
+{
+"words": [
+{
+"t": "TOMBÉS"
+}
+]
+}
+]
+},
+{
+"start": 0.93,
+"end": 1.17,
+"lines": [
+{
+"words": [
+{
+"t": "DESSUS"
+}
+]
+}
+]
+},
+{
+"start": 1.17,
+"end": 1.41,
+"lines": [
+{
+"words": [
+{
+"t": "QUAND"
+},
+{
+"t": "ON"
+}
+]
+}
+]
+},
+{
+"start": 1.41,
+"end": 1.73,
+"lines": [
+{
+"words": [
+{
+"t": "A"
+},
+{
+"t": "PERDU"
+}
+]
+}
+]
+},
+{
+"start": 1.73,
+"end": 1.89,
+"lines": [
+{
+"words": [
+{
+"t": "CONTRE"
+}
+]
+}
+]
+},
+{
+"start": 1.89,
+"end": 2.53,
+"lines": [
+{
+"words": [
+{
+"t": "ALAVÉS",
+"c": "cyan"
+}
+]
+}
+]
+},
+{
+"start": 2.53,
+"end": 2.77,
+"lines": [
+{
+"words": [
+{
+"t": "MAIS"
+},
+{
+"t": "CE"
+}
+]
+}
+]
+},
+{
+"start": 2.77,
+"end": 3.09,
+"lines": [
+{
+"words": [
+{
+"t": "SOIR"
+}
+]
+}
+]
+},
+{
+"start": 3.09,
+"end": 3.33,
+"lines": [
+{
+"words": [
+{
+"t": "ON"
+},
+{
+"t": "VA"
+}
+]
+}
+]
+},
+{
+"start": 3.33,
+"end": 3.81,
+"lines": [
+{
+"words": [
+{
+"t": "FERMER"
+},
+{
+"t": "VOS"
+}
+]
+}
+]
+},
+{
+"start": 3.81,
+"end": 4.13,
+"lines": [
+{
+"words": [
+{
+"t": "BOUCHES",
+"c": "jaune"
+}
+]
+}
+]
+},
+{
+"start": 4.13,
+"end": 4.37,
+"lines": [
+{
+"words": [
+{
+"t": "DEPUIS"
+}
+]
+}
+]
+},
+{
+"start": 4.37,
+"end": 4.85,
+"lines": [
+{
+"words": [
+{
+"t": "SAMEDI",
+"c": "cyan"
+}
+]
+}
+]
+},
+{
+"start": 4.85,
+"end": 5.41,
+"lines": [
+{
+"words": [
+{
+"t": "VOUS"
+}
+]
+},
+{
+"start": 5.02,
+"words": [
+{
+"t": "ARRÊTEZ"
+}
+]
+}
+]
+},
+{
+"start": 5.41,
+"end": 5.57,
+"lines": [
+{
+"words": [
+{
+"t": "PAS"
+},
+{
+"t": "DE"
+}
+]
+}
+]
+},
+{
+"start": 5.57,
+"end": 5.81,
+"lines": [
+{
+"words": [
+{
+"t": "PARLER"
+},
+{
+"t": "DE"
+}
+]
+}
+]
+},
+{
+"start": 5.81,
+"end": 6.37,
+"lines": [
+{
+"words": [
+{
+"t": "NOTRE"
+}
+]
+},
+{
+"start": 5.98,
+"words": [
+{
+"t": "DÉFAITE",
+"c": "magenta"
+}
+]
+}
+]
+},
+{
+"start": 6.37,
+"end": 6.61,
+"lines": [
+{
+"words": [
+{
+"t": "MAIS"
+},
+{
+"t": "VOUS"
+}
+]
+}
+]
+},
+{
+"start": 6.61,
+"end": 6.93,
+"lines": [
+{
+"words": [
+{
+"t": "ÊTES"
+},
+{
+"t": "JUSTE"
+}
+]
+}
+]
+},
+{
+"start": 6.93,
+"end": 7.65,
+"lines": [
+{
+"words": [
+{
+"t": "DES"
+},
+{
+"t": "FOOTIX",
+"c": "jaune"
+}
+]
+}
+]
+},
+{
+"start": 7.65,
+"end": 7.97,
+"lines": [
+{
+"words": [
+{
+"t": "PARCE"
+},
+{
+"t": "QU'EN"
+}
+]
+}
+]
+},
+{
+"start": 7.97,
+"end": 8.21,
+"lines": [
+{
+"words": [
+{
+"t": "RÉALITÉ"
+}
+]
+}
+]
+},
+{
+"start": 8.21,
+"end": 8.53,
+"lines": [
+{
+"words": [
+{
+"t": "ON"
+},
+{
+"t": "A"
+},
+{
+"t": "FAIT"
+}
+]
+}
+]
+},
+{
+"start": 8.53,
+"end": 8.77,
+"lines": [
+{
+"words": [
+{
+"t": "UN"
+},
+{
+"t": "BON",
+"c": "menthe"
+}
+]
+}
+]
+},
+{
+"start": 8.77,
+"end": 9.01,
+"lines": [
+{
+"words": [
+{
+"t": "MATCH"
+}
+]
+}
+]
+},
+{
+"start": 9.01,
+"end": 9.25,
+"lines": [
+{
+"words": [
+{
+"t": "ON"
+},
+{
+"t": "S'EST"
+}
+]
+}
+]
+},
+{
+"start": 9.25,
+"end": 9.57,
+"lines": [
+{
+"words": [
+{
+"t": "JUSTE"
+},
+{
+"t": "FAIT"
+}
+]
+}
+]
+},
+{
+"start": 9.57,
+"end": 9.89,
+"lines": [
+{
+"words": [
+{
+"t": "VOLER",
+"c": "magenta"
+},
+{
+"t": "PAR"
+}
+]
+}
+]
+},
+{
+"start": 9.89,
+"end": 10.37,
+"lines": [
+{
+"words": [
+{
+"t": "L'ARBITRE",
+"c": "vert"
+}
+]
+}
+]
+},
+{
+"start": 10.37,
+"end": 10.69,
+"lines": [
+{
+"words": [
+{
+"t": "QUAND"
+},
+{
+"t": "ON"
+}
+]
+}
+]
+},
+{
+"start": 10.69,
+"end": 11.33,
+"lines": [
+{
+"words": [
+{
+"t": "AURA"
+}
+]
+},
+{
+"start": 10.94,
+"words": [
+{
+"t": "HUMILIÉ",
+"c": "vert"
+}
+]
+}
+]
+},
+{
+"start": 11.33,
+"end": 11.73,
+"lines": [
+{
+"words": [
+{
+"t": "LA"
+},
+{
+"t": "REAL",
+"c": "cyan"
+}
+]
+}
+]
+},
+{
+"start": 11.73,
+"end": 12.13,
+"lines": [
+{
+"words": [
+{
+"t": "SOCIEDAD",
+"c": "cyan"
+}
+]
+}
+]
+},
+{
+"start": 12.13,
+"end": 12.53,
+"lines": [
+{
+"words": [
+{
+"t": "CE"
+},
+{
+"t": "SOIR"
+}
+]
+}
+]
+},
+{
+"start": 12.53,
+"end": 13.01,
+"lines": [
+{
+"words": [
+{
+"t": "BIZARREMENT",
+"c": "menthe"
+}
+]
+}
+]
+},
+{
+"start": 13.01,
+"end": 13.33,
+"lines": [
+{
+"words": [
+{
+"t": "Y'AURA"
+}
+]
+}
+]
+},
+{
+"start": 13.33,
+"end": 13.73,
+"lines": [
+{
+"words": [
+{
+"t": "PLUS"
+}
+]
+},
+{
+"start": 13.5,
+"words": [
+{
+"t": "PERSONNE",
+"c": "jaune"
+}
+]
+}
+]
+},
+{
+"start": 13.73,
+"end": 14.21,
+"lines": [
+{
+"words": [
+{
+"t": "POUR"
+},
+{
+"t": "PARLER"
+}
+]
+}
+]
+},
+{
+"start": 14.21,
+"end": 15.09,
+"lines": [
+{
+"words": [
+{
+"t": "MAIS"
+}
+]
+},
+{
+"start": 14.38,
+"words": [
+{
+"t": "PROFITEZ-EN"
+}
+]
+}
+]
+},
+{
+"start": 15.09,
+"end": 15.33,
+"lines": [
+{
+"words": [
+{
+"t": "TANT"
+},
+{
+"t": "QUE"
+}
+]
+}
+]
+},
+{
+"start": 15.33,
+"end": 15.73,
+"lines": [
+{
+"words": [
+{
+"t": "VOUS"
+},
+{
+"t": "POUVEZ"
+}
+]
+}
+]
+},
+{
+"start": 15.73,
+"end": 15.97,
+"lines": [
+{
+"words": [
+{
+"t": "PARCE"
+},
+{
+"t": "QUE"
+}
+]
+}
+]
+},
+{
+"start": 15.97,
+"end": 16.37,
+"lines": [
+{
+"words": [
+{
+"t": "DES"
+}
+]
+},
+{
+"start": 16.14,
+"words": [
+{
+"t": "DÉFAITES",
+"c": "magenta"
+}
+]
+}
+]
+},
+{
+"start": 16.37,
+"end": 16.85,
+"lines": [
+{
+"words": [
+{
+"t": "DU"
+},
+{
+"t": "REAL",
+"c": "cyan"
+}
+]
+}
+]
+},
+{
+"start": 16.85,
+"end": 17.33,
+"lines": [
+{
+"words": [
+{
+"t": "VOUS"
+}
+]
+},
+{
+"start": 17.02,
+"words": [
+{
+"t": "N'ALLEZ"
+}
+]
+}
+]
+},
+{
+"start": 17.33,
+"end": 17.57,
+"lines": [
+{
+"words": [
+{
+"t": "PAS"
+},
+{
+"t": "EN"
+}
+]
+}
+]
+},
+{
+"start": 17.57,
+"end": 17.89,
+"lines": [
+{
+"words": [
+{
+"t": "VOIR"
+}
+]
+},
+{
+"start": 17.74,
+"words": [
+{
+"t": "BEAUCOUP"
+}
+]
+}
+]
+},
+{
+"start": 17.89,
+"end": 18.37,
+"lines": [
+{
+"words": [
+{
+"t": "CETTE"
+}
+]
+},
+{
+"start": 18.06,
+"words": [
+{
+"t": "SAISON"
+}
+]
+}
+]
+},
+{
+"start": 18.37,
+"end": 18.69,
+"lines": [
+{
+"words": [
+{
+"t": "ET"
+},
+{
+"t": "QUAND"
+}
+]
+}
+]
+},
+{
+"start": 18.69,
+"end": 19.09,
+"lines": [
+{
+"words": [
+{
+"t": "ON"
+},
+{
+"t": "AURA"
+}
+]
+}
+]
+},
+{
+"start": 19.09,
+"end": 19.49,
+"lines": [
+{
+"words": [
+{
+"t": "PRIS"
+},
+{
+"t": "TOUS"
+}
+]
+}
+]
+},
+{
+"start": 19.49,
+"end": 20.17,
+"lines": [
+{
+"words": [
+{
+"t": "LES"
+}
+]
+},
+{
+"start": 19.58,
+"words": [
+{
+"t": "TROPHÉES",
+"c": "jaune"
+}
+]
+}
+]
+},
+{
+"start": 20.17,
+"end": 20.57,
+"lines": [
+{
+"words": [
+{
+"t": "VOUS"
+},
+{
+"t": "ALLEZ"
+}
+]
+}
+]
+},
+{
+"start": 20.57,
+"end": 21.52,
+"lines": [
+{
+"words": [
+{
+"t": "BIEN"
+}
+]
+},
+{
+"start": 20.82,
+"words": [
+{
+"t": "CHIALER",
+"c": "vert"
+}
+]
+}
+]
+}
+]
+}
