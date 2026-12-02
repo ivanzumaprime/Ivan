@@ -42,9 +42,9 @@ Test du skill : `bash .claude/skills/ivanzuma-motion-design/scripts/selftest.sh`
    téléchargeable (Hugging Face bloqué), `tools/transcribe_parakeet.py` (modèle Parakeet TDT v3 de sherpa-onnx,
    téléchargé depuis les releases GitHub k2-fsa/sherpa-onnx). Puis `tools/silences.py` pour les coupes.
 2. Alignement transcription ↔ script → liste des passages gardés (timecodes).
-3. **Montage proposé dans le chat** : liste des coupes, placement des images (pas de titre d'accroche).
+3. Montage lancé directement (pas de plan à valider, règle 2026-12-02), sans titre d'accroche.
 4. Rendu (moteur `seek(t)` + Playwright, outils du skill `ivanzuma-motion-design`) → contrôle `qa.py` +
-   planches → vidéo envoyée dans le chat.
+   planches → **étalonnage `video/effects.sh` (chaîne GRADE)** → vidéo envoyée dans le chat.
 5. Ivan valide → copie dans `exports/ivanzuma/`. Pas de validation = rien n'est rangé ni publié.
 
 ## Nettoyage des prises (règle clé)
@@ -185,4 +185,28 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   vérifier qu'aucun mot n'a sauté.
 - **Pas de doublon d'image** : une image/composition déjà montrée n'est pas réutilisée une 2e fois
   dans la même vidéo (Ivan a retiré le retour de la carte du score 1-2 sur « des défaites du Real »).
-- **Bruitages d'insert moins forts** : `gain` ≈ 0.4 dans `sfx.json` (au lieu de 0.8), à chaque fois.
+- **Bruitages d'insert beaucoup moins forts** : `gain` ≈ 0.15 dans `sfx.json` (Ivan a trouvé 0.8 puis 0.4
+  encore trop fort), à chaque fois.
+
+### 2026-12-02 — « Bayern = Fortnite » (règles reprises de la branche `claude/wizardly-hawking-f7mvhv`)
+- **Plus de plan de montage** : je monte directement dès réception du rush, du script et des images,
+  sans proposer de liste de coupes ni de moments à illustrer (remplace la règle « Avant de lancer
+  le montage » du 2026-11-29). Je travaille avec les images fournies.
+- **Ne pas vérifier les infos du script** : le script d'Ivan fait foi, pas de recherche pour
+  vérifier les faits. Je ne m'en sers que pour l'orthographe et le choix des prises.
+
+### 2026-12-02 — étalonnage couleur (« l'éclairage »), demande d'Ivan
+- **Chaque vidéo passe par l'étalonnage de `video/effects.sh`** : contraste et saturation légèrement
+  renforcés, courbe de lumière, balance chaude/froide, léger accentuage, vignettage et grain fin.
+  Quand Ivan parle de « l'éclairage », c'est ce traitement.
+- Je l'applique **après** l'assemblage final (compositions + sous-titres + son), sur la vidéo complète,
+  en reprenant **uniquement la chaîne `GRADE`** du script (pas ses fondus d'entrée/sortie, interdits
+  par la règle du 2026-12-01 « aucun fondu depuis le noir »). Commande type :
+  `ffmpeg -i final_sans_grade.mp4 -vf "$GRADE,format=yuv420p" -c:v libx264 -crf 19 -c:a copy final.mp4`.
+
+### 2026-12-02 — motion design plus riche (demande d'Ivan sur « Real – Real Sociedad » V3)
+- Utiliser vraiment le skill et ses effets : logos 3D (`FX.logoDuel`, `M.logo3d`) avec les écussons **détourés
+  depuis les images d'Ivan** (flood-fill du fond + agrandissement), pictos dessinés en SVG qui illustrent la
+  phrase (bulles de commentaires, icône muet, sablier…), glitch RVB sur le mot choc (1 par vidéo), rayons et
+  paillettes sur une victoire/trophées, fuites de lumière sur quelques coupes, iris depuis un logo vers l'insert.
+  Une composition toutes les 1–2 s, un mouvement différent pour chacune.
