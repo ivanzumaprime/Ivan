@@ -159,3 +159,10 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Pas de médaillon / tête découpée au-dessus de la tête d'Ivan sur cette vidéo** (rond Jorge Jesus
   du début, rond « ABSURDE », tête avec le caca de la fin) : Ivan les a retirés. Ne pas en abuser.
 
+
+### 2026-12-02 — retours sur « Messi / Neymar-Mbappé » (V1 → V2)
+- **Sous-titres toujours au même endroit** (position du preset), jamais déplacés plus haut ou plus bas.
+  Si une image a du texte à cet endroit, c'est l'image qu'on réduit/déplace, pas les sous-titres.
+- Ivan a retiré la flèche dessinée sur la photo et un insert plein écran redondant (Messi détouré
+  sur « lutin ») : pas d'annotation gratuite, pas d'insert qui répète un nom déjà illustré.
+- Sur cette vidéo seulement : bruitages d'insert sur la moitié des inserts (pas une règle générale).
