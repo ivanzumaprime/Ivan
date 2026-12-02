@@ -1,0 +1,123 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "IVZ"; src: url("fonts/Montserrat-VF.ttf"); font-weight: 100 900; }
+html,body { margin:0; background:transparent; }
+canvas { display:block; }
+</style>
+<script src="preset.js"></script>
+</head><body>
+<canvas id="c"></canvas>
+<script>
+// API : window.setup(W, H, captions) puis window.frame(t) -> dataURL PNG transparent.
+const P = window.IVZ_PRESET;
+let W, H, S, SX, SY, CAP, ctx, cv;
+const cache = new Map();
+
+window.setup = (w, h, captions) => {
+  W = w; H = h; SX = w / 1080; SY = h / 1920; S = Math.min(SX, SY);
+  CAP = captions;
+  cv = document.getElementById('c'); cv.width = W; cv.height = H;
+  ctx = cv.getContext('2d');
+};
+
+const color = c => P.colors[c] || c || P.colors.blanc;
+const fontPx = () => P.fontSize * S;
+
+function measureWords(c, words) {
+  c.font = `900 ${fontPx()}px "IVZ"`;
+  c.letterSpacing = (P.letterSpacing * S) + 'px';
+  const space = c.measureText(' ').width * 1.05;
+  let x = 0; const out = [];
+  for (const w of words) {
+    const wd = c.measureText(w.t).width;
+    out.push({ ...w, x, w: wd }); x += wd + space;
+  }
+  return { items: out, width: x - space };
+}
+
+// Rend une ligne (halo -> ombre -> trait -> remplissage) dans un canvas hors-écran, mis en cache.
+function lineCanvas(words) {
+  const key = JSON.stringify(words) + W;
+  if (cache.has(key)) return cache.get(key);
+  const pad = Math.ceil(110 * S);
+  const tmp = document.createElement('canvas').getContext('2d');
+  const m = measureWords(tmp, words);
+  const fh = fontPx();
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(m.width + pad * 2); c.height = Math.ceil(fh * 1.3 + pad * 2);
+  const g = c.getContext('2d');
+  const base = pad + fh * 0.98;
+  const setFont = () => { g.font = `900 ${fh}px "IVZ"`; g.letterSpacing = (P.letterSpacing * S) + 'px'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; };
+  setFont();
+  // 1. halo coloré
+  for (const h of P.halo) {
+    g.save(); g.filter = `blur(${h.blur * S}px)`; g.globalAlpha = h.alpha;
+    for (const w of m.items) {
+      const col = color(w.c); g.fillStyle = col === P.colors.blanc ? P.haloWhite : col;
+      g.strokeStyle = g.fillStyle; g.lineWidth = P.stroke * S * 2;
+      g.strokeText(w.t, pad + w.x, base); g.fillText(w.t, pad + w.x, base);
+    }
+    g.restore(); setFont();
+  }
+  // 2. ombre noire
+  g.save(); g.filter = `blur(${P.shadow.blur * S}px)`; g.globalAlpha = P.shadow.alpha;
+  g.fillStyle = '#000'; g.strokeStyle = '#000'; g.lineWidth = P.stroke * S;
+  for (const w of m.items) { g.strokeText(w.t, pad + w.x, base + P.shadow.dy * S); g.fillText(w.t, pad + w.x, base + P.shadow.dy * S); }
+  g.restore(); setFont();
+  // 3. trait noir   4. remplissage net
+  g.strokeStyle = '#000'; g.lineWidth = P.stroke * S;
+  for (const w of m.items) g.strokeText(w.t, pad + w.x, base);
+  for (const w of m.items) { g.fillStyle = color(w.c); g.fillText(w.t, pad + w.x, base); }
+  const r = { c, pad, width: m.width, base };
+  cache.set(key, r); return r;
+}
+
+// Dessine avec échelle X/Y et flou horizontal simulé (copies décalées sur X).
+function drawLine(L, cx, baselineY, sx, sy, blur, alpha, rot) {
+  const n = blur > 0.5 ? 9 : 1;
+  ctx.save();
+  ctx.translate(cx, baselineY); ctx.rotate(rot || 0); ctx.scale(sx, sy);
+  for (let i = 0; i < n; i++) {
+    const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * 2 * blur;
+    ctx.globalAlpha = alpha * (n === 1 ? 1 : 1.6 / n);
+    ctx.drawImage(L.c, -L.c.width / 2 + off, -L.base);
+  }
+  ctx.restore();
+}
+
+const clamp = v => Math.max(0, Math.min(1, v));
+const easeOut = v => 1 - Math.pow(1 - v, 3);
+
+window.frame = (t) => {
+  ctx.clearRect(0, 0, W, H);
+  const g = CAP.groups.find(g => t >= g.start && t < g.end);
+  if (g) {
+    const lines = g.lines;
+    const lh = P.lineHeight * SY;
+    const cx = (g.x ?? P.centerX) * W;
+    const cy = (g.y ?? P.centerY) * H;
+    const firstBase = cy - (lines.length - 1) * lh / 2 + fontPx() * 0.36;
+    const enter = clamp((t - g.start) / (P.enterMs / 1000));
+    const exit = clamp((t - (g.end - P.exitMs / 1000)) / (P.exitMs / 1000));
+    lines.forEach((ln, i) => {
+      const ls = ln.start ?? g.start;
+      if (t < ls) return;
+      const L = lineCanvas(ln.words);
+      let sx = 1, sy = 1, blur = 0, alpha = 1, dy = 0;
+      if (i === 0 || ls === g.start) {
+        const e = easeOut(enter);
+        sx = 0.82 + 0.18 * e; sy = 0.92 + 0.08 * e; blur = P.blurPx * S * (1 - e);
+      } else {
+        const e = easeOut(clamp((t - ls) / (P.line2Ms / 1000)));
+        dy = -P.line2Drop * SY * (1 - e); alpha = 0.4 + 0.6 * e; blur = P.blurPx * 0.4 * S * (1 - e);
+      }
+      if (exit > 0) { sx *= 1 + 0.07 * exit; sy *= 1 - 0.12 * exit; blur = Math.max(blur, P.blurPx * S * exit); }
+      const rot = (g.tilt || 0) * Math.PI / 180 * (1 - enter);
+      drawLine(L, cx, firstBase + i * lh + dy, sx, sy, blur, alpha, rot);
+    });
+  }
+  return cv.toDataURL('image/png');
+};
+</script>
+</body></html>

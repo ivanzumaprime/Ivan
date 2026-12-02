@@ -1,0 +1,24 @@
+// Preset unique du style de sous-titres Ivanzuma (valeurs pour 1080x1920,
+// mises à l'échelle automatiquement). Modifier ici = modifier tous les montages.
+window.IVZ_PRESET = {
+  font: '900 82px "IVZ"',
+  fontSize: 82,
+  letterSpacing: -1.5,
+  lineHeight: 76,
+  maxWidth: 0.72,          // fraction de la largeur
+  centerX: 0.522,
+  centerY: 0.61,
+  stroke: 10,              // trait centré, remplissage redessiné par-dessus => ~5 px visibles à l'extérieur
+  shadow: { dy: 3, blur: 9, alpha: 0.65 },
+  halo: [{ blur: 22, alpha: 0.30 }, { blur: 60, alpha: 0.32 }],
+  colors: {
+    blanc: '#FFFFFF', vert: '#26FA0B', cyan: '#2CF0F5',
+    menthe: '#39EDBB', jaune: '#F9EE00', magenta: '#FD3BF8'
+  },
+  haloWhite: '#D8D8D8',
+  enterMs: 70,             // entrée : compression X + flou horizontal
+  exitMs: 70,              // sortie : étirement X / écrasement Y + flou
+  line2Ms: 100,            // 2e ligne : descend de ~16 px avec léger fondu
+  line2Drop: 16,
+  blurPx: 20
+};
