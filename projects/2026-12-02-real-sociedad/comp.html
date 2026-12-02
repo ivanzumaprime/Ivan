@@ -73,12 +73,14 @@ const LEAKS=[4.167,12.533,15.767];
 const duel=FX.logoDuel(W,{a:'a/crest_real.png',b:'a/crest_alaves.png',t0:1.44,tb:1.89,t1:2.52,size:270,y:70,vs:'1-2',z:22});
 duel.el.querySelector('.vs').style.color='#ff3b3b';duel.el.querySelector('.vs').style.fontSize='150px';
 const ins1=FX.insert(W,{src:'a/alaves.png',t0:6.00,t1:6.88,enter:'iris',from:[540,560],exit:'whip',idle:'float',z:30});
-const stampFootix=FX.stamp(W,{text:'FOOTIX',t0:7.04,t1:7.95,color:'#F9EE00',y:235,rot:-8,size:140,z:40});
+// V4 : tampon FOOTIX retiré (Ivan)
+// const stampFootix=FX.stamp(W,{text:'FOOTIX',t0:7.04,t1:7.95,color:'#F9EE00',y:235,rot:-8,size:140,z:40});
 const ins2=FX.insert(W,{src:'a/arbitre.png',t0:9.57,t1:10.333,enter:'whip',dir:[1,0],exit:'cut',idle:'sway',z:30});
 const ins3=FX.insert(W,{src:'a/mbappe.png',t0:11.36,t1:12.50,enter:'iris',from:[540,250],exit:'whip',idle:'kenburns',z:30});
 
 /* ---------- logo Real Sociedad 3D (B6) ---------- */
-const rso=M.logo3d('a/crest_rso.png',255,300,$('LRS'),{depth:16,step:2.4});
+// V4 : logo Real Sociedad retiré (Ivan)
+const rso=null&&M.logo3d('a/crest_rso.png',255,300,$('LRS'),{depth:16,step:2.4});
 function crestRSO(t){
   const L=$('LRS'); if(!on(t,10.62,11.42)){L.style.opacity=0;return;} L.style.opacity=1;
   const k=E.outBack(1.5)(P(t,10.66,0.42));
@@ -156,7 +158,7 @@ function trophyFx(t){
   const gd=$('gold'), s=$('pt7');
   if(!on(t,18.80,20.40)){gd.style.opacity=0;s.innerHTML='';return;}
   const k=E.enter(P(t,18.85,0.5))*(1-E.inCubic(P(t,20.05,0.3)));
-  gd.style.opacity=k;
+  gd.style.opacity=0; // V4 : rayons dorés retirés (Ivan), seules les paillettes restent
   const r=(t-18.8)*14;
   gd.style.background=`radial-gradient(ellipse 70% 45% at 50% -6%,rgba(255,200,60,.55),transparent 70%),
     repeating-conic-gradient(from ${r}deg at 50% -8%,rgba(255,215,90,.22) 0deg 5deg,transparent 5deg 14deg)`;
@@ -186,8 +188,8 @@ function camera(t){
 
 window.seek=function(t){
   camera(t); glitch(t);
-  duel.update(t); bubbles(t); ins1.update(t); stampFootix.update(t);
-  ins2.update(t); crestRSO(t); ins3.update(t); muteIcon(t); hourglass(t); trophyFx(t); leaks(t);
+  duel.update(t); bubbles(t); ins1.update(t);
+  ins2.update(t); ins3.update(t); muteIcon(t); hourglass(t); trophyFx(t); leaks(t);
   const sa=M.shake(t,9.92,0.3,14); ins2.el.style.translate=`${sa[0]}px ${sa[1]}px`;
   $('flash').style.opacity=on(t,9.57,9.67)?0.45*(1-P(t,9.57,0.1)):on(t,1.89,1.97)?0.25*(1-P(t,1.89,0.08)):0;
 };

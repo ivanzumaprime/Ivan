@@ -210,3 +210,8 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   phrase (bulles de commentaires, icône muet, sablier…), glitch RVB sur le mot choc (1 par vidéo), rayons et
   paillettes sur une victoire/trophées, fuites de lumière sur quelques coupes, iris depuis un logo vers l'insert.
   Une composition toutes les 1–2 s, un mouvement différent pour chacune.
+
+### 2026-12-02 — retours sur « Real – Real Sociedad » (V3 → V4)
+- **Pas de tampon texte** (ex. « FOOTIX » au-dessus de la tête) : le mot est déjà dans les sous-titres.
+- **Pas de logo seul au-dessus de la tête** juste avant un insert du même club (logo Real Sociedad retiré).
+- **Pas de rayons de lumière jaunes en traits** (god rays) : sur les trophées, les paillettes suffisent.
