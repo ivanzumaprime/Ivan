@@ -3,9 +3,9 @@
     { "start": 0.20, "end": 0.62, "lines": [
       { "words": [{ "t": "LE" }] },
       { "start": 0.30, "words": [{ "t": "FILS" }] } ] },
-    { "start": 0.63, "end": 1.30, "lines": [
+    { "start": 0.63, "end": 1.27, "lines": [
       { "words": [{ "t": "DE" }, { "t": "CRISTIANO", "c": "vert" }] } ] },
-    { "start": 1.30, "end": 1.90, "lines": [
+    { "start": 1.27, "end": 1.90, "lines": [
       { "words": [{ "t": "RONALDO" }] } ] },
     { "start": 8.20, "end": 8.90, "lines": [
       { "words": [{ "t": "LE" }] },

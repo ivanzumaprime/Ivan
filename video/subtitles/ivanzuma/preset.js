@@ -16,9 +16,12 @@ window.IVZ_PRESET = {
     menthe: '#39EDBB', jaune: '#F9EE00', magenta: '#FD3BF8'
   },
   haloWhite: '#D8D8D8',
-  enterMs: 70,             // entrée : compression X + flou horizontal
-  exitMs: 70,              // sortie : étirement X / écrasement Y + flou
+  enterMs: 60,             // entrée : compression X + flou horizontal
+  exitMs: 100,              // sortie : étirement X / écrasement Y + flou
   line2Ms: 100,            // 2e ligne : descend de ~16 px avec léger fondu
   line2Drop: 16,
-  blurPx: 20
+  blurPx: 22,
+  exitStretchX: 1.18,     // mesuré sur la référence (plus fort que la consigne écrite)
+  exitSquashY: 0.72,
+  exitBlurPx: 45
 };
