@@ -52,7 +52,7 @@ function C1(t){ const L=$('L1'); const a=0, b=0; /* fenêtre [a,b) */
 
 /* ---------- caméra facecam : cadre stable + dérive lente ---------- */
 function camera(t){
-  const c=M.faceDrift(t,{accents:ACCENTS});
+  const c=M.faceDrift(t,{face:FACE,target:[540,FACE[1]],accents:ACCENTS}); // tête au centre (règle 2026-12-02)
   $('cam').style.transform=`translate(${c.tx}px,${c.ty}px) scale(${c.s})`;
   const acc=ACCENTS.find(a=>on(t,a.t0,a.t1));
   $('vig').style.opacity=acc?E.outCubic(P(t,acc.t0,0.4))*0.8:0;

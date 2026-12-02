@@ -166,3 +166,8 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - Ivan a retiré la flèche dessinée sur la photo et un insert plein écran redondant (Messi détouré
   sur « lutin ») : pas d'annotation gratuite, pas d'insert qui répète un nom déjà illustré.
 - Sur cette vidéo seulement : bruitages d'insert sur la moitié des inserts (pas une règle générale).
+
+### 2026-12-02 — cadrage facecam
+- **Tête d'Ivan toujours recadrée au centre** (axe horizontal x = 540) sur toutes les vidéos, à chaque plan
+  facecam, zooms compris. Mesurer la position réelle du visage dans le rush (2–3 images), puis
+  `M.faceDrift(t, {face: [x_mesuré, y_mesuré], target: [540, y]})`.

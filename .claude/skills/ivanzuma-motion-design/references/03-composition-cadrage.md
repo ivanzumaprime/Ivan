@@ -22,8 +22,8 @@ y    0 ┌───────────────────────�
  1920  └───────────────────────────┘
 ```
 
-Vérifier la position réelle de la tête sur 2–3 images du rush (elle varie selon la prise) et ajuster `face` de
-`M.faceDrift` et les compos du haut.
+Vérifier la position réelle de la tête sur 2–3 images du rush (elle varie selon la prise) et la recadrer
+**au centre horizontal** (règle Ivan 2026-12-02) : `M.faceDrift(t, {face: [x, y] mesurés, target: [540, y]})`.
 
 ## 2. Les trois traitements (talking-head-b-roll, adapté)
 

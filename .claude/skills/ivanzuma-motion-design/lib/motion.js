@@ -178,11 +178,14 @@
     return `translate(${tx}px,${ty}px) scale(${s}) rotate(${(cam.rot || 0) * z}deg)`;
   };
   /** facecam : cadre stable + dérive lente (règle Ivanzuma 2026-11-23), zoom d'accent optionnel */
-  M.faceDrift = (t, { base = 1.10, face = [525, 760], accents = [] } = {}) => {
-    let s = base + 0.012 * Math.sin(t * 0.5);
+  /* face = position MESURÉE du visage dans le rush ; target = où il doit apparaître.
+     Règle Ivanzuma 2026-12-02 : tête toujours recadrée au centre horizontal (x = 540). */
+  M.faceDrift = (t, { base = 1.10, face = [525, 760], target, accents = [], extra = 0 } = {}) => {
+    let s = base + 0.012 * Math.sin(t * 0.5) + extra;
     const dx = 7 * Math.sin(t * 0.37), dy = 5 * Math.cos(t * 0.29);
     for (const a of accents) if (t >= a.t0 && t < a.t1) s += M.kf(t, [[a.t0, 0], [a.t0 + (a.ramp || 0.6), a.amp || 0.13], [a.t1, (a.amp || 0.13) * 1.12]], E.inOutCubic);
-    return { s, tx: face[0] * (1 - s) + dx, ty: face[1] * (1 - s) + dy };
+    const tg = target || [540, face[1]];
+    return { s, tx: tg[0] - face[0] * s + dx, ty: tg[1] - face[1] * s + dy };
   };
 
   /* ---------- rendu / styles ---------- */
