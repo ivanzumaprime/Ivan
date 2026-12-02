@@ -36,7 +36,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
     <div id="rays2" class="abs" style="left:-460px;top:-160px;width:2000px;height:2000px;opacity:.35;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0deg 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0%,transparent 62%)"></div>
     <svg id="sp2" class="abs" width="1080" height="1920"></svg>
     <div id="plat" class="abs" style="width:900px;height:200px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.9),rgba(120,220,255,.5) 40%,transparent 70%);filter:blur(6px)"></div>
-    <div id="kane2" class="bust" style="width:900px;left:90px;top:860px"><img src="a/kane.png" style="filter:drop-shadow(0 0 40px rgba(140,230,255,.9))"></div>
+    <div id="kane2" class="bust" style="width:1140px;left:-30px;top:560px"><img src="a/kane.png" style="filter:drop-shadow(0 0 40px rgba(140,230,255,.9))"></div>
     <div id="play" class="abs" style="height:150px;width:430px;border-radius:18px;background:linear-gradient(#fff36a,#ffd400 55%,#f2b600);border:6px solid #fff;box-shadow:0 14px 0 #b07a00,0 30px 60px rgba(0,0,0,.4);font:400 92px/138px Anton;color:#2a1c00;text-align:center;letter-spacing:3px">JOUER</div>
   </div>
 
@@ -140,23 +140,23 @@ function C1(t){const L=$('L1');const on=t>=0.22&&t<2.58;L.style.opacity=on?1:0;i
 /* ---------- C2 Fortnite lobby (2.52 → 3.01) ---------- */
 const L2=$('L2');const F2=logo3d('a/F.png',210,516,L2,3);
 const sparks=[];for(let i=0;i<40;i++)sparks.push([rnd()*1080,rnd()*1920,rnd()*5+2,rnd()]);
-function C2(t){const on=t>=2.52&&t<3.01;L2.style.opacity=on?1:0;if(!on)return;
-  const u=t-2.52;
+function C2(t){const on=t>=2.27&&t<4.21;L2.style.opacity=on?1:0;if(!on)return;
+  const u=t-2.27;
   $('rays2').style.transform=`rotate(${u*40}deg)`;
   $('sp2').innerHTML=sparks.map(([x,y,r,s])=>`<circle cx="${x+Math.sin(u*2+s*9)*20}" cy="${(y-u*260*(0.5+s))%1920+(y-u*260*(0.5+s)<0?1920:0)}" r="${r}" fill="#fff" opacity="${0.35+0.5*Math.abs(Math.sin(u*5+s*7))}"/>`).join('');
-  const kd=back(P(t,2.54,0.34));
-  const kk=$('kane2');kk.style.transform=`translateY(${(1-kd)*-900+Math.sin(u*3)*6}px) rotateY(${Math.sin(u*2.4)*10}deg) scale(${1+u*0.03})`;
-  $('plat').style.transform=`translate(90px,1780px) scale(${lerp(.3,1,eo(P(t,2.6,0.25)))})`;
+  const kd=back(P(t,2.29,0.34));
+  const kk=$('kane2');kk.style.transform=`translateY(${(1-kd)*-900+Math.sin(u*3)*6}px) rotateY(${Math.sin(u*2.4)*10}deg) scale(${1+u*0.025})`;
+  $('plat').style.transform=`translate(90px,1790px) scale(${lerp(.3,1,eo(P(t,2.35,0.25)))})`;
   const kf=back(P(t,2.57,0.4));
   setLogo(F2,60,120+Math.sin(u*2)*8,kf*0.95,lerp(-120,0,eo(P(t,2.57,0.45)))+Math.sin(u*2)*14,-6,kf>0.01?1:0,lerp(-20,130,P(t,2.62,0.35)));
-  const kp=back(P(t,2.7,0.3));$('play').style.transform=`translate(${lerp(1200,600,kp)}px,1690px) skewX(-8deg) scale(${1+0.04*Math.sin(u*10)})`;
+  const kp=back(P(t,2.7,0.3));const pr=P(t,3.85,0.12),pb=P(t,3.97,0.2);const press=pr<1?pr:1-eo(pb);$('play').style.transform=`translate(${lerp(1200,600,kp)}px,${1690+press*12}px) skewX(-8deg) scale(${(1+0.04*Math.sin(u*10))*(1-press*0.08)})`;$('play').style.boxShadow=`0 ${14-press*12}px 0 #b07a00,0 30px 60px rgba(0,0,0,.4)`;
 }
 
 /* ---------- C3 5 matchs (3.40 → 4.98) ---------- */
 const mcards=[];for(let i=0;i<5;i++){const d=document.createElement('div');d.className='abs';d.style.cssText=`width:168px;height:200px;border-radius:24px;background:linear-gradient(#1f2b48,#0e1527);border:5px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.45);overflow:hidden`;
   d.innerHTML=`<div style="position:absolute;top:10px;width:100%;text-align:center;font:400 40px/1 Anton;color:#9fb4d6">M${i+1}</div><svg width="158" height="190" style="position:absolute;left:0;top:0"></svg>`;$('mrow').appendChild(d);mcards.push(d)}
 function crossSVG(cx,cy,s,col='#ff2233'){const a=s*.32,b=s;return `<path d="M${cx-a},${cy-b}h${2*a}v${b-a}h${b-a}v${2*a}h${a-b}v${b-a}h${-2*a}v${a-b}h${a-b}v${-2*a}h${b-a}z" fill="${col}" stroke="#fff" stroke-width="${s*.12}" stroke-linejoin="round"/>`}
-function C3(t){const L=$('L3');const on=t>=3.40&&t<4.98;L.style.opacity=on?1:0;if(!on)return;
+function C3(t){const L=$('L3');const on=false;L.style.opacity=on?1:0;if(!on)return;
   const out=ei(P(t,4.80,0.17));
   mcards.forEach((d,i)=>{const t0=3.43+i*0.07;const k=back(P(t,t0,0.4));const x=540+(i-2)*196-84;const y=95+Math.sin(t*2.4+i*0.8)*5;
     const tc=3.85+i*0.2;const kc=P(t,tc,0.01);const hit=tc<=t&&t<tc+0.12;
@@ -234,7 +234,7 @@ function pitchSVG(k){if(k<=0)return '';const hz=760;// horizon
   return `<g opacity="${k}">${s}</g>`;}
 function C7(t){const L=$('L7');const on=t>=10.50&&t<12.82;if(!on){L.style.opacity=0;return}
   L.style.opacity=1;const u=t-10.5;
-  const ir=eo(P(t,10.50,0.28));L.style.clipPath=`circle(${lerp(0,1250,ir)}px at 520px 690px)`;
+  const ir=eo(P(t,10.50,0.28));L.style.clipPath='none';
   const ph=eio(P(t,11.92,0.38)); // pull-back to pitch
   // spotlight phase
   const kl=back(P(t,10.58,0.42));
@@ -276,7 +276,7 @@ function camera(t){
 }
 
 window.seek=function(t){camera(t);C1(t);C2(t);C3(t);C4(t);C5(t);C6(t);C7(t);
-  const fl=[[2.52,0.12],[7.70,0.08],[8.04,0.07],[8.45,0.07]];let f=0;fl.forEach(([a,d])=>{const k=P(t,a,d);if(k>0&&k<1)f=Math.max(f,0.75*(1-k))});
+  const fl=[[2.27,0.12],[10.50,0.10],[7.70,0.08],[8.04,0.07],[8.45,0.07]];let f=0;fl.forEach(([a,d])=>{const k=P(t,a,d);if(k>0&&k<1)f=Math.max(f,0.75*(1-k))});
   $('flash').style.opacity=f;};
 window.setFrame=async function(src){const c=$('cam');c.src=src;await c.decode();};
 </script></body></html>
