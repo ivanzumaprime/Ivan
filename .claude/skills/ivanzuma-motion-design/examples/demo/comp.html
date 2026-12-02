@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Démo + test du skill ivanzuma-motion-design : 12 s, 1080x1920, facecam factice.
+     Montre une composition différente toutes les 1 à 2 s, chacune avec son entrée et son maintien propres. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+.layer{position:absolute;inset:0;opacity:0}
+#world{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 42%,transparent 38%,rgba(0,0,0,.65) 100%)}
+#flash{z-index:90;background:#fff}
+</style>
+<script src="../../lib/motion.js"></script>
+<script src="../../lib/effects.js"></script>
+</head><body>
+<div id="world"><img id="cam"><div id="vig" class="layer"></div><div id="flash" class="layer"></div></div>
+<script>
+const {P,E,$,on}=M, world=$('world');
+const ACCENTS=[{t0:9.0,t1:10.2,amp:0.13}];
+const fx=[
+  FX.kineticTitle(world,{lines:['LE MOTION','IVANZUMA'],t0:0.05,t1:1.2,enter:'slam'}),          // 0–1.2 hook (la facecam est là dès la 1re image)
+  FX.playerCard(world,{src:'a/player.png',name:'LE NUMÉRO 10',t0:1.3,t1:2.9,enter:'iris',from:[540,300]}), // carte joueur
+  FX.logoDuel(world,{a:'a/logo_a.png',b:'a/logo_b.png',t0:3.2,tb:3.55,t1:4.6}),                // duel de logos au-dessus de la tête
+  FX.splitPanels(world,{src:'a/split.jpg',t0:4.7,t2:5.4,t1:6.4}),                              // deux époques
+  FX.insert(world,{src:'a/photo.jpg',t0:6.5,t1:8.4,enter:'cut',exit:'whip',idle:'float'}),    // insert coupe sèche + impact
+  FX.spotlight(world,{t0:7.2,t1:8.4,cx:665,cy:815,r:150}),
+  FX.drawArrow(world,{d:'M 200 1500 Q 420 1150 610 930',t0:7.4,t1:8.4}),
+  FX.flipCard(world,{front:'a/logo_a.png',back:'a/logo_b.png',tFlip:9.3,t0:8.6,t1:10.0,label:'CHANGEMENT ?'}),
+  FX.stamp(world,{text:'VALIDÉ',t0:10.3,t1:10.8,color:'#26fa0b',y:260}),
+  FX.stat(world,{value:78,suffix:'%',label:'EXEMPLE (CHIFFRE FICTIF)',t0:10.9,t1:11.9,tLand:11.4,y:60}),
+];
+function camera(t){
+  const c=M.faceDrift(t,{accents:ACCENTS}); const sh=FX.impact(t,6.5,$('flash'));
+  $('cam').style.transform=`translate(${c.tx+sh[0]}px,${c.ty+sh[1]}px) scale(${c.s})`;
+  $('vig').style.opacity=on(t,9.0,10.2)?E.outCubic(P(t,9.0,0.4))*0.8:0;
+}
+window.seek=t=>{camera(t);fx.forEach(f=>f.update(t));};
+window.setFrame=async src=>{const c=$('cam');c.src=src;await c.decode();};
+window.ready=Promise.all([document.fonts.load('400 100px Anton'),document.fonts.load('900 100px Montserrat')]);
+</script></body></html>

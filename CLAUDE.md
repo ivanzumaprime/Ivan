@@ -24,12 +24,25 @@ D'autres comptes viendront plus tard : un sous-dossier et une section de style p
    **après validation d'Ivan** (voir « Règles apprises » du 2026-11-29). Je n'en génère jamais.
 4. **Bruitages** : fournis par Ivan, rangés dans `assets/sfx/`.
 
+## Motion design → skill `ivanzuma-motion-design`
+
+Dès qu'un montage contient du motion design (inserts, compositions, joueurs détourés, logos, transitions,
+caméra virtuelle, texte cinétique, particules, synchro voix/sons), **charger d'abord**
+`.claude/skills/ivanzuma-motion-design/SKILL.md` (les 12 lois + la carte des références), puis lire seulement
+les références utiles au plan en cours. Il fournit `lib/motion.js` (courbes, ressorts, transitions, caméra),
+`lib/effects.js` (effets prêts : insert, carte joueur, duel de logos 3D, carte qui se retourne, tampon, stat,
+panneaux, flèche, projecteur, titre cinétique), le gabarit `templates/comp-base.html` et les scripts
+`render.js` (rendu parallèle), `assemble.py` (voix −14 LUFS + bruitages), `qa.py` (contrôle mesuré),
+`sheet.py` (planches), `ref-analyze.py` (vidéo de référence). Les règles de cette fiche priment sur le skill.
+Test du skill : `bash .claude/skills/ivanzuma-motion-design/scripts/selftest.sh`.
+
 ## Pipeline
 
 1. Transcription mot à mot avec horodatage (faster-whisper, en français).
 2. Alignement transcription ↔ script → liste des passages gardés (timecodes).
 3. **Montage proposé dans le chat** : liste des coupes, titre d'accroche, placement des images.
-4. Rendu HyperFrames → vidéo envoyée dans le chat.
+4. Rendu (moteur `seek(t)` + Playwright, outils du skill `ivanzuma-motion-design`) → contrôle `qa.py` +
+   planches → vidéo envoyée dans le chat.
 5. Ivan valide → copie dans `exports/ivanzuma/`. Pas de validation = rien n'est rangé ni publié.
 
 ## Nettoyage des prises (règle clé)
