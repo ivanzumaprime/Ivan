@@ -136,3 +136,14 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Aucun fondu depuis le noir au début de la vidéo** : la première image est directement la facecam
   (le hook doit accrocher dès la première frame).
 
+### 2026-12-02 — retours sur « Jorge Jesus » (V1 → V2)
+- **Sous-titres : toujours le nouveau style** de `video/subtitles/ivanzuma/` (branche
+  `claude/video-effects-professional-q9whyv`) : police Milker, groupes de 1–2 mots (3 max), une ou
+  deux lignes, majorité en blanc avec une couleur d'accent sur les mots porteurs, halo de couleur,
+  entrées/sorties avec flou horizontal, preset `preset.js` (centre y ≈ 61 %). Il remplace l'ancien
+  style « un mot à la fois, couleurs qui alternent ». Lire `CONSIGNE.md` avant chaque montage.
+- **Halo des mots blancs en NOIR**, jamais blanc/gris (`haloWhite: '#000000'` dans `preset.js`).
+  Les mots en couleur gardent leur halo de couleur.
+- **Pas de médaillon / tête découpée au-dessus de la tête d'Ivan sur cette vidéo** (rond Jorge Jesus
+  du début, rond « ABSURDE », tête avec le caca de la fin) : Ivan les a retirés. Ne pas en abuser.
+
