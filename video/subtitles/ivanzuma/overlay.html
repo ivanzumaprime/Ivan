@@ -1,7 +1,8 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <style>
-@font-face { font-family: "IVZ"; src: url("fonts/Montserrat-VF.ttf"); font-weight: 100 900; }
+@font-face { font-family: "IVZ"; src: url("fonts/Milker.otf"); }
+@font-face { font-family: "IVZ-secours"; src: url("fonts/Montserrat-VF.ttf"); font-weight: 100 900; }
 html,body { margin:0; background:transparent; }
 canvas { display:block; }
 </style>
@@ -25,7 +26,7 @@ const color = c => P.colors[c] || c || P.colors.blanc;
 const fontPx = () => P.fontSize * S;
 
 function measureWords(c, words) {
-  c.font = `900 ${fontPx()}px "IVZ"`;
+  c.font = `900 ${fontPx()}px "IVZ", "IVZ-secours"`;
   c.letterSpacing = (P.letterSpacing * S) + 'px';
   const space = c.measureText(' ').width * 1.05;
   let x = 0; const out = [];
@@ -48,7 +49,7 @@ function lineCanvas(words) {
   c.width = Math.ceil(m.width + pad * 2); c.height = Math.ceil(fh * 1.3 + pad * 2);
   const g = c.getContext('2d');
   const base = pad + fh * 0.98;
-  const setFont = () => { g.font = `900 ${fh}px "IVZ"`; g.letterSpacing = (P.letterSpacing * S) + 'px'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; };
+  const setFont = () => { g.font = `900 ${fh}px "IVZ", "IVZ-secours"`; g.letterSpacing = (P.letterSpacing * S) + 'px'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; };
   setFont();
   // 1. halo coloré
   for (const h of P.halo) {

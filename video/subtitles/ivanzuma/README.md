@@ -1,6 +1,6 @@
 # Sous-titres Ivanzuma — style de référence
 
-Style officiel de sous-titres pour tous les montages Ivanzuma (capitales Montserrat Black, contour noir, halo de couleur, entrées/sorties avec flou horizontal).
+Style officiel de sous-titres pour tous les montages Ivanzuma (capitales en police **Milker**, contour noir, halo de couleur, entrées/sorties avec flou horizontal).
 
 | Fichier | Rôle |
 | --- | --- |
@@ -34,3 +34,8 @@ Style officiel de sous-titres pour tous les montages Ivanzuma (capitales Montser
 - Groupes de 1–2 mots (3 max), une ou deux lignes ; `start` d'une ligne = arrivée de la 2e ligne.
 - Couleurs : `blanc` (défaut), `vert`, `cyan`, `menthe`, `jaune`, `magenta` — une seule couleur d'accent par groupe, la majorité en blanc.
 - Optionnel par groupe : `x`, `y` (fractions du cadre) pour dégager le visage, `tilt` (degrés).
+
+## Police
+
+- **Milker** (`fonts/Milker.otf`) — police principale, la plus proche de la référence. Licence : voir `fonts/Milker-LICENCE.txt` (usage personnel gratuit, licence commerciale à acheter sur brandsemut.com pour les vidéos monétisées).
+- **Montserrat** (`fonts/Montserrat-VF.ttf`, licence libre OFL) — police de secours, utilisée automatiquement pour les caractères absents de Milker (ex. `Œ`).

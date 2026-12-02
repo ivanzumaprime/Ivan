@@ -1,8 +1,8 @@
 // Preset unique du style de sous-titres Ivanzuma (valeurs pour 1080x1920,
 // mises à l'échelle automatiquement). Modifier ici = modifier tous les montages.
 window.IVZ_PRESET = {
-  font: '900 82px "IVZ"',
-  fontSize: 82,
+  font: '77px "IVZ"',
+  fontSize: 77,          // calé pour Milker (hauteur d'encre 55 px comme la référence)
   letterSpacing: -1.5,
   lineHeight: 76,
   maxWidth: 0.72,          // fraction de la largeur
