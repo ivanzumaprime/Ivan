@@ -173,3 +173,11 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Avant chaque export** : vérifier le rendu des caractères spéciaux (Œ, accents, apostrophes,
   guillemets) : `check_glyphs.py` + une capture de chaque mot concerné.
 - Ne jamais modifier le style général des sous-titres pour régler un problème de caractère.
+
+### 2026-12-04 — retours sur « Endrick AC Milan » (V2 → V3) : doser les zooms
+- **Cadrage fixe sur chaque prise** : je recentre la tête d'Ivan une fois par prise (position médiane),
+  sans suivi image par image ni dérive/respiration de caméra. Le suivi continu donnait des
+  « zooms » involontaires quand Ivan bouge ou s'avance (ex. « laisser partir »).
+- **Zooms d'accent : rares et seulement sur une vraie phrase forte.** Validé : « on va le regretter
+  toute notre vie ». Pas de zoom sur les phrases normales, ni de zoom lent sur les images
+  quand Ivan ne l'a pas demandé.
