@@ -215,3 +215,9 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Pas de tampon texte** (ex. « FOOTIX » au-dessus de la tête) : le mot est déjà dans les sous-titres.
 - **Pas de logo seul au-dessus de la tête** juste avant un insert du même club (logo Real Sociedad retiré).
 - **Pas de rayons de lumière jaunes en traits** (god rays) : sur les trophées, les paillettes suffisent.
+
+### 2026-12-04 — retours sur « Yamal blessé » (V1 → V2) — coupes de silence
+- **Coupes moins brutales** (corrige la règle « silences coupés au ras de la voix » du 2026-12-02) :
+  garder ~0,12 s avant le premier mot et ~0,15 s après le dernier mot de chaque prise, fondu audio
+  40–60 ms. Ne plus supprimer les petites respirations à l'intérieur d'une phrase (pauses < 0,35 s) :
+  on ne coupe que les vrais silences entre prises, les prises ratées et les « euh ».
