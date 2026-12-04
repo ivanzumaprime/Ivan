@@ -162,3 +162,14 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   ou à trouver, coupes. J'attends la validation d'Ivan, puis seulement je lance le montage.
   La règle du 2026-11-29 (« Avant de lancer le montage ») s'applique de nouveau.
 - La règle « ne pas vérifier les infos du script » (2026-12-02) reste valable.
+
+### 2026-12-04 — ligature « Œ » dans les sous-titres (règle permanente)
+- La police Milker n'avait pas de « Œ » : « CŒUR » s'affichait avec un Œ d'une autre police.
+  Correction faite dans le kit (branche `claude/video-effects-professional-q9whyv`) : `fonts/Milker.otf`
+  contient maintenant un « Œ/œ » dessiné à partir du O et du E de Milker → CŒUR, SŒUR, ŒIL, ŒUVRE
+  s'affichent dans la même typo.
+- Si un jour la police utilisée n'a pas le glyphe, **remplacer systématiquement « Œ » par « OE »**
+  (COEUR, SOEUR, OEIL, OEUVRE). `check_glyphs.py` le fait automatiquement dans `burn.sh`.
+- **Avant chaque export** : vérifier le rendu des caractères spéciaux (Œ, accents, apostrophes,
+  guillemets) : `check_glyphs.py` + une capture de chaque mot concerné.
+- Ne jamais modifier le style général des sous-titres pour régler un problème de caractère.
