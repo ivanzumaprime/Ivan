@@ -46,3 +46,11 @@ Rends 4 à 5 secondes de test avec un groupe blanc, un groupe accentué sur une 
 | 20,13 → 20,50 s | `PAS PRÊTS` reste lisible sur une ligne. Blanc pour `PAS`, menthe pour `PRÊTS`. |
 
 Ajuste d’abord la silhouette des lettres et leur taille, puis le trait, le halo et la vitesse des transitions. Intègre le résultat dans le moteur que le projet utilise déjà. Si le projet est éditable, conserve les blocs, leur texte, leurs couleurs et leurs repères temporels éditables. Regroupe les réglages de style dans un seul preset ou composant réutilisable quand le moteur le permet.
+
+## Ligature Œ (règle du 2026-12-04)
+- Milker n'avait pas de glyphe « Œ » : le navigateur prenait une autre police, et « CŒUR » s'affichait
+  avec un Œ d'un autre style. `fonts/Milker.otf` contient maintenant un « Œ/œ » construit à partir
+  du O et du E de Milker : CŒUR, SŒUR, ŒIL, ŒUVRE s'affichent dans la même typo.
+- `check_glyphs.py` est lancé par `burn.sh` avant chaque rendu : si « Œ » manque dans la police, il le
+  remplace par « OE » ; si un autre caractère manque, l'export s'arrête.
+- Ne pas changer le style des sous-titres pour régler un problème de caractère.

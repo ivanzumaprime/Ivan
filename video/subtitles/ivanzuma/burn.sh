@@ -8,6 +8,7 @@ read W H < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,hei
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$IN")
 FRAMES="$(mktemp -d)"; trap 'rm -rf "$FRAMES"' EXIT
 
+python3 "$HERE/check_glyphs.py" "$CAP" || { echo "Sous-titres : caractère manquant, export arrêté"; exit 1; }
 node "$HERE/render.js" "$CAP" "$FRAMES" "$W" "$H" 30 "$DUR"
 
 ffmpeg -v error -y -i "$IN" -framerate 30 -i "$FRAMES/sub_%05d.png" \
