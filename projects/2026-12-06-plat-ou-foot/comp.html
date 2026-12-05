@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 2026-12-06 — « Plat préféré ou foot ? » (13,83 s, 4 prises)
+<!-- 2026-12-06 — « Plat préféré ou foot ? » V3 (14,03 s, 4 prises ; 1re phrase reprise du 2e rush d'Ivan, temps ci-dessous de la V1)
      Plan (temps APRÈS coupes) :
      1.01 B  CHOISIR → balance dessinée au-dessus de la tête, qui oscille
      2.67 B  PLAT PRÉFÉRÉ → l'assiette d'Ivan tombe dans le plateau gauche (la balance penche)
@@ -77,12 +77,12 @@ const {P, lerp, clamp, kf, E, $, on} = M;
 const spr=(u,o={zeta:0.38,freq:1.7})=>u<=0?0:M.spring(u,o);
 
 /* ---------- caméra : tête d'Ivan recentrée (x = 540), visage mesuré par prise ---------- */
-const FACES=[[0,[523,760]],[4.967,[535,765]],[7.367,[523,778]],[11.067,[515,800]]];
+const FACES=[[0,[522,805]],[5.167,[535,765]],[7.567,[523,778]],[11.267,[515,800]]];  // V3 : 1re prise reprise du 2e rush (rush2.mov)
 const faceAt=t=>{let f=FACES[0][1];for(const [s,v] of FACES) if(t>=s) f=v;return f;};
-const ACCENTS=[{t0:8.35,t1:10.95,amp:0.12,ramp:0.7}];
+const ACCENTS=[{t0:8.55,t1:11.15,amp:0.12,ramp:0.7}];
 function camera(t){
   const c=M.faceDrift(t,{face:faceAt(t),target:[540,740],accents:ACCENTS});
-  const sh=M.shake(t,8.87,0.32,12);
+  const sh=M.shake(t,9.07,0.32,12);
   const tx=clamp(c.tx+sh[0],1080-1080*c.s,0), ty=clamp(c.ty+sh[1],1920-1920*c.s,0);
   const tr=`translate(${tx}px,${ty}px) scale(${c.s})`;
   $('cam').style.transform=tr;
@@ -147,7 +147,7 @@ function balance(t){
 
 /* ---------- C0 insert assiette : 2.67 → 3.50 (volet depuis la gauche, petit rebond) ---------- */
 function plat(t){
-  const L=$('LP'), a=2.67, b=3.50;
+  const L=$('LP'), a=2.82, b=3.60;
   if(!on(t,a,b+0.2)){L.style.opacity=0;return;}
   L.style.opacity=1;
   const i=FX.frameIn(L,t,a,{enter:'wipe',dir:[1,0],d:0.2}), o=FX.frameOut(L,t,b,{exit:'whip',dir:[1,0]});
@@ -257,9 +257,10 @@ function leaks(t){
 }
 
 window.seek=function(t){
-  const tr=camera(t); glitch(t,tr);
-  plat(t); tacos(t);
-  $('flash').style.opacity=on(t,8.87,8.97)?0.35*(1-P(t,8.87,0.1)):0;
+  const tr=camera(t); const T=t-0.2;  // V3 : la 1re prise dure 0,2 s de plus, tout ce qui suit est décalé
+  glitch(T,tr);
+  plat(t); tacos(T);
+  $('flash').style.opacity=on(T,8.87,8.97)?0.35*(1-P(T,8.87,0.1)):0;
 };
 window.setFrame=async function(src){ for(const id of ['cam','gR','gC']){$(id).src=src;} await Promise.all(['cam','gR','gC'].map(id=>$(id).decode())); };
 window.ready=Promise.all([document.fonts.load('400 100px Anton'),document.fonts.load('900 100px Montserrat')]);
