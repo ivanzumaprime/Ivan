@@ -227,3 +227,5 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   sur « niveau actuel / aucun doute » et le cercle de 12 étoiles sur « grand club européen ».
   Ne plus illustrer une idée abstraite par un picto SVG décoratif au-dessus de la tête ;
   sans image d'Ivan pour ce passage, la facecam seule suffit.
+- **Jamais de fuites de lumière** (voile orange/rose sur les coupes) : Ivan n'aime pas cet effet,
+  à ne plus mettre sur aucune vidéo (remplace la mention « fuites de lumière » de la règle du 2026-12-02).
