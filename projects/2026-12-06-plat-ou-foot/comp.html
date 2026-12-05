@@ -1,0 +1,267 @@
+<!doctype html>
+<!-- 2026-12-06 — « Plat préféré ou foot ? » (13,83 s, 4 prises)
+     Plan (temps APRÈS coupes) :
+     1.01 B  CHOISIR → balance dessinée au-dessus de la tête, qui oscille
+     2.67 B  PLAT PRÉFÉRÉ → l'assiette d'Ivan tombe dans le plateau gauche (la balance penche)
+     4.31 B  MATCH DE FOOT → un ballon tombe dans le plateau droit (la balance hésite), sortie whip vers le haut
+     6.55 C  TACOS → insert plein écran (iris depuis la bouche) + son d'insert ; 6.85 KETCHUP → le sachet tombe, éclaboussures
+     7.47 C  C'EST DUR → « adieu » : tacos + ketchup s'éloignent, sortie floue vers le haut
+     8.35 A  IMPOSSIBLE… → zoom d'accent fluide ; glitch RVB sur IMPOSSIBLE (1 seul de la vidéo)
+    10.31 B  REGARDER LE FOOT → télé avec un match, entrée en retournement 3D, petits cœurs
+    12.19 B  COMMENTAIRE → bulles de commentaires en cascade
+    12.99 B  TU SACRIFIES QUOI → deux bulles : couverts | cage de foot, « ? » qui rebondit
+     Fuites de lumière sur les coupes 4.97 et 11.07. Sous-titres rendus à part, étalonnage GRADE à la fin. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#gR,#gC{z-index:2;mix-blend-mode:screen;opacity:0}
+#gR{filter:url(#fR)} #gC{filter:url(#fC)}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 36%,rgba(0,0,0,.66) 100%)}
+#leak{z-index:85;mix-blend-mode:screen}
+#flash{z-index:90;background:#fff}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="fR"><feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+  <filter id="fC"><feColorMatrix type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
+</svg>
+<div id="world">
+  <img id="cam" class="camimg"><img id="gR" class="camimg"><img id="gC" class="camimg">
+  <div id="vig" class="layer"></div>
+
+  <!-- balance « plat OU foot » -->
+  <svg id="bal" class="abs" width="1080" height="620" style="z-index:24"></svg>
+
+  <!-- V2 : insert plein écran de l'assiette (remplace la balance) -->
+  <div id="LP" class="layer" style="z-index:30;overflow:hidden">
+    <div class="abs" style="width:1080px;height:1920px;background:radial-gradient(circle at 50% 34%,#fff4d6 0%,#f0c36a 40%,#7a4a12 100%)"></div>
+    <img id="pl" src="a/plat.png" class="abs" style="left:40px;top:370px;width:1000px;height:667px;transform-origin:50% 50%;filter:drop-shadow(0 40px 46px rgba(70,35,0,.5))">
+  </div>
+
+  <!-- insert tacos + ketchup -->
+  <div id="LT" class="layer" style="z-index:30;overflow:hidden">
+    <div class="abs" style="width:1080px;height:1920px;background:radial-gradient(circle at 50% 38%,#ffb24a 0%,#e0561c 38%,#5a1307 100%)"></div>
+    <div id="rays" class="abs" style="width:1080px;height:1920px;opacity:.35"></div>
+    <div id="grp" class="abs" style="width:1080px;height:1920px;transform-origin:50% 42%">
+      <img id="tac" src="a/tacos.png" class="abs" style="left:205px;top:150px;width:670px;height:1006px;transform-origin:50% 60%;filter:drop-shadow(0 40px 50px rgba(60,10,0,.55))">
+      <img id="ket" src="a/ketchup.png" class="abs" style="left:560px;top:430px;width:460px;height:460px;transform-origin:50% 50%;filter:drop-shadow(0 30px 34px rgba(60,10,0,.6))">
+      <svg id="drops" class="abs" width="1080" height="1920"></svg>
+    </div>
+  </div>
+
+  <!-- télé avec un match -->
+  <div id="LTV" class="abs" style="width:1080px;height:620px;z-index:24;perspective:1200px;opacity:0">
+    <div id="tvw" class="abs" style="left:290px;top:6px;width:500px;height:380px;transform-origin:50% 0%;transform-style:preserve-3d">
+      <svg id="tv" width="500" height="380" style="overflow:visible"></svg>
+    </div>
+  </div>
+  <svg id="hearts" class="abs" width="1080" height="620" style="z-index:25"></svg>
+
+  <!-- bulles de commentaires -->
+  <svg id="bub" class="abs" width="1080" height="620" style="z-index:24"></svg>
+
+  <div id="leak" class="layer"></div>
+  <div id="flash" class="layer"></div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+const spr=(u,o={zeta:0.38,freq:1.7})=>u<=0?0:M.spring(u,o);
+
+/* ---------- caméra : tête d'Ivan recentrée (x = 540), visage mesuré par prise ---------- */
+const FACES=[[0,[523,760]],[4.967,[535,765]],[7.367,[523,778]],[11.067,[515,800]]];
+const faceAt=t=>{let f=FACES[0][1];for(const [s,v] of FACES) if(t>=s) f=v;return f;};
+const ACCENTS=[{t0:8.35,t1:10.95,amp:0.12,ramp:0.7}];
+function camera(t){
+  const c=M.faceDrift(t,{face:faceAt(t),target:[540,740],accents:ACCENTS});
+  const sh=M.shake(t,8.87,0.32,12);
+  const tx=clamp(c.tx+sh[0],1080-1080*c.s,0), ty=clamp(c.ty+sh[1],1920-1920*c.s,0);
+  const tr=`translate(${tx}px,${ty}px) scale(${c.s})`;
+  $('cam').style.transform=tr;
+  const acc=ACCENTS.find(a=>on(t,a.t0,a.t1));
+  $('vig').style.opacity=acc?E.outCubic(P(t,acc.t0,0.4))*0.8*(1-E.inCubic(P(t,acc.t1-0.2,0.2))):0;
+  return tr;
+}
+
+/* ---------- glitch RVB sur « IMPOSSIBLE » (4 images, le seul de la vidéo) ---------- */
+function glitch(t,tr){
+  const g=on(t,8.87,9.0), R=$('gR'), C=$('gC'), cam=$('cam');
+  if(!g){R.style.opacity=0;C.style.opacity=0;cam.style.opacity=1;return;}
+  const f=Math.floor((t-8.87)*30), off=[18,-13,9,-5][f]||5, dy=[0,5,-3,0][f]||0;
+  cam.style.opacity=0; R.style.opacity=1; C.style.opacity=1;
+  R.style.transform=`translate(${off}px,${dy}px) ${tr}`; C.style.transform=`translate(${-off}px,${-dy}px) ${tr}`;
+}
+
+/* ---------- ballon dessiné ---------- */
+const ball=(r)=>{const p=[];for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;p.push([Math.cos(a)*r*0.36,Math.sin(a)*r*0.36]);}
+  let s=`<circle r="${r}" fill="#fff" stroke="#111" stroke-width="${r*0.09}"/>`;
+  s+=`<path d="M${p.map(q=>q.join(',')).join(' L')}z" fill="#111"/>`;
+  for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5,q=p[i],ex=Math.cos(a)*r*0.72,ey=Math.sin(a)*r*0.72;
+    s+=`<line x1="${q[0]}" y1="${q[1]}" x2="${ex}" y2="${ey}" stroke="#111" stroke-width="${r*0.07}"/>`;
+    const b=a+Math.PI/5,bx=Math.cos(b)*r,by=Math.sin(b)*r;
+    s+=`<path d="M${bx*0.78},${by*0.78} L${Math.cos(b-0.32)*r},${Math.sin(b-0.32)*r} A${r},${r} 0 0 1 ${Math.cos(b+0.32)*r},${Math.sin(b+0.32)*r}z" fill="#111"/>`;}
+  s+=`<ellipse cx="${-r*0.35}" cy="${-r*0.42}" rx="${r*0.28}" ry="${r*0.16}" fill="#fff" opacity=".55" transform="rotate(-30 ${-r*0.35} ${-r*0.42})"/>`;
+  return s;};
+
+/* ---------- B1 balance : 1.01 → 4.85 ---------- */
+function balance(t){
+  const s=$('bal'), a0=1.01, b0=4.80;
+  if(!on(t,a0,b0+0.22)){s.innerHTML='';s.style.filter='';s.style.transform='';return;}
+  const pop=M.spring(t-a0,{zeta:0.5,freq:2.2});
+  const out=E.inExpo(P(t,b0,0.18));
+  s.style.transform=`translateY(${-560*out}px)`; s.style.filter=out>0?`blur(${20*out}px)`:'';
+  // angle : oscillation d'attente, puis penche à gauche (plat), puis hésite (ballon)
+  let ang=7*Math.sin((t-a0)*4.2)*Math.exp(-(t-a0)*1.1)*(t<2.72?1:0);
+  ang+=-13*spr(t-2.72)+13*spr(t-4.36,{zeta:0.3,freq:1.6});
+  if(t>4.36) ang+=2.2*Math.sin((t-4.36)*7);
+  const cx=540, cy=78, L=300, HG=118, r=ang*Math.PI/180;
+  const ends=[[cx-L*Math.cos(r),cy-L*Math.sin(r)],[cx+L*Math.cos(r),cy+L*Math.sin(r)]];
+  const pan=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x-110}" y2="${y+HG}" stroke="#2b2f3a" stroke-width="6"/>
+      <line x1="${x}" y1="${y}" x2="${x+110}" y2="${y+HG}" stroke="#2b2f3a" stroke-width="6"/>
+      <path d="M${x-135},${y+HG} h270 a135,40 0 0 1 -270,0z" fill="#f2c14e" stroke="#000" stroke-width="7"/>
+      <ellipse cx="${x}" cy="${y+HG+1}" rx="135" ry="12" fill="#ffe08a" stroke="#000" stroke-width="5"/>`;
+  let h=`<g transform="translate(540 ${cy}) scale(${pop}) translate(-540 ${-cy})" style="filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))">`;
+  h+=`<path d="M${cx-18},${cy} L${cx+18},${cy} L${cx+24},300 L${cx-24},300z" fill="#c9952c" stroke="#000" stroke-width="7"/>
+      <rect x="${cx-120}" y="292" width="240" height="30" rx="12" fill="#c9952c" stroke="#000" stroke-width="7"/>`;
+  h+=`<line x1="${ends[0][0]}" y1="${ends[0][1]}" x2="${ends[1][0]}" y2="${ends[1][1]}" stroke="#000" stroke-width="26" stroke-linecap="round"/>
+      <line x1="${ends[0][0]}" y1="${ends[0][1]}" x2="${ends[1][0]}" y2="${ends[1][1]}" stroke="#f2c14e" stroke-width="13" stroke-linecap="round"/>`;
+  h+=pan(...ends[0])+pan(...ends[1]);
+  // l'assiette (image d'Ivan) tombe dans le plateau gauche
+  if(t>=2.67){const k=E.outCubic(P(t,2.67,0.12)),dy=lerp(-330,0,k)+(-10*Math.sin(spr(t-2.79,{zeta:0.3,freq:3})*Math.PI))*0;
+    const sq=t>2.79?1-0.06*Math.sin(Math.min(1,(t-2.79)/0.2)*Math.PI):1;
+    const [x,y]=ends[0]; h+=`<image href="a/plat.png" x="${x-140}" y="${y+HG-178+dy}" width="280" height="188" opacity="${clamp(k*3)}" transform="translate(${x} ${y+HG}) scale(${2-sq} ${sq}) translate(${-x} ${-y-HG})"/>`;}
+  // le ballon tombe dans le plateau droit
+  if(t>=4.31){const k=E.outCubic(P(t,4.31,0.12)),[x,y]=ends[1];const by=y+HG-64+lerp(-360,0,k)-Math.abs(Math.sin(Math.min(1,(t-4.43)/0.3)*Math.PI))*(t>4.43?26:0);
+    h+=`<g transform="translate(${x} ${by}) rotate(${(t-4.31)*260})" opacity="${clamp(k*3)}">${ball(64)}</g>`;}
+  h+='</g>';
+  s.innerHTML=h;
+}
+
+/* ---------- C0 insert assiette : 2.67 → 3.50 (volet depuis la gauche, petit rebond) ---------- */
+function plat(t){
+  const L=$('LP'), a=2.67, b=3.50;
+  if(!on(t,a,b+0.2)){L.style.opacity=0;return;}
+  L.style.opacity=1;
+  const i=FX.frameIn(L,t,a,{enter:'wipe',dir:[1,0],d:0.2}), o=FX.frameOut(L,t,b,{exit:'whip',dir:[1,0]});
+  L.style.transform=i+' '+o;
+  const k=M.spring(t-a-0.05,{zeta:0.5,freq:2.2});
+  $('pl').style.transform=`translateX(${lerp(-90,0,clamp(k))}px) rotate(${lerp(-6,0,k)+Math.sin((t-a)*1.8)*0.6}deg) scale(${lerp(0.97,1.0,k)+(t-a)*0.01})`;
+}
+
+/* ---------- C1 insert tacos + ketchup : 6.55 → 8.30 ---------- */
+function tacos(t){
+  const L=$('LT'), a=6.55, b=8.22;
+  if(!on(t,a,b+0.25)){L.style.opacity=0;return;}
+  L.style.opacity=1;
+  L.style.clipPath=M.iris(t,a,{cx:540,cy:900,d:0.22});
+  L.style.filter=''; L.style.transform='';
+  const o=FX.frameOut(L,t,b,{exit:'blurUp',d:0.2}); L.style.transform=o;
+  $('rays').style.background=`repeating-conic-gradient(from ${(t-a)*10}deg at 50% 38%,rgba(255,230,150,.5) 0deg 6deg,transparent 6deg 18deg)`;
+  // tacos : léger rebond à l'arrivée puis flottement
+  const kt=M.spring(t-a,{zeta:0.55,freq:2.0});
+  $('tac').style.transform=`translateY(${lerp(120,0,kt)+Math.sin((t-a)*2.2)*5}px) rotate(${lerp(-5,-2,kt)+Math.sin((t-a)*1.5)*0.6}deg) scale(${lerp(0.97,1,kt)})`;
+  // ketchup : tombe en tournant sur « KETCHUP », se pose de travers, petit écrasement
+  const kk=t<6.85?0:M.spring(t-6.85,{zeta:0.42,freq:2.6});
+  const ket=$('ket'); ket.style.opacity=t<6.85?0:1;
+  const sq=t>6.98?0.07*Math.exp(-(t-6.98)*7)*Math.cos((t-6.98)*30):0;
+  ket.style.transform=`translate(${lerp(260,0,kk)}px,${lerp(-900,0,kk)}px) rotate(${lerp(70,16,kk)}deg) scale(${1+sq},${1-sq})`;
+  $('drops').innerHTML=t>=6.98?M.particles(t,6.98,{n:22,seed:5,x:640,y:640,spread:420,up:700,g:2600,life:0.9,size:[14,30],colors:['#d4141c','#b00d14','#ff3a2a'],shape:'circle'}):'';
+  // « adieu » : à partir de « C'EST DUR », tout s'éloigne doucement
+  const ad=E.inOutCubic(P(t,7.47,0.75));
+  $('grp').style.transform=`translateY(${-60*ad}px) scale(${1-0.14*ad}) rotate(${3*ad}deg)`;
+}
+
+/* ---------- B2 télé « regarder le foot » : 10.31 → 11.05 ---------- */
+function tele(t){
+  const W=$('LTV'), a=10.31, b=11.0;
+  if(!on(t,a,b+0.07)){W.style.opacity=0;$('hearts').innerHTML='';return;}
+  W.style.opacity=1;
+  const k=E.outBack(1.4)(P(t,a,0.36)), fl=M.spring(t-a,{zeta:0.5,freq:2.4});
+  $('tvw').style.transform=`rotateY(${lerp(95,0,fl)}deg) scale(${0.72*lerp(0.6,1,clamp(k))}) translateY(${Math.sin((t-a)*3)*4}px)`;
+  const u=t-a, bx=250+Math.sin(u*5.2)*120, by=165+Math.sin(u*7.3+1)*55;
+  let pl='';
+  for(let i=0;i<6;i++){const tx=120+i*52+Math.sin(u*4+i*1.7)*26, ty=95+((i*37)%140)+Math.cos(u*3.4+i)*18;
+    pl+=`<circle cx="${tx}" cy="${ty}" r="9" fill="${i%2?'#ffffff':'#ff3b3b'}" stroke="#000" stroke-width="2"/>`;}
+  $('tv').innerHTML=`<g style="filter:drop-shadow(0 16px 20px rgba(0,0,0,.5))">
+    <path d="M200,330 L300,330 L320,372 L180,372z" fill="#22252e" stroke="#000" stroke-width="7"/>
+    <rect x="10" y="10" width="480" height="320" rx="26" fill="#1a1c22" stroke="#000" stroke-width="8"/>
+    <clipPath id="scr"><rect x="34" y="34" width="432" height="272" rx="10"/></clipPath>
+    <g clip-path="url(#scr)">
+      ${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${34+i*54}" y="34" width="54" height="272" fill="${i%2?'#2f9e44':'#37b24d'}"/>`).join('')}
+      <g stroke="#fff" stroke-width="4" fill="none" opacity=".9"><rect x="50" y="50" width="400" height="240"/><line x1="250" y1="50" x2="250" y2="290"/>
+        <circle cx="250" cy="170" r="44"/><rect x="50" y="115" width="56" height="110"/><rect x="394" y="115" width="56" height="110"/></g>
+      ${pl}<circle cx="${bx}" cy="${by}" r="9" fill="#fff" stroke="#000" stroke-width="3"/>
+      <rect x="34" y="34" width="432" height="272" fill="url(#gl)" opacity=".0"/>
+      <path d="M34,34 L${180+u*200},34 L${80+u*200},306 L34,306z" fill="#fff" opacity=".08"/>
+    </g></g>`;
+  // petits cœurs qui montent de la télé
+  let h='';
+  for(let i=0;i<4;i++){const t0=a+0.18+i*0.12; if(t<t0) continue; const q=t-t0, x=lerp(330,750,(i*0.37+0.1)%1)+Math.sin(q*6+i)*14, y=250-q*300, sc=Math.min(1,q*6)*(0.7+0.15*(i%3));
+    h+=`<path transform="translate(${x} ${y}) scale(${sc}) rotate(${(i%2?-1:1)*12})" d="M0,18 C-30,-6 -24,-34 0,-18 C24,-34 30,-6 0,18z" fill="#ff2f5a" stroke="#000" stroke-width="4" opacity="${1-clamp((q-0.5)/0.3)}"/>`;}
+  $('hearts').innerHTML=h;
+}
+
+/* ---------- B3 bulles de commentaires : 12.19 → fin ; B4 « tu sacrifies quoi » : 12.99 → fin ---------- */
+const cutlery=`<g stroke="#111" stroke-width="9" stroke-linecap="round" fill="none">
+  <path d="M-26,-48 v34 a12,12 0 0 0 24,0 v-34 M-14,-48 v30 M-14,-4 v56"/>
+  <path d="M26,52 v-100 c22,10 24,46 0,58"/></g>`;
+const goal=`<g stroke="#111" stroke-width="8" stroke-linecap="round" fill="none">
+  <path d="M-58,44 V-34 H58 V44"/><path d="M-58,-34 L-40,-16 H40 L58,-34 M-40,-16 V44 M40,-16 V44" stroke-width="5"/>
+  ${[-24,-8,8,24].map(x=>`<line x1="${x}" y1="-16" x2="${x}" y2="44" stroke-width="3"/>`).join('')}
+  ${[2,22].map(y=>`<line x1="-40" y1="${y}" x2="40" y2="${y}" stroke-width="3"/>`).join('')}</g>`;
+function bubbles(t){
+  const s=$('bub'); if(t<12.19){s.innerHTML='';return;}
+  let h='';
+  // 3 bulles « en train d'écrire » en cascade, qui éclatent sur « TU SACRIFIES »
+  const pop=P(t,12.95,0.14);
+  [[300,150,-6],[560,300,4],[790,170,-3]].forEach(([x,y,rot],i)=>{
+    const t0=12.19+i*0.12; if(t<t0||pop>=1) return;
+    const k=M.spring(t-t0,{zeta:0.45,freq:3.0}), ex=E.inCubic(pop);
+    const dots=[0,1,2].map(d=>{const a=0.35+0.65*Math.max(0,Math.sin((t-t0)*9-d*0.9));return `<circle cx="${-38+d*38}" cy="-6" r="13" fill="#2b2f3a" opacity="${a}"/>`}).join('');
+    h+=`<g transform="translate(${x} ${y+Math.sin((t-t0)*3+i)*4}) rotate(${rot}) scale(${0.85*k*(1+ex*0.5)})" opacity="${1-ex}" style="filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))">
+      <path d="M-110,-62 h220 a34,34 0 0 1 34,34 v52 a34,34 0 0 1 -34,34 h-150 l-44,38 l8,-38 h-34 a34,34 0 0 1 -34,-34 v-52 a34,34 0 0 1 34,-34z" fill="#fff" stroke="#000" stroke-width="7"/>${dots}</g>`;
+  });
+  // deux bulles : couverts | cage de foot, puis « ? » qui rebondit sur « QUOI »
+  [[275,230,-5,cutlery,'#ffd43b'],[805,230,5,goal,'#69db7c']].forEach(([x,y,rot,ic,col],i)=>{
+    const t0=12.99+i*0.1; if(t<t0) return;
+    const k=M.spring(t-t0,{zeta:0.42,freq:2.6}), fy=Math.sin((t-t0)*2.6+i*2)*5;
+    h+=`<g transform="translate(${x} ${y+fy}) rotate(${rot}) scale(${k})" style="filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))">
+      <path d="M-120,-110 h240 a40,40 0 0 1 40,40 v120 a40,40 0 0 1 -40,40 h${i?-90:-150} l${i?40:-40},48 l${i?-10:10},-48 h${i?-150:-90} a40,40 0 0 1 -40,-40 v-120 a40,40 0 0 1 40,-40z" fill="#fff" stroke="#000" stroke-width="8"/>
+      <circle cx="0" cy="-20" r="82" fill="${col}" stroke="#000" stroke-width="6"/>
+      <g transform="translate(0 -20)">${ic}</g></g>`;
+  });
+  if(t>=13.37){const q=t-13.37, k=M.spring(q,{zeta:0.35,freq:2.4}), bounce=-Math.abs(Math.sin(q*6.5))*22*Math.exp(-q*1.5);
+    h+=`<g transform="translate(540 ${250+bounce}) scale(${k}) rotate(${Math.sin(q*5)*8})">
+      <text x="0" y="60" text-anchor="middle" font-family="Anton" font-size="190" fill="#fff" stroke="#000" stroke-width="12" paint-order="stroke">?</text></g>`;}
+  s.innerHTML=h;
+}
+
+/* ---------- fuites de lumière sur les coupes ---------- */
+const LEAKS=[4.967,11.067];
+function leaks(t){
+  const L=$('leak'); const c=LEAKS.find(x=>on(t,x-0.22,x+0.34));
+  if(c===undefined){L.style.opacity=0;return;}
+  const u=P(t,c-0.22,0.56), a=Math.sin(Math.PI*u);
+  L.style.opacity=a*0.8;
+  const x1=lerp(-200,1250,u), x2=lerp(1300,-150,u);
+  L.style.background=`radial-gradient(circle 520px at ${x1}px 420px,rgba(255,150,40,.75),transparent 70%),
+    radial-gradient(circle 460px at ${x2}px 1350px,rgba(255,70,120,.5),transparent 70%)`;
+}
+
+window.seek=function(t){
+  const tr=camera(t); glitch(t,tr);
+  plat(t); tacos(t);
+  $('flash').style.opacity=on(t,8.87,8.97)?0.35*(1-P(t,8.87,0.1)):0;
+};
+window.setFrame=async function(src){ for(const id of ['cam','gR','gC']){$(id).src=src;} await Promise.all(['cam','gR','gC'].map(id=>$(id).decode())); };
+window.ready=Promise.all([document.fonts.load('400 100px Anton'),document.fonts.load('900 100px Montserrat')]);
+</script>
+</body></html>

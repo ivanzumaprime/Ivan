@@ -229,3 +229,8 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   sans image d'Ivan pour ce passage, la facecam seule suffit.
 - **Jamais de fuites de lumière** (voile orange/rose sur les coupes) : Ivan n'aime pas cet effet,
   à ne plus mettre sur aucune vidéo (remplace la mention « fuites de lumière » de la règle du 2026-12-02).
+
+### 2026-12-06 — retours sur « Plat préféré ou foot » (V1 → V2)
+- **Pas de balance dessinée au-dessus de la tête** (pictogramme « choix » sur « choisir ») : Ivan l'a retirée,
+  avec l'assiette et le ballon qui tombaient dans ses plateaux (même règle que les pictos ci-dessus).
+  Son image de plat passe à la place en insert plein écran sur « plat préféré ».
