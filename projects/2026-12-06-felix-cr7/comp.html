@@ -160,7 +160,8 @@ window.seek=function(t){
   // impact sur « TÊTE DE CR7 » : secousse de l'image du score + flash
   const sh=M.shake(t,9.12,0.35,14); ins2.el.style.translate=`${sh[0]}px ${sh[1]}px`;
   $('flash').style.opacity=on(t,9.12,9.22)?0.4*(1-P(t,9.12,0.1)):0;
-  gauge(t); stars(t); leaks(t);
+  // V2 : jauge (+ coche) et cercle d'étoiles retirés (Ivan)
+  leaks(t);
 };
 window.setFrame=async function(src){ for(const id of ['cam','gR','gC']){$(id).src=src;} await Promise.all(['cam','gR','gC'].map(id=>$(id).decode())); };
 window.ready=Promise.resolve();

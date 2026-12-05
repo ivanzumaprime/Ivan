@@ -221,3 +221,9 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   garder ~0,12 s avant le premier mot et ~0,15 s après le dernier mot de chaque prise, fondu audio
   40–60 ms. Ne plus supprimer les petites respirations à l'intérieur d'une phrase (pauses < 0,35 s) :
   on ne coupe que les vrais silences entre prises, les prises ratées et les « euh ».
+
+### 2026-12-06 — retours sur « Duo João Félix – CR7 » (V1 → V2)
+- Ivan a retiré les **pictos dessinés au-dessus de sa tête** : la jauge de niveau (avec sa coche verte)
+  sur « niveau actuel / aucun doute » et le cercle de 12 étoiles sur « grand club européen ».
+  Ne plus illustrer une idée abstraite par un picto SVG décoratif au-dessus de la tête ;
+  sans image d'Ivan pour ce passage, la facecam seule suffit.
