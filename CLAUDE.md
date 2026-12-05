@@ -44,7 +44,7 @@ Test du skill : `bash .claude/skills/ivanzuma-motion-design/scripts/selftest.sh`
 2. Alignement transcription ↔ script → liste des passages gardés (timecodes).
 3. Montage lancé directement (pas de plan à valider, règle 2026-12-02), sans titre d'accroche.
 4. Rendu (moteur `seek(t)` + Playwright, outils du skill `ivanzuma-motion-design`) → contrôle `qa.py` +
-   planches → **étalonnage `video/effects.sh` (chaîne GRADE)** → vidéo envoyée dans le chat.
+   planches → vidéo envoyée dans le chat, **sans étalonnage** (règle du 2026-12-06 : plus jamais l'« éclairage » GRADE).
 5. Ivan valide → copie dans `exports/ivanzuma/`. Pas de validation = rien n'est rangé ni publié.
 
 ## Nettoyage des prises (règle clé)
@@ -195,14 +195,8 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Ne pas vérifier les infos du script** : le script d'Ivan fait foi, pas de recherche pour
   vérifier les faits. Je ne m'en sers que pour l'orthographe et le choix des prises.
 
-### 2026-12-02 — étalonnage couleur (« l'éclairage »), demande d'Ivan
-- **Chaque vidéo passe par l'étalonnage de `video/effects.sh`** : contraste et saturation légèrement
-  renforcés, courbe de lumière, balance chaude/froide, léger accentuage, vignettage et grain fin.
-  Quand Ivan parle de « l'éclairage », c'est ce traitement.
-- Je l'applique **après** l'assemblage final (compositions + sous-titres + son), sur la vidéo complète,
-  en reprenant **uniquement la chaîne `GRADE`** du script (pas ses fondus d'entrée/sortie, interdits
-  par la règle du 2026-12-01 « aucun fondu depuis le noir »). Commande type :
-  `ffmpeg -i final_sans_grade.mp4 -vf "$GRADE,format=yuv420p" -c:v libx264 -crf 19 -c:a copy final.mp4`.
+### 2026-12-02 — étalonnage couleur (« l'éclairage ») — ANNULÉ le 2026-12-06
+- Ancienne règle (chaîne `GRADE` de `video/effects.sh` appliquée à la fin) : **supprimée**, voir la règle du 2026-12-06.
 
 ### 2026-12-02 — motion design plus riche (demande d'Ivan sur « Real – Real Sociedad » V3)
 - Utiliser vraiment le skill et ses effets : logos 3D (`FX.logoDuel`, `M.logo3d`) avec les écussons **détourés
@@ -234,3 +228,8 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Pas de balance dessinée au-dessus de la tête** (pictogramme « choix » sur « choisir ») : Ivan l'a retirée,
   avec l'assiette et le ballon qui tombaient dans ses plateaux (même règle que les pictos ci-dessus).
   Son image de plat passe à la place en insert plein écran sur « plat préféré ».
+
+### 2026-12-06 — retours sur « Plat préféré ou foot » (V3 → V4)
+- **Plus jamais d'« éclairage »** (étalonnage `GRADE` de `video/effects.sh` : contraste, saturation, courbe,
+  balance, accentuage, vignettage, grain) : Ivan l'a fait retirer sur la V3 et ne le veut plus sur **aucune vidéo**.
+  La vidéo livrée est la sortie directe d'`assemble.py` (compositions + sous-titres + son), sans traitement couleur.

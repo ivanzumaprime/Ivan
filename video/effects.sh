@@ -1,4 +1,5 @@
 #!/bin/bash
+# ⚠️ NE PLUS UTILISER sur les montages Ivanzuma : Ivan a interdit cet « éclairage » (règle du 2026-12-06 dans CLAUDE.md).
 # Usage: effects.sh input.mp4 output.mp4
 # Color grade + motion-design overlay (motion/overlay.html, rendered frame by frame).
 set -e
