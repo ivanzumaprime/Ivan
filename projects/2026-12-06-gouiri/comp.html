@@ -3,7 +3,7 @@
      Plan (temps après coupes) — 4 images d'Ivan, un mouvement différent pour chacune :
       2.16 C1 MARSEILLE → photo drapeau (tifo de Marseille) : volet depuis la gauche, Ken Burns lent ; couvre « et c'est Amine Gouiri »
       4.45 C2 6 MATCHS → affiche « 6 matchs de suite » : arrive en whip depuis la droite, flottement, ballons qui pulsent un par un
-      6.49 A  JAMAIS-VU → glitch RVB (le seul de la vidéo)
+      6.17 A  C'EST DU JAMAIS-VU → poussée lente vers le visage (V2 : glitch retiré à la demande d'Ivan)
       9.15 C3 TREMBLER (les filets) → affiche OM–Nice : coupe sèche + l'image tremble, dérive lente ; sortie en volet
      11.67 C4 TROPHÉE → affiche « joueur du mois » : iris depuis le trophée, paillettes dorées, balancement
      13.19 A  C'EST VRAIMENT DU FOUTAGE DE GUEULE → zoom d'accent fluide jusqu'à la fin
@@ -64,10 +64,11 @@ const SC=1080/936;   // affiches 936x1664 → 1080x1920
 /* ---------- caméra : tête d'Ivan recentrée (x = 540), visage mesuré par prise ---------- */
 const FACES=[[0,[500,780]],[3.967,[495,790]],[7.333,[512,770]],[10.6,[505,775]]];
 const faceAt=t=>{let f=FACES[0][1];for(const [s,v] of FACES) if(t>=s) f=v;return f;};
-const ACCENTS=[{t0:13.19,t1:14.9,amp:0.11,ramp:0.6}];
+// V2 : plus de glitch RVB (Ivan : effet trop répétitif). Sur « c'est du jamais-vu », poussée lente vers le visage, coupée net par la prise suivante.
+const ACCENTS=[{t0:6.17,t1:7.333,amp:0.07,ramp:0.55},{t0:13.19,t1:14.9,amp:0.11,ramp:0.6}];
 function camera(t){
   const c=M.faceDrift(t,{face:faceAt(t),target:[540,760],accents:ACCENTS});
-  const sh=M.shake(t,6.49,0.3,10);
+  const sh=[0,0];
   const tx=clamp(c.tx+sh[0],1080-1080*c.s,0), ty=clamp(c.ty+sh[1],1920-1920*c.s,0);
   const tr=`translate(${tx}px,${ty}px) scale(${c.s})`;
   $('cam').style.transform=tr;
@@ -142,7 +143,7 @@ function c4(t){
 }
 
 window.seek=function(t){
-  const tr=camera(t); glitch(t,tr);
+  camera(t);
   c1(t); c2(t); c3(t); c4(t);
 };
 window.setFrame=async function(src){ for(const id of ['cam','gR','gC']){$(id).src=src;} await Promise.all(['cam','gR','gC'].map(id=>$(id).decode())); };

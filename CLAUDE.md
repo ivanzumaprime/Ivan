@@ -201,7 +201,7 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 ### 2026-12-02 — motion design plus riche (demande d'Ivan sur « Real – Real Sociedad » V3)
 - Utiliser vraiment le skill et ses effets : logos 3D (`FX.logoDuel`, `M.logo3d`) avec les écussons **détourés
   depuis les images d'Ivan** (flood-fill du fond + agrandissement), pictos dessinés en SVG qui illustrent la
-  phrase (bulles de commentaires, icône muet, sablier…), glitch RVB sur le mot choc (1 par vidéo), rayons et
+  phrase (bulles de commentaires, icône muet, sablier…), glitch RVB sur le mot choc (plus systématique, voir 2026-12-06), rayons et
   paillettes sur une victoire/trophées, fuites de lumière sur quelques coupes, iris depuis un logo vers l'insert.
   Une composition toutes les 1–2 s, un mouvement différent pour chacune.
 
@@ -233,3 +233,9 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Plus jamais d'« éclairage »** (étalonnage `GRADE` de `video/effects.sh` : contraste, saturation, courbe,
   balance, accentuage, vignettage, grain) : Ivan l'a fait retirer sur la V3 et ne le veut plus sur **aucune vidéo**.
   La vidéo livrée est la sortie directe d'`assemble.py` (compositions + sous-titres + son), sans traitement couleur.
+
+### 2026-12-06 — retours sur « Amine Gouiri » (V1 → V2)
+- **Plus de glitch RVB systématique sur la tête d'Ivan** (le dédoublement rouge/cyan sur le mot choc) : Ivan le trouve
+  très répétitif, il était sur toutes les vidéos. Par défaut : rien. Si un mot fort mérite un effet sur la facecam,
+  en choisir un autre, **différent d'une vidéo à l'autre et cohérent avec ce qu'il dit** (ex. « c'est du jamais-vu »
+  → poussée lente vers son visage). Le glitch reste possible seulement si la phrase parle vraiment de bug/panne/choc.
