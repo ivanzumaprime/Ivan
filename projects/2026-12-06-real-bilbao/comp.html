@@ -1,64 +1,123 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Milker;src:url(kit/fonts/Milker.otf)}
 html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
 #cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
 .ins{position:absolute;inset:0;opacity:0;overflow:hidden}
 .full{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
 .wrap{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 960px}
+.l3d{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.l3d img,.l3d .sh{position:absolute;left:0;top:0;width:100%;height:100%}
+.l3d .sh{-webkit-mask-size:100% 100%}
 </style></head><body>
 <img id="cam">
 
-<!-- Affiche 0-4 (utilisée 2 fois) : descendue de 110 px pour que blasons et score restent sous les sous-titres -->
-<div id="P" class="ins">
+<!-- Hook : blasons Athletic / Real (découpés sur l'affiche) au-dessus de la tête, puis ils descendent se poser sur l'affiche -->
+<div id="C0" style="position:absolute;inset:0;z-index:25;perspective:1100px;opacity:0">
+  <div id="vs" style="position:absolute;left:0;top:0;font:400 92px/1 Milker;color:#fff;text-shadow:0 0 18px #000,0 0 6px #000,0 6px 10px rgba(0,0,0,.6)">VS</div>
+</div>
+
+<!-- Affiche 0-4 -->
+<div id="P" class="ins" style="z-index:30">
   <img class="full" src="a/img2.png" style="filter:blur(30px) brightness(.55)">
   <div id="pw" class="wrap">
     <img class="full" src="a/img2.png" style="-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 200px)">
     <div id="sweep" style="position:absolute;inset:0;mix-blend-mode:screen"></div>
+    <div id="spot" style="position:absolute;left:366px;top:1450px;width:376px;height:82px;border-radius:20px"></div>
     <svg id="hl" width="1080" height="1920" style="position:absolute;left:0;top:0"></svg>
   </div>
 </div>
 
-<!-- Bellingham de retour -->
-<div id="B" class="ins"><img id="bi" class="full" src="a/img1.png"></div>
+<!-- Bellingham : fond + halo + joueur détouré (parallaxe) -->
+<div id="B" class="ins" style="z-index:30">
+  <img id="bbg" class="full" src="a/img1_bg.jpg">
+  <div id="bglow" style="position:absolute;left:90px;top:120px;width:900px;height:1100px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,250,235,.85),rgba(255,120,120,.35) 45%,transparent 70%);opacity:0;filter:blur(10px)"></div>
+  <img id="bfg" class="full" src="a/img1_fg.png">
+</div>
 
-<!-- Arsenal à terre à l'Emirates -->
-<div id="E" class="ins"><img id="ei" class="full" src="a/img3.png"></div>
+<!-- Emirates : stade + joueurs détourés (parallaxe), Arsenal qui passe en gris sur « morts » -->
+<div id="E" class="ins" style="z-index:30">
+  <img id="ebg" class="full" src="a/img3_bg.jpg">
+  <img id="efg" class="full" src="a/img3_fg.png">
+  <img id="efg2" class="full" src="a/img3_fg.png" style="filter:grayscale(1) brightness(.72) contrast(1.05);-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 1250px,#000 1360px);opacity:0">
+</div>
 
 <script>
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),P=(t,a,d)=>cl((t-a)/d),lerp=(a,b,k)=>a+(b-a)*k;
-const eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eo=x=>1-Math.pow(1-x,3),ei=x=>x*x*x,eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
 const $=i=>document.getElementById(i);
 function show(id,on){$(id).style.opacity=on?1:0;return on}
+function shake(t,t0,d,A){const k=P(t,t0,d);if(k<=0||k>=1)return[0,0];const m=A*(1-k);return[Math.sin(t*93)*m,Math.cos(t*71)*m]}
 
-/* Affiche 0-4 : 1) coupe sèche sur « écrasant » + reflet sur le score ; 2) glisse sur « Et je le vois bien… » + « Bellingham 41' » s'allume sur « petit but » */
+/* ---- blasons 3D ---- */
+const SC=1080/936;           // échelle affiche -> écran
+function posterToScreen(x,y){return[540+1.02*(x*SC-540),960+1.02*(y*SC-960)+114]}  // position de l'affiche à son apparition
+function mkCrest(src,bbox){const [x0,y0]=posterToScreen(bbox[0],bbox[1]),[x1,y1]=posterToScreen(bbox[2],bbox[3]);
+  const w=x1-x0,h=y1-y0;const d=document.createElement('div');d.className='l3d';d.style.width=w+'px';d.style.height=h+'px';
+  let html='';for(let i=10;i>=1;i--)html+=`<img src="${src}" style="transform:translateZ(${-i*2.2}px);filter:brightness(${0.28+0.02*(10-i)})">`;
+  html+=`<img src="${src}"><div class="sh" style="-webkit-mask-image:url(${src})"></div>`;d.innerHTML=html;$('C0').appendChild(d);
+  return {d,x0,y0,w,h};}
+const ATH=mkCrest('a/crest_ath.png',[174,1039,323,1203]);
+const RM=mkCrest('a/crest_rm.png',[592,980,752,1204]);
+// positions au-dessus de la tête (centres des écussons alignés)
+ATH.ax=330-ATH.w/2; ATH.ay=280-ATH.h/2;
+RM.ax=750-RM.w/2;   RM.ay=280-0.64*RM.h;
+function crestAt(c,t,t0,dir,u){
+  const kin=eo(P(t,t0,0.5)),kb=back(P(t,t0,0.5));
+  const kd=eio(P(t,2.20,0.26));                 // descente vers l'affiche
+  const x=lerp(c.ax+dir*-520*(1-kin),c.x0,kd), y=lerp(c.ay+Math.sin(u*2.1+dir)*6,c.y0,kd);
+  const ry=(lerp(dir*-95,0,kin)+Math.sin(u*1.6+dir)*12)*(1-kd);
+  c.d.style.opacity=t>=t0?1:0;
+  c.d.style.transform=`translate(${x}px,${y}px) rotateY(${ry}deg) scale(${lerp(0.9,1.3,kb)*(1-kd)+kd})`;
+  const sp=P(t,0.75,0.6);const sx=sp>0&&sp<1?lerp(-30,130,eio(sp)):-99;
+  c.d.querySelector('.sh').style.background=`linear-gradient(110deg,transparent ${sx-15}%,rgba(255,255,255,.8) ${sx}%,transparent ${sx+15}%)`;
+}
+function C0(t){const on=t>=0.10&&t<2.46;$('C0').style.opacity=on?1:0;if(!on)return;const u=t-0.1;
+  crestAt(ATH,t,0.10,1,u);crestAt(RM,t,0.22,-1,u);
+  const kv=back(P(t,0.45,0.35)),kd=eio(P(t,2.20,0.18));const v=$('vs');
+  v.style.opacity=(t>=0.45?1:0)*(1-kd);v.style.transform=`translate(${540-52}px,${280-46+Math.sin(u*2.4)*5}px) scale(${kv})`;}
+
+/* ---- affiche 0-4 ---- */
 function Poster(t){
   const a=t>=2.46&&t<3.53, b=t>=5.84&&t<7.72;
   if(!show('P',a||b))return;
   let x=0;const u=a?t-2.46:t-5.84;
   if(b){const k=eo(P(t,5.84,0.24));x=(1-k)*1100;$('pw').style.filter=k<1?`blur(${(1-k)*14}px)`:'none';}else $('pw').style.filter='none';
-  $('pw').style.transform=`translate(${x+Math.sin(u*1.3)*4}px,${110+Math.cos(u*1.2)*4}px) scale(1.02)`;
-  // reflet diagonal sur le score (1re apparition, sur « Bilbao »)
+  const sh=a?shake(t,2.47,0.32,16):[0,0];          // impact sur « écrasant »
+  $('pw').style.transform=`translate(${x+sh[0]+Math.sin(u*1.3)*4}px,${110+sh[1]+Math.cos(u*1.2)*4}px) scale(1.02)`;
   const s=a?P(t,3.0,0.5):0;const sx=lerp(-30,130,eio(s));
   $('sweep').style.background=s>0&&s<1?`linear-gradient(115deg,transparent ${sx-12}%,rgba(255,255,255,.38) ${sx}%,transparent ${sx+12}%)`:'none';
-  // cadre doré autour de « Bellingham 41' »
   if(b){const k=eio(P(t,6.78,0.35));const X=366,Y=1450,W=376,H=82,L=2*(W+H);
     const pulse=t>7.13?0.5+0.5*Math.sin((t-7.13)*8):1;
+    $('spot').style.boxShadow=`0 0 0 2400px rgba(0,0,0,${0.42*k})`;   // le reste de l'affiche s'assombrit
     $('hl').innerHTML=k>0?`<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="20" fill="rgba(245,197,66,${0.16*k})" stroke="#f5c542" stroke-width="8" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-k)}" style="filter:drop-shadow(0 0 ${12+10*pulse}px rgba(245,197,66,.95))"/>`:'';}
-  else $('hl').innerHTML='';
+  else{$('hl').innerHTML='';$('spot').style.boxShadow='none';}
 }
-/* Bellingham : coupe sèche sur « Bellingham » */
+
+/* ---- Bellingham : le fond arrive en coupe sèche, lui remonte dans le cadre (« de retour »), halo derrière lui ---- */
 function Bel(t){if(!show('B',t>=3.87&&t<5.84))return;const u=t-3.87;
-  $('bi').style.transform=`scale(1.03) translate(${Math.sin(u*1.1)*6}px,${-4+u*3}px)`;}
-/* Emirates : coupe sèche sur « laisser », jusqu'à la fin */
+  const k=eo(P(t,3.87,0.32));
+  $('bbg').style.transform=`scale(1.04) translateX(${-10+u*7}px)`;
+  $('bfg').style.transform=`scale(1.04) translate(${6-u*5}px,${(1-k)*320}px)`;
+  $('bfg').style.filter=k<1?`blur(${(1-k)*10}px)`:'none';
+  const g=P(t,4.27,0.25),gd=P(t,4.75,0.6);
+  $('bglow').style.opacity=g*(1-0.55*gd);$('bglow').style.transform=`translateY(${Math.sin(u*1.5)*6}px)`;}
+
+/* ---- Emirates : parallaxe stade / joueurs, Arsenal passe en gris sur « morts » ---- */
 function Emi(t){if(!show('E',t>=12.41))return;const u=t-12.41;
-  $('ei').style.transform=`scale(1.03) translate(${-6+u*6}px,${Math.sin(u*1.4)*4}px)`;}
+  const sh=shake(t,12.89,0.28,9);
+  $('ebg').style.transform=`scale(1.05) translate(${-12+u*9}px,${sh[1]*0.5}px)`;
+  const f=`scale(1.04) translate(${8-u*7+sh[0]}px,${sh[1]}px)`;
+  $('efg').style.transform=f;$('efg2').style.transform=f;
+  $('efg2').style.opacity=eo(P(t,12.89,0.3));}
 
 const FX=[528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 528.8, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 509.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 506.3, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 510.7, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 509.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 522.5, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 510.4, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 524.7, 0.0],FY=[800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 800.5, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 819.9, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 828.1, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 805.6, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 795.2, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 813.8, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 814.4, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 810.9, 0.0];
 function camera(t){const i=Math.min(FX.length-1,Math.max(0,Math.round(t*30)));
   let s=1.12;
-  if(t>=10.87&&t<12.45)s+=0.12*eio(P(t,10.91,0.75)); // zoom doux sur « On a une revanche à prendre », tenu jusqu'à l'image
+  if(t>=10.87&&t<12.45)s+=0.12*eio(P(t,10.91,0.75));
   let tx=540-s*FX[i],ty=760-s*FY[i];
   tx=Math.min(0,Math.max(1080-1080*s,tx));ty=Math.min(0,Math.max(1920-1920*s,ty));
   $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
-window.seek=function(t){camera(t);Poster(t);Bel(t);Emi(t);};
-window.setFrame=async function(src){const c=$('cam');c.src=src;await c.decode();};
+window.seek=function(t){camera(t);C0(t);Poster(t);Bel(t);Emi(t);};
+window.setFrame=async function(src){await document.fonts.ready;const c=$('cam');c.src=src;await c.decode();};
 </script></body></html>
