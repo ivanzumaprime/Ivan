@@ -1,0 +1,151 @@
+<!doctype html>
+<!-- 2026-12-06 — « Amine Gouiri, meilleur attaquant de Ligue 1 » (14,80 s, 4 prises)
+     Plan (temps après coupes) — 4 images d'Ivan, un mouvement différent pour chacune :
+      2.16 C1 MARSEILLE → photo drapeau (tifo de Marseille) : volet depuis la gauche, Ken Burns lent ; couvre « et c'est Amine Gouiri »
+      4.45 C2 6 MATCHS → affiche « 6 matchs de suite » : arrive en whip depuis la droite, flottement, ballons qui pulsent un par un
+      6.49 A  JAMAIS-VU → glitch RVB (le seul de la vidéo)
+      9.15 C3 TREMBLER (les filets) → affiche OM–Nice : coupe sèche + l'image tremble, dérive lente ; sortie en volet
+     11.67 C4 TROPHÉE → affiche « joueur du mois » : iris depuis le trophée, paillettes dorées, balancement
+     13.19 A  C'EST VRAIMENT DU FOUTAGE DE GUEULE → zoom d'accent fluide jusqu'à la fin
+     Pas de pictos, pas de fuites de lumière, pas d'étalonnage. Sous-titres rendus à part. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#gR,#gC{z-index:2;mix-blend-mode:screen;opacity:0}
+#gR{filter:url(#fR)} #gC{filter:url(#fC)}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 38%,rgba(0,0,0,.6) 100%)}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 45%}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="fR"><feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+  <filter id="fC"><feColorMatrix type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
+</svg>
+<div id="world">
+  <img id="cam" class="camimg"><img id="gR" class="camimg"><img id="gC" class="camimg">
+  <div id="vig" class="layer"></div>
+
+  <!-- C1 photo drapeau (1080x1343) sur fond flouté de la même photo -->
+  <div id="L1" class="layer" style="z-index:30">
+    <img src="a/gouiri_drapeau.jpg" class="full" style="object-fit:cover;filter:blur(38px) brightness(.7);transform:scale(1.15)">
+    <img id="i1" src="a/gouiri_drapeau.jpg" class="abs" style="left:0;top:250px;width:1080px;height:1343px;transform-origin:50% 40%;box-shadow:0 30px 70px rgba(0,0,0,.6)">
+  </div>
+
+  <!-- C2 affiche 6 matchs de suite -->
+  <div id="L2" class="layer" style="z-index:31">
+    <img id="i2" src="a/six_matchs.png" class="full">
+    <svg id="balls" class="abs" width="1080" height="1920"></svg>
+  </div>
+
+  <!-- C3 affiche OM - Nice -->
+  <div id="L3" class="layer" style="z-index:32">
+    <img id="i3" src="a/om_nice.png" class="full">
+  </div>
+
+  <!-- C4 affiche joueur du mois -->
+  <div id="L4" class="layer" style="z-index:33">
+    <img id="i4" src="a/joueur_mois.png" class="full">
+    <svg id="spark" class="abs" width="1080" height="1920" style="filter:drop-shadow(0 0 8px rgba(255,210,90,.95))"></svg>
+  </div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+const SC=1080/936;   // affiches 936x1664 → 1080x1920
+
+/* ---------- caméra : tête d'Ivan recentrée (x = 540), visage mesuré par prise ---------- */
+const FACES=[[0,[500,780]],[3.967,[495,790]],[7.333,[512,770]],[10.6,[505,775]]];
+const faceAt=t=>{let f=FACES[0][1];for(const [s,v] of FACES) if(t>=s) f=v;return f;};
+const ACCENTS=[{t0:13.19,t1:14.9,amp:0.11,ramp:0.6}];
+function camera(t){
+  const c=M.faceDrift(t,{face:faceAt(t),target:[540,760],accents:ACCENTS});
+  const sh=M.shake(t,6.49,0.3,10);
+  const tx=clamp(c.tx+sh[0],1080-1080*c.s,0), ty=clamp(c.ty+sh[1],1920-1920*c.s,0);
+  const tr=`translate(${tx}px,${ty}px) scale(${c.s})`;
+  $('cam').style.transform=tr;
+  const acc=ACCENTS.find(a=>on(t,a.t0,a.t1));
+  $('vig').style.opacity=acc?E.outCubic(P(t,acc.t0,0.4))*0.75:0;
+  return tr;
+}
+
+/* ---------- glitch RVB sur « JAMAIS-VU » (4 images, le seul de la vidéo) ---------- */
+function glitch(t,tr){
+  const g=on(t,6.49,6.62), R=$('gR'), C=$('gC'), cam=$('cam');
+  if(!g){R.style.opacity=0;C.style.opacity=0;cam.style.opacity=1;return;}
+  const f=Math.floor((t-6.49)*30), off=[18,-13,9,-5][f]||5, dy=[0,5,-3,0][f]||0;
+  cam.style.opacity=0; R.style.opacity=1; C.style.opacity=1;
+  R.style.transform=`translate(${off}px,${dy}px) ${tr}`; C.style.transform=`translate(${-off}px,${-dy}px) ${tr}`;
+}
+
+/* ---------- C1 photo drapeau : 2.16 → 4.60 (volet depuis la gauche, Ken Burns lent) ---------- */
+function c1(t){
+  const L=$('L1'), a=2.16, b=4.60;
+  if(!on(t,a,b+0.05)){L.style.opacity=0;return;}
+  L.style.opacity=1;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'wipe',dir:[1,0],d:0.22});
+  const u=t-a; $('i1').style.transform=`scale(${1.0+u*0.012}) translate(${-u*4}px,${-u*3}px)`;
+}
+
+/* ---------- C2 affiche 6 matchs : 4.45 → 6.10 (whip depuis la droite, flottement, ballons qui pulsent) ---------- */
+const BALLS=[218,320,419,517,612,703].map(x=>[x*SC,1390*SC]);
+function c2(t){
+  const L=$('L2'), a=4.447, b=6.10;
+  if(!on(t,a,b+0.2)){L.style.opacity=0;$('balls').innerHTML='';return;}
+  L.style.opacity=1;
+  const i=FX.frameIn(L,t,a,{enter:'whip',dir:[1,0]}), o=FX.frameOut(L,t,b,{exit:'blurUp'});
+  L.style.transform=i+' '+o;
+  $('i2').style.transform=FX.idle(t,a,'float',4);
+  // un anneau lumineux passe sur chaque ballon, l'un après l'autre (compte jusqu'à 6)
+  let h='';
+  BALLS.forEach(([x,y],k)=>{const t0=a+0.32+k*0.13; if(t<t0) return; const q=P(t,t0,0.45);
+    h+=`<circle cx="${x}" cy="${y}" r="${40+q*34}" fill="none" stroke="#7fe3ff" stroke-width="${7*(1-q)}" opacity="${1-q}"/>`;});
+  $('balls').innerHTML=h;
+}
+
+/* ---------- C3 affiche OM–Nice : 9.15 → 10.55 (coupe sèche + l'image tremble, dérive ; sortie en volet) ---------- */
+function c3(t){
+  const L=$('L3'), a=9.153, b=10.55;
+  if(!on(t,a,b+0.2)){L.style.opacity=0;return;}
+  L.style.opacity=1; L.style.clipPath='';
+  const o=FX.frameOut(L,t,b,{exit:'wipe',dir:[-1,0],d:0.2});
+  const sh=M.shake(t,a,0.45,22,5);
+  L.style.transform=o;
+  $('i3').style.transform=`translate(${sh[0]}px,${sh[1]}px) rotate(${sh[2]}deg) scale(${1.03+(t-a)*0.01}) translateX(${-(t-a)*8}px)`;
+}
+
+/* ---------- C4 affiche joueur du mois : 11.67 → 13.12 (iris depuis le trophée, paillettes, balancement) ---------- */
+const TROPHY=[470*SC,960*SC];
+function c4(t){
+  const L=$('L4'), a=11.67, b=13.12;
+  if(!on(t,a,b+0.2)){L.style.opacity=0;$('spark').innerHTML='';return;}
+  L.style.opacity=1;
+  const i=FX.frameIn(L,t,a,{enter:'iris',from:TROPHY,d:0.24}), o=FX.frameOut(L,t,b,{exit:'blurUp'});
+  L.style.transform=i+' '+o;
+  $('i4').style.transform=FX.idle(t,a,'sway',2);
+  // paillettes dorées qui scintillent autour du trophée
+  const r=M.rng(11); let h='';
+  for(let k=0;k<44;k++){
+    const ang=r()*Math.PI*2, rad=60+r()*300, x=TROPHY[0]+Math.cos(ang)*rad, y=TROPHY[1]+Math.sin(ang)*rad*0.9-60-(t-a)*(20+r()*40);
+    const ph=r()*6, sp=5+r()*5, s=(14+r()*24)*Math.max(0,Math.sin((t-a)*sp+ph))*clamp((t-a-0.12)*4);
+    if(s<0.5) continue;
+    h+=`<path transform="translate(${x} ${y}) rotate(${(t-a)*90+k*20})" d="M0,${-s} Q${s*0.18},${-s*0.18} ${s},0 Q${s*0.18},${s*0.18} 0,${s} Q${-s*0.18},${s*0.18} ${-s},0 Q${-s*0.18},${-s*0.18} 0,${-s}z" fill="${k%3?'#ffe08a':'#ffffff'}" opacity=".95"/>`;
+  }
+  $('spark').innerHTML=h;
+}
+
+window.seek=function(t){
+  const tr=camera(t); glitch(t,tr);
+  c1(t); c2(t); c3(t); c4(t);
+};
+window.setFrame=async function(src){ for(const id of ['cam','gR','gC']){$(id).src=src;} await Promise.all(['cam','gR','gC'].map(id=>$(id).decode())); };
+window.ready=Promise.resolve();
+</script>
+</body></html>
