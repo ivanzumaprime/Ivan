@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- 2026-12-07 — « Pérez, comment tu oses vouloir virer le Special One » (24,81 s, 9 prises)
+     Plan (temps après coupes) — 4 images d'Ivan, un mouvement différent pour chacune :
+      0.80 C1 PÉREZ → Pérez et Mourinho au bureau : volet depuis la gauche, rayon de lumière qui glisse ; couvre « comment tu oses vouloir virer le Special One »
+      3.68 A  ENLÈVE-TOI VITE CETTE IDÉE DE LA TÊTE → facecam
+      6.40 C2 MBAPPÉ (et Vinicius) → photo Vini–Mbappé sur fond flouté : whip depuis la droite, flottement
+      9.76 C3 COACH (depuis Ancelotti) → affiche Mourinho / Ancelotti : iris depuis la tête de Mourinho, puis lente montée vers Ancelotti sur « Ancelotti »
+     13.60 A  FAUT VRAIMENT ÊTRE UN FOOTIX → poussée lente vers le visage (chambrage)
+     20.32 A  CORROMPUS → petit recul sec de la caméra (« on ne nous la fait pas »), différent de la poussée
+     23.26 C4 PÉREZ (le vrai problème) → portrait de Pérez : coupe sèche + secousse, assombrissement des bords ; sortie whip à 24.25
+     Tête d'Ivan recentrée image par image (suivi YuNet lissé par prise, règle 2026-12-07). Pas de pictos, pas de fuites, pas d'étalonnage, pas de glitch. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 38%,rgba(0,0,0,.6) 100%)}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 45%}
+.bgblur{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(42px) brightness(.55)}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam" class="camimg">
+  <div id="vig" class="layer"></div>
+
+  <!-- C1 Pérez + Mourinho au bureau (1080x1920) -->
+  <div id="L1" class="layer" style="z-index:30">
+    <img id="i1" src="a/perez_mourinho_bureau.png" class="full">
+    <div id="ray" class="abs" style="width:1080px;height:1920px;mix-blend-mode:screen;opacity:.0;background:linear-gradient(115deg,transparent 40%,rgba(255,230,180,.35) 48%,transparent 56%)"></div>
+  </div>
+
+  <!-- C2 Vini – Mbappé (1179x1459 → 1080x1336) sur fond flouté -->
+  <div id="L2" class="layer" style="z-index:31">
+    <div class="bgblur" style="background-image:url(a/vini_mbappe.jpg)"></div>
+    <img id="i2" src="a/vini_mbappe.jpg" class="abs" style="top:170px;width:1080px;height:1336px;transform-origin:50% 50%;box-shadow:0 30px 80px rgba(0,0,0,.7)">
+  </div>
+
+  <!-- C3 Mourinho / Ancelotti (1080x1920) -->
+  <div id="L3" class="layer" style="z-index:32">
+    <img id="i3" src="a/mourinho_ancelotti.png" class="full" style="transform-origin:50% 30%">
+  </div>
+
+  <!-- C4 portrait Pérez (1125x1278 → 1080x1227) sur fond flouté -->
+  <div id="L4" class="layer" style="z-index:33">
+    <div class="bgblur" style="background-image:url(a/perez.jpg)"></div>
+    <img id="i4" src="a/perez.jpg" class="abs" style="top:190px;width:1080px;height:1227px;transform-origin:50% 40%;box-shadow:0 30px 80px rgba(0,0,0,.7)">
+    <div id="dark4" class="abs" style="width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 32%,transparent 35%,rgba(0,0,0,.65) 100%);opacity:0"></div>
+  </div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+
+/* ---------- caméra : suivi du visage image par image, tête toujours au centre (x = 540) ---------- */
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){
+  let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1);
+  const j=Math.min(TRACK.length-1,i+1), u=clamp(t*30-i);
+  return segOf(j/30)===segOf(t)?[lerp(TRACK[i][0],TRACK[j][0],u),lerp(TRACK[i][1],TRACK[j][1],u)]:TRACK[i];
+}
+const ACCENTS=[{t0:13.60,t1:16.71,amp:0.10,ramp:0.8}];
+function camera(t){
+  const f=faceAt(t);
+  let sc=1.10+0.012*Math.sin(t*0.5);
+  for(const a of ACCENTS) if(t>=a.t0&&t<a.t1) sc+=kf(t,[[a.t0,0],[a.t0+a.ramp,a.amp],[a.t1,a.amp*1.12]],E.inOutCubic);
+  // « CORROMPUS » : recul sec de la caméra (zoom 1.18 → base en 0,35 s)
+  sc+=kf(t,[[20.30,0],[20.36,0.09],[20.75,0]],E.outCubic);
+  sc=Math.max(sc,540/f[0]+0.004,540/(1080-f[0])+0.004);
+  const tx=540-f[0]*sc, ty=clamp(870-f[1]*sc+5*Math.cos(t*0.29),1920-1920*sc,0);
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+  const acc=ACCENTS.find(a=>on(t,a.t0,a.t1));
+  $('vig').style.opacity=acc?E.outCubic(P(t,acc.t0,0.6))*0.7:0;
+}
+
+/* ---------- C1 bureau : 0.80 → 3.62 (volet depuis la gauche, rayon de lumière, Ken Burns lent ; sortie whip) ---------- */
+function c1(t){
+  const L=$('L1'), a=0.80, b=3.62;
+  if(!on(t,a,b+0.2)){L.style.opacity=0;return;}
+  L.style.opacity=1;
+  const i=FX.frameIn(L,t,a,{enter:'wipe',dir:[1,0],d:0.24}), o=FX.frameOut(L,t,b,{exit:'whip',dir:[-1,0]});
+  L.style.transform=i+' '+o;
+  $('i1').style.transform=FX.idle(t,a,'kenburns',1);
+  const r=$('ray'), k=P(t,a+0.2,2.2);
+  r.style.opacity=Math.sin(Math.PI*k)*0.9; r.style.transform=`translateX(${lerp(-500,500,E.inOutCubic(k))}px)`;
+}
+
+/* ---------- C2 Vini – Mbappé : 6.40 → 8.10 (whip depuis la droite, flottement ; sortie blurUp) ---------- */
+function c2(t){
+  const L=$('L2'), a=6.40, b=8.10;
+  if(!on(t,a,b+0.2)){L.style.opacity=0;return;}
+  L.style.opacity=1;
+  const i=FX.frameIn(L,t,a,{enter:'whip',dir:[1,0]}), o=FX.frameOut(L,t,b,{exit:'blurUp'});
+  L.style.transform=i+' '+o;
+  $('i2').style.transform=FX.idle(t,a,'float',4)+` scale(${1+(t-a)*0.006})`;
+}
+
+/* ---------- C3 Mourinho / Ancelotti : 9.76 → 11.50 (iris depuis Mourinho, montée lente vers Ancelotti ; sortie volet) ---------- */
+function c3(t){
+  const L=$('L3'), a=9.76, b=11.50;
+  if(!on(t,a,b+0.25)){L.style.opacity=0;return;}
+  L.style.opacity=1;
+  FX.frameIn(L,t,a,{enter:'iris',from:[440,1000],d:0.26});
+  FX.frameOut(L,t,b,{exit:'wipe',dir:[-1,0],d:0.22});
+  // sur « Ancelotti » (10.72) la vue glisse doucement vers le haut (Ancelotti), sans grossir les visages
+  const up=E.inOutCubic(P(t,10.62,0.7));
+  $('i3').style.transform=`scale(${1.035+(t-a)*0.006}) translateY(${up*14}px)`;
+}
+
+/* ---------- C4 Pérez : 23.26 → 24.25 (coupe sèche + secousse, bords assombris ; sortie whip) ---------- */
+function c4(t){
+  const L=$('L4'), a=23.26, b=24.25;
+  if(!on(t,a,b+0.25)){L.style.opacity=0;return;}
+  L.style.opacity=1; L.style.clipPath=''; L.style.filter='';
+  const o=FX.frameOut(L,t,b,{exit:'whip',dir:[0,-1]});
+  L.style.transform=o;
+  const sh=M.shake(t,a,0.35,16,5);
+  $('i4').style.transform=`translate(${sh[0]}px,${sh[1]}px) rotate(${sh[2]}deg) scale(${1.0+(t-a)*0.02})`;
+  $('dark4').style.opacity=E.outCubic(P(t,a+0.2,0.5));
+}
+
+window.seek=function(t){ camera(t); c1(t); c2(t); c3(t); c4(t); };
+window.setFrame=async function(src){ $('cam').src=src; await $('cam').decode(); };
+window.ready=Promise.all([...document.images].map(im=>im.decode().catch(()=>{})));
+</script>
+</body></html>

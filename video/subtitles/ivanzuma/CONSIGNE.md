@@ -54,3 +54,26 @@ Ajuste d’abord la silhouette des lettres et leur taille, puis le trait, le hal
 - `check_glyphs.py` est lancé par `burn.sh` avant chaque rendu : si « Œ » manque dans la police, il le
   remplace par « OE » ; si un autre caractère manque, l'export s'arrête.
 - Ne pas changer le style des sous-titres pour régler un problème de caractère.
+
+## Style « labo » — officiel depuis le 2026-12-08 (validé par Ivan)
+Remplace la partie « Animation » ci-dessus (la typo, le trait, le halo noir et la position ne changent pas).
+- **Entrée mot par mot** : dans une ligne, chaque mot arrive 45 ms après le précédent avec un rebond (ressort) et un flou
+  horizontal court. La 2e ligne arrive à son repère audio en descendant légèrement. Sortie inchangée (étirement + flou).
+- **Le bloc respire** : +3,5 % d'échelle pendant qu'il est affiché.
+- **`"punch": true`** (sur un groupe ou une ligne) : le texte arrive en grand (×1,9) et se pose en 0,11 s avec un rebond
+  et une petite secousse. Réservé aux 2–4 moments forts d'une vidéo (nom du joueur dont on parle, mot choc, chute).
+- **`"scale": 1.2`** (groupe ou ligne) : grossit un mot clé (1,2 à 1,35), la largeur max (72 %) reste respectée.
+- **Code couleur** (une couleur doit servir, plus de couleur au hasard) :
+  | Couleur (`c`) | Sert pour | Exemple |
+  |---|---|---|
+  | `jaune` | joueurs, entraîneurs | GOUIRI, MOURINHO |
+  | `cyan` | clubs, compétitions | MARSEILLE, LIGUE 1 |
+  | `vert` | chiffres, scores | 6 MATCHS |
+  | `magenta` | mot choc, chute | JAMAIS-VU |
+  | `rouge` | négatif : blessure, défaite, carton | BLESSÉ, ROUGE |
+  | `or` | trophées, records, Ballon d'Or | LIGA, BALLON D'OR |
+  | `orange` | argent, transferts, salaires | 100 MILLIONS |
+  | `violet` | chambrage, ironie | FOOTIX |
+  | `menthe` | positif, éloge | ÉNORME |
+  | `bleuciel` | l'adversaire (Barça, PSG…) | BARÇA |
+  La majorité des mots reste en blanc.

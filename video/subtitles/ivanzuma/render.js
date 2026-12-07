@@ -11,7 +11,8 @@ const path = require('path');
   const dur = Number(durArg || Math.max(...captions.groups.map(g => g.end)) + 0.1);
   fs.mkdirSync(outDir, { recursive: true });
 
-  const browser = await chromium.launch();
+  const mac = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  const browser = await chromium.launch(fs.existsSync(mac) ? { executablePath: mac } : {});
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   await page.goto('file://' + path.join(__dirname, 'overlay.html'));
   await page.evaluate(async () => { await document.fonts.load('900 82px "IVZ"'); await document.fonts.ready; });

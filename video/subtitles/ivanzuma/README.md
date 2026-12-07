@@ -32,7 +32,8 @@ Style officiel de sous-titres pour tous les montages Ivanzuma (capitales en poli
 
 - Temps en secondes, calés sur l'audio **après** les coupes.
 - Groupes de 1–2 mots (3 max), une ou deux lignes ; `start` d'une ligne = arrivée de la 2e ligne.
-- Couleurs : `blanc` (défaut), `vert`, `cyan`, `menthe`, `jaune`, `magenta` — une seule couleur d'accent par groupe, la majorité en blanc.
+- Couleurs : `blanc` (défaut), `jaune`, `cyan`, `vert`, `magenta`, `rouge`, `or`, `orange`, `violet`, `menthe`, `bleuciel` — code couleur dans `CONSIGNE.md`, la majorité en blanc.
+- Optionnel : `punch: true` (arrivée en grand + rebond) et `scale` (grossir), sur un groupe ou une ligne.
 - Optionnel par groupe : `x`, `y` (fractions du cadre) pour dégager le visage, `tilt` (degrés).
 
 ## Police

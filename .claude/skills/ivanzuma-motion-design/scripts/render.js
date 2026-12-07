@@ -28,7 +28,7 @@ else {
 }
 fs.mkdirSync(outDir, { recursive: true });
 const camCount = cam ? fs.readdirSync(path.dirname(path.resolve(cam))).filter(f => /\.(jpe?g|png)$/i.test(f)).length : 0;
-const exe = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => fs.existsSync(p));
+const exe = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => fs.existsSync(p));
 
 (async () => {
   const browser = await chromium.launch(exe ? { executablePath: exe, args: ['--disable-gpu'] } : { args: ['--disable-gpu'] });

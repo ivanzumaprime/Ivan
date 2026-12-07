@@ -74,49 +74,75 @@ function lineCanvas(words) {
   cache.set(key, r); return r;
 }
 
-// Dessine avec échelle X/Y et flou horizontal simulé (copies décalées sur X).
-function drawLine(L, cx, baselineY, sx, sy, blur, alpha, rot) {
-  const n = blur > 0.5 ? Math.min(25, Math.max(5, Math.ceil(blur / 2.5))) : 1;
+// Dessine avec échelle X/Y, flou X/Y simulé (copies décalées), décalage, rotation, opacité.
+function drawLine(L, cx, baselineY, o) {
+  const bx = o.bx || 0, by = o.by || 0, m = Math.max(bx, by);
+  const n = m > 0.5 ? Math.min(21, Math.max(5, Math.ceil(m / 2.5))) : 1;
   const a = n === 1 ? 1 : Math.min(1, 3.2 / n);
   ctx.save();
-  ctx.translate(cx, baselineY); ctx.rotate(rot || 0); ctx.scale(sx, sy);
+  ctx.translate(cx + (o.dx || 0), baselineY + (o.dy || 0)); ctx.rotate(o.rot || 0); ctx.scale(o.sx ?? 1, o.sy ?? 1);
   for (let i = 0; i < n; i++) {
-    const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * 2 * blur;
-    ctx.globalAlpha = alpha * a;
-    ctx.drawImage(L.c, -L.c.width / 2 + off, -L.base);
+    const f = n === 1 ? 0 : (i / (n - 1) - 0.5) * 2;
+    ctx.globalAlpha = (o.a ?? 1) * a;
+    ctx.drawImage(L.c, -L.c.width / 2 + f * bx, -L.base + f * by);
   }
   ctx.restore();
 }
 
 const clamp = v => Math.max(0, Math.min(1, v));
 const easeOut = v => 1 - Math.pow(1 - v, 3);
+const spring = (tau, f, z) => tau <= 0 ? 0 : 1 - Math.exp(-z * f * tau) * Math.cos(f * Math.sqrt(1 - z * z) * tau);
 
+// Style officiel depuis le 2026-12-08 (ex-« labo sous-titres ») :
+//  - chaque mot entre l'un après l'autre (décalage P.wordStagger) avec un rebond (ressort) + flou horizontal court ;
+//  - la 2e ligne arrive à son repère audio en descendant légèrement ;
+//  - groupe ou ligne "punch": true → arrive en grand (P.punchFrom) et se pose avec rebond + petite secousse ;
+//  - "scale" (groupe ou ligne) grossit un mot clé ; le bloc « respire » (+P.breathe) pendant l'affichage ;
+//  - sortie inchangée : étirement X / écrasement Y + flou.
 window.frame = (t) => {
   ctx.clearRect(0, 0, W, H);
   const g = CAP.groups.find(g => t >= g.start && t < g.end);
   if (g) {
-    const lines = g.lines;
+    const tmp = ctx; tmp.font = `900 ${fontPx()}px "IVZ", "IVZ-secours"`; tmp.letterSpacing = (P.letterSpacing * S) + 'px';
+    const sp = tmp.measureText(' ').width * 1.05;
+    const gs = g.scale || 1, tx = g.end - t;
+    const sc = g.lines.map(l => (l.scale || 1) * gs);
     const lh = P.lineHeight * SY;
-    const cx = (g.x ?? P.centerX) * W;
-    const cy = (g.y ?? P.centerY) * H;
-    const firstBase = cy - (lines.length - 1) * lh / 2 + fontPx() * 0.36;
-    const enter = clamp((t - g.start) / (P.enterMs / 1000));
-    const exit = clamp((t - (g.end - P.exitMs / 1000)) / (P.exitMs / 1000));
-    lines.forEach((ln, i) => {
-      const ls = ln.start ?? g.start;
-      if (t < ls) return;
-      const L = lineCanvas(ln.words);
-      let sx = 1, sy = 1, blur = 0, alpha = 1, dy = 0;
-      if (i === 0 || ls === g.start) {
-        const e = easeOut(enter);
-        sx = 0.82 + 0.18 * e; sy = 0.92 + 0.08 * e; blur = P.blurPx * S * (1 - e);
-      } else {
-        const e = easeOut(clamp((t - ls) / (P.line2Ms / 1000)));
-        dy = -P.line2Drop * SY * (1 - e); alpha = 0.4 + 0.6 * e; blur = P.blurPx * 0.4 * S * (1 - e);
-      }
-      if (exit > 0) { const x = Math.pow(exit, 0.7); sx *= 1 + (P.exitStretchX - 1) * x; sy *= 1 - (1 - P.exitSquashY) * x; blur = Math.max(blur, P.exitBlurPx * S * x); }
-      const rot = (g.tilt || 0) * Math.PI / 180 * (1 - enter);
-      drawLine(L, cx, firstBase + i * lh + dy, sx, sy, blur, alpha, rot);
+    const hs = sc.map(s => lh * Math.max(1, s));
+    const totH = hs.reduce((a, b) => a + b, 0) - hs[0] / 2 - hs[hs.length - 1] / 2;
+    const cxC = (g.x ?? P.centerX) * W;
+    let yc = (g.y ?? P.centerY) * H - totH / 2 + fontPx() * 0.36;
+    const ex = Math.pow(clamp((P.exitMs / 1000 - tx) / (P.exitMs / 1000)), 0.7);
+    const breathe = 1 + P.breathe * clamp((t - g.start) / (g.end - g.start));
+    g.lines.forEach((ln, li) => {
+      const by = yc; if (li < g.lines.length - 1) yc += (hs[li] + hs[li + 1]) / 2;
+      const ls = ln.start ?? g.start, te = t - ls; if (te < 0) return;
+      const Ls = ln.words.map(w => lineCanvas([w]));
+      let s = sc[li];
+      const tot = Ls.reduce((a, L) => a + L.width, 0) + sp * (Ls.length - 1);
+      if (tot * s > P.maxWidth * W) s = P.maxWidth * W / tot;
+      const punch = g.punch || ln.punch;
+      let x = cxC - tot * s / 2;
+      Ls.forEach((L, i) => {
+        const cx = x + L.width * s / 2; x += (L.width + sp) * s;
+        const o = {};
+        if (punch) {
+          const e = easeOut(clamp(te / (P.punchMs / 1000)));
+          const wob = 1 - 0.07 * Math.sin(clamp((te - P.punchMs / 1000) / 0.14) * Math.PI);
+          o.sx = o.sy = s * (P.punchFrom - (P.punchFrom - 1) * e) * wob * breathe;
+          o.a = clamp(te / 0.05); o.bx = o.by = (1 - e) * 10 * S;
+          if (te > 0.1 && te < 0.2) { o.dx = Math.sin(te * 180) * 7 * S; o.dy = Math.cos(te * 230) * 5 * S; }
+        } else {
+          const tt = te - i * P.wordStagger; if (tt < 0) return;
+          const k = spring(tt, P.springFreq, P.springZeta);
+          o.sx = s * (0.62 + 0.38 * k) * breathe; o.sy = s * (0.8 + 0.2 * k) * breathe;
+          o.bx = P.blurPx * S * (1 - easeOut(clamp(tt / 0.08))); o.a = clamp(tt / 0.035);
+          if (li > 0) o.dy = -(1 - easeOut(clamp(tt / 0.1))) * 18 * S;
+        }
+        if (ex > 0) { o.sx *= 1 + (P.exitStretchX - 1) * ex; o.sy *= 1 - (1 - P.exitSquashY) * ex; o.bx = Math.max(o.bx || 0, P.exitBlurPx * S * ex); }
+        o.rot = (g.tilt || 0) * Math.PI / 180 * (1 - clamp(te / 0.1));
+        drawLine(L, cx, by, o);
+      });
     });
   }
   return cv.toDataURL('image/png');

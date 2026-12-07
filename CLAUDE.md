@@ -274,3 +274,26 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   très répétitif, il était sur toutes les vidéos. Par défaut : rien. Si un mot fort mérite un effet sur la facecam,
   en choisir un autre, **différent d'une vidéo à l'autre et cohérent avec ce qu'il dit** (ex. « c'est du jamais-vu »
   → poussée lente vers son visage). Le glitch reste possible seulement si la phrase parle vraiment de bug/panne/choc.
+
+### 2026-12-08 — détails techniques (complément des règles du 2026-12-07 / 2026-12-08 ci-dessus)
+- **Suivi de la tête** : détecteur YuNet d'OpenCV (`~/.cache/ivan-models/yunet.onnx`), mesuré à **chaque image** du rush coupé.
+  Centre de la tête (et pas des yeux) : `x_tête = milieu_yeux − 5 × (|nez − milieu_yeux − 12| − 10)` (signé, zone morte ±10 px),
+  y = nez. Script de référence : `projects/2026-12-07-om-prime/faces_head.py`. Lissage gaussien dans chaque prise
+  (σ ≈ 0,16 s, 0,05 s près d'une coupe, jamais à travers une coupe ; coupes calées sur l'image exacte), rejet des fausses
+  détections (y hors 780–1060, écart > 60 px à la médiane). Caméra : aucune dérive horizontale, zoom minimum
+  `max(540/x, 540/(1080−x))`, nez placé vers y = 870. Exemple complet : `comp.html` + `facetrack.js` des projets du 2026-12-07.
+- **Musique de fond** : ajoutée comme entrée de `sfx.json` (`t: 0`, fichier `music_bed.m4a` coupé à la durée de la vidéo avec
+  fondu de sortie 1 s). `gain = 10^((−29 − LUFS_morceau)/20)` pour viser ≈ −29 LUFS sous une voix à −14 LUFS
+  (mesure : `ffmpeg -i f.m4a -af ebur128 -f null -`).
+- **Musiques du dépôt** (`assets/music/`, silence de début déjà retiré) : `lacrimosa.m4a` (54 s, −16,5 LUFS),
+  `sujet_ton_enerver.m4a` (37 s, −12,4 LUFS), `epic_musique.m4a` (39,6 s, −8,4 LUFS).
+- **Image avec du texte sous les sous-titres** (ex. score « 1-0 ») : réduire l'image (≈ 80 %) sur un fond flouté d'elle-même
+  pour que le texte passe au-dessus des sous-titres (règle du 2026-12-02 : on déplace l'image, jamais les sous-titres).
+- **Classement animé** (« L'OM passe devant le PSG ») : exemple dans `projects/2026-12-07-om-prime/comp.html` — les deux lignes
+  du tableau sont découpées en bandes qui s'échangent, les numéros de rang restent fixes, aucun chiffre inventé.
+- **Sous-titres** : moteur du style labo dans `video/subtitles/ivanzuma/overlay.html` + `preset.js` (référence d'origine :
+  `projects/labo-sous-titres/`, avec `palette.png` = planche du code couleur et `nouveau.json` = exemple Gouiri).
+- **Rendu** : `scripts/render.js` (compositions) et `video/subtitles/ivanzuma/render.js` utilisent Google Chrome s'il est
+  installé sur le Mac (`/Applications/Google Chrome.app`), sinon le Chromium de Playwright.
+- **Transcription de secours** : Parakeet (`tools/transcribe_parakeet.py`, modèle `~/.cache/hyperframes/parakeet/parakeet-tdt-0.6b-v3-int8`)
+  quand Hugging Face ne répond pas. Le relancer sur un passage douteux : il peut rater une prise entière (cas du 2026-12-07).

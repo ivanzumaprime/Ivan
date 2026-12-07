@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- 2026-12-07 — « L'OM est à son prime » (27,55 s, 8 prises)
+     Plan (temps après coupes) — 3 images d'Ivan, un mouvement différent pour chacune :
+      1.52 C1 BERNARD GENESIO → affiche Genesio : iris depuis son visage, flottement ; couvre « le meilleur entraîneur du monde »
+      7.44 A  TREMBLER → la facecam tremble brièvement (cohérent avec le mot)
+     10.60 C2 QUESTION DE TEMPS … CLASSEMENT → classement Ligue 1 : entre en fondu flou ; sur « PASSE DEVANT » (11.60)
+             la ligne MARSEILLE se soulève et passe au-dessus du PSG (les rangs 1 / 2 restent fixes), éclat cyan à l'arrivée
+     21.44 A  FAUT JAMAIS SOUS-ESTIMER … PEUPLE MARSEILLAIS → poussée lente vers le visage
+     25.42 C3 MERCI HØJBJERG → affiche OM 1-0 Nice / Højbjerg : coupe sèche + petit rebond, paillettes ; facecam sur « et allez l'OM »
+     Tête d'Ivan recentrée image par image (suivi YuNet lissé par prise). Pas de pictos, pas de fuites, pas d'étalonnage, pas de glitch. -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:MS;src:url(../../video/subtitles/ivanzuma/fonts/Montserrat-VF.ttf);font-weight:100 900}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 38%,rgba(0,0,0,.6) 100%)}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 45%}
+#tab{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
+.strip{position:absolute;left:18px;width:906px;overflow:hidden;transform-origin:50% 50%}
+.strip img{position:absolute;left:-18px;width:941px;height:1672px}
+.dig{position:absolute;left:58px;width:40px;text-align:center;font:800 37px/1 MS;letter-spacing:-1px}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam" class="camimg">
+  <div id="vig" class="layer"></div>
+
+  <!-- C1 Genesio (1080x1920) -->
+  <div id="L1" class="layer" style="z-index:30">
+    <img id="i1" src="a/genesio.png" class="full">
+  </div>
+
+  <!-- C2 classement (941x1672 → x1.1477) : 2 bandes mobiles PSG / MARSEILLE, rangs fixes -->
+  <div id="L2" class="layer" style="z-index:31;background:#020c1c">
+    <div id="tabw" class="full">
+      <div id="tab">
+        <img src="a/classement.png" class="abs" style="width:941px;height:1672px">
+        <div class="abs" style="left:18px;top:405px;width:906px;height:140px;background:#000c1a"></div>
+        <div id="sPSG" class="strip" style="top:406px;height:68px;z-index:2"><img src="a/classement.png" style="top:-406px">
+          <div class="abs" style="left:38px;top:8px;width:46px;height:52px;background:#000d1b"></div></div>
+        <div id="sOM" class="strip" style="top:474px;height:70px;z-index:3"><img src="a/classement.png" style="top:-474px">
+          <div class="abs" style="left:38px;top:8px;width:46px;height:54px;background:#17f1fc;border-radius:2px"></div>
+          <div id="omFlash" class="abs" style="width:906px;height:70px;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.85) 45%,transparent 60%);opacity:0;mix-blend-mode:screen"></div></div>
+        <div id="d1" class="dig" style="top:422px;z-index:5">1</div>
+        <div id="d2" class="dig" style="top:490px;z-index:5">2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C3 OM 1-0 Nice / Højbjerg (1080x1920) -->
+  <div id="L3" class="layer" style="z-index:32">
+    <div class="abs" style="inset:-80px;width:auto;height:auto;background:url(a/om_nice_hojbjerg.png) center/cover;filter:blur(42px) brightness(.6)"></div>
+    <img id="i3" src="a/om_nice_hojbjerg.png" class="abs" style="left:108px;top:20px;width:864px;height:1536px;transform-origin:50% 40%;box-shadow:0 30px 80px rgba(0,0,0,.7)">
+    <svg id="spark" class="abs" width="1080" height="1920" style="filter:drop-shadow(0 0 8px rgba(190,225,255,.95))"></svg>
+  </div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+const SC=1080/941;
+$('tab').style.transform=`scale(${SC})`;
+
+/* ---------- caméra : suivi du visage image par image, tête toujours au centre (x = 540) ---------- */
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){
+  let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1);
+  const j=Math.min(TRACK.length-1,i+1), u=clamp(t*30-i);
+  return segOf(j/30)===segOf(t)?[lerp(TRACK[i][0],TRACK[j][0],u),lerp(TRACK[i][1],TRACK[j][1],u)]:TRACK[i];
+}
+const ACCENTS=[{t0:21.44,t1:24.14,amp:0.10,ramp:0.8}];
+function camera(t){
+  const f=faceAt(t);
+  let sc=1.10+0.012*Math.sin(t*0.5);
+  for(const a of ACCENTS) if(t>=a.t0&&t<a.t1) sc+=kf(t,[[a.t0,0],[a.t0+a.ramp,a.amp],[a.t1,a.amp*1.12]],E.inOutCubic);
+  sc=Math.max(sc,540/f[0]+0.004,540/(1080-f[0])+0.004);
+  const sh=on(t,7.44,7.90)?M.shake(t,7.44,0.45,9,4):[0,0,0];   // « TREMBLER »
+  const tx=540-f[0]*sc+sh[0], ty=clamp(870-f[1]*sc+5*Math.cos(t*0.29),1920-1920*sc,0)+sh[1];
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${sc}) rotate(${sh[2]*0.5}deg)`;
+  const acc=ACCENTS.find(a=>on(t,a.t0,a.t1));
+  $('vig').style.opacity=acc?E.outCubic(P(t,acc.t0,0.6))*0.7:0;
+}
+
+/* ---------- C1 Genesio : 1.52 → 3.84 (iris depuis son visage, flottement ; sortie whip) ---------- */
+function c1(t){
+  const L=$('L1'), a=1.52, b=3.84;
+  if(!on(t,a,b+0.2)){L.style.opacity=0;return;}
+  L.style.opacity=1;
+  const i=FX.frameIn(L,t,a,{enter:'iris',from:[360,520],d:0.26}), o=FX.frameOut(L,t,b,{exit:'whip',dir:[-1,0]});
+  L.style.transform=i+' '+o;
+  $('i1').style.transform=FX.idle(t,a,'float',2)+` scale(${1.01+(t-a)*0.006})`;
+}
+
+/* ---------- C2 classement : 10.60 → 12.60, échange OM / PSG sur « passe devant » ---------- */
+function c2(t){
+  const L=$('L2'), a=10.60, b=12.60, s0=11.55;
+  if(!on(t,a,b+0.25)){L.style.opacity=0;return;}
+  L.style.opacity=1;
+  const i=FX.frameIn(L,t,a,{enter:'blur',d:0.24}), o=FX.frameOut(L,t,b,{exit:'blurUp'});
+  L.style.transform=i+' '+o;
+  // vue : léger recadrage vers le haut du tableau pendant l'échange (sans grossir au-delà de 4 %)
+  const fz=E.inOutCubic(P(t,a+0.1,0.9));
+  $('tabw').style.transform=`translateY(${-fz*8}px) scale(${1+fz*0.04})`; $('tabw').style.transformOrigin='50% 25%';
+  // échange : OM se soulève (0–0,2 s), monte de 68 px (0,15–0,6 s), se pose (0,6–0,8 s)
+  const lift=kf(t,[[s0,0],[s0+0.2,1],[s0+0.6,1],[s0+0.8,0]],E.inOutCubic);
+  const mv=E.inOutCubic(P(t,s0+0.15,0.45));
+  const om=$('sOM'), psg=$('sPSG');
+  om.style.transform=`translateY(${-68*mv}px) scale(${1+0.05*lift})`;
+  om.style.boxShadow=`0 ${10*lift}px ${30*lift}px rgba(0,0,0,${0.6*lift}), 0 0 ${40*lift}px rgba(40,240,255,${0.7*lift})`;
+  psg.style.transform=`translateY(${69*mv}px) scale(${1-0.02*lift})`;
+  psg.style.filter=`brightness(${1-0.25*lift})`;
+  // éclat sur la ligne OM à l'arrivée
+  const fl=P(t,s0+0.55,0.45); $('omFlash').style.opacity=fl>0&&fl<1?Math.sin(Math.PI*fl):0;
+  $('omFlash').style.transform=`translateX(${lerp(-600,600,fl)}px)`;
+  // rangs fixes : couleurs suivent la bande qui est dessous (cyan → chiffre foncé, sombre → chiffre blanc)
+  $('d1').style.color=mix([255,255,255],[4,20,30],mv); $('d2').style.color=mix([4,20,30],[255,255,255],mv);
+}
+const mix=(c1,c2,k)=>`rgb(${c1.map((v,i)=>Math.round(lerp(v,c2[i],k))).join(',')})`;
+
+/* ---------- C3 OM 1-0 Nice / Højbjerg : 25.42 → 26.60 (coupe sèche + rebond, paillettes ; sortie volet) ---------- */
+function c3(t){
+  const L=$('L3'), a=25.42, b=26.60;
+  if(!on(t,a,b+0.25)){L.style.opacity=0;$('spark').innerHTML='';return;}
+  L.style.opacity=1; L.style.clipPath=''; L.style.filter='';
+  FX.frameOut(L,t,b,{exit:'wipe',dir:[-1,0],d:0.22});
+  const sp=M.spring(t-a,{zeta:0.45,freq:2.6});
+  $('i3').style.transform=`scale(${lerp(1.035,1.0,sp)})`;
+  const r=M.rng(5); let h='';
+  for(let k=0;k<36;k++){
+    const x=80+r()*920, y=900+r()*500-(t-a)*(30+r()*50);
+    const ph=r()*6, f=5+r()*5, s=(10+r()*20)*Math.max(0,Math.sin((t-a)*f+ph))*clamp((t-a-0.1)*4);
+    if(s<0.5) continue;
+    h+=`<path transform="translate(${x} ${y}) rotate(${(t-a)*90+k*20})" d="M0,${-s} Q${s*0.18},${-s*0.18} ${s},0 Q${s*0.18},${s*0.18} 0,${s} Q${-s*0.18},${s*0.18} ${-s},0 Q${-s*0.18},${-s*0.18} 0,${-s}z" fill="${k%3?'#dff0ff':'#ffffff'}" opacity=".95"/>`;
+  }
+  $('spark').innerHTML=h;
+}
+
+window.seek=function(t){ camera(t); c1(t); c2(t); c3(t); };
+window.setFrame=async function(src){ $('cam').src=src; await $('cam').decode(); };
+window.ready=Promise.all([document.fonts.load('800 37px MS'),...[...document.images].map(im=>im.decode().catch(()=>{}))]);
+</script>
+</body></html>

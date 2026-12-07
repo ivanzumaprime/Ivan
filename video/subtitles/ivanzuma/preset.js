@@ -13,7 +13,9 @@ window.IVZ_PRESET = {
   halo: [{ blur: 22, alpha: 0.30 }, { blur: 60, alpha: 0.32 }],
   colors: {
     blanc: '#FFFFFF', vert: '#26FA0B', cyan: '#2CF0F5',
-    menthe: '#39EDBB', jaune: '#F9EE00', magenta: '#FD3BF8'
+    menthe: '#39EDBB', jaune: '#F9EE00', magenta: '#FD3BF8',
+    // palette étendue (labo sous-titres, officielle depuis le 2026-12-08)
+    rouge: '#FF3B30', or: '#FFB627', orange: '#FF7A1A', violet: '#A66BFF', bleuciel: '#5AB4FF'
   },
   haloColor: '#000000',   // halo NOIR sur TOUS les mots, blancs et en couleur (demande d'Ivan 2026-12-02)
   haloWhite: '#000000',
@@ -24,5 +26,11 @@ window.IVZ_PRESET = {
   blurPx: 22,
   exitStretchX: 1.18,     // mesuré sur la référence (plus fort que la consigne écrite)
   exitSquashY: 0.72,
-  exitBlurPx: 45
+  exitBlurPx: 45,
+  // animation « labo » (officielle depuis le 2026-12-08) : mots qui rebondissent l'un après l'autre,
+  // groupes « punch » qui arrivent en grand (≈ ×1,9) puis se posent avec un rebond et une petite secousse
+  wordStagger: 0.045,      // s entre deux mots d'une même ligne
+  springFreq: 24, springZeta: 0.38,
+  punchFrom: 1.9, punchMs: 110,
+  breathe: 0.035           // le groupe grossit de 3,5 % pendant qu'il est affiché
 };
