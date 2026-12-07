@@ -72,7 +72,7 @@ Test du skill : `bash .claude/skills/ivanzuma-motion-design/scripts/selftest.sh`
 - **Bruitages** : whoosh sur les zooms bruts et les transitions, impacts sur les mots forts.
   Insert d'image plein écran qui illustre un propos simple : un son de `assets/sfx/insert/`
   (voir « Règles apprises » du 2026-11-27).
-- **Musique** : aucune. Ivan l'ajoute dans l'app au moment de poster.
+- **Musique** : aucune par défaut (voir « Règles apprises » du 2026-12-07 et 2026-12-08). Une musique n'est ajoutée que sur demande d'Ivan.
 - **Ennemi n°1** : le manque de dynamisme. Il faut que quelque chose change à l'écran
   toutes les 1 à 2 secondes (coupe, zoom, image, couleur).
 
@@ -233,6 +233,41 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Plus jamais d'« éclairage »** (étalonnage `GRADE` de `video/effects.sh` : contraste, saturation, courbe,
   balance, accentuage, vignettage, grain) : Ivan l'a fait retirer sur la V3 et ne le veut plus sur **aucune vidéo**.
   La vidéo livrée est la sortie directe d'`assemble.py` (compositions + sous-titres + son), sans traitement couleur.
+
+### 2026-12-07 — image en plusieurs parties (vidéo Barça)
+- Quand une image a plusieurs parties (haut/bas, avant/après), on garde toujours l'image entière.
+- Quand Ivan dit « en haut » ou « en bas », la partie citée est mise en avant : l'autre partie s'assombrit
+  et un cadre clair entoure la bonne.
+- On ne recadre jamais une partie seule sur un fond flouté. Revenir à la même image pour la 2e partie est voulu : ce n'est pas un doublon.
+
+### 2026-12-07 et 2026-12-08 — recadrage facecam au centre
+- La tête d'Ivan est suivie image par image (plus une position unique par prise). Pas de balancement gauche-droite ;
+  le zoom monte juste assez pour garder la tête centrée.
+- On centre la **tête**, pas les yeux : quand Ivan tourne la tête de profil, le suivi compense pour ne pas le décentrer.
+- Contrôle : remesurer sur la vidéo finale (écart moyen visé : moins de 10 px) et vérifier à l'œil les passages où il tourne la tête.
+
+### 2026-12-07 et 2026-12-08 — musique de fond (sur demande uniquement)
+- Par défaut : **pas de musique**. J'en mets une seulement quand Ivan le demande.
+- Réglage : volume bas, environ 15 dB sous la voix. La musique démarre à la première image et s'efface sur la dernière seconde.
+  Le volume est mesuré pour chaque morceau.
+- Retirer le silence et le bruit de tap au début des enregistrements d'écran.
+- Musiques dans `assets/music/` : quand Ivan cite un de ces noms, je prends le fichier correspondant :
+  « lacrimosa » → `lacrimosa.m4a` (requiem de Mozart, dramatique) ;
+  « sujet ton énerver » → `sujet_ton_enerver.m4a` (piano et boîte à musique, inquiétante) ;
+  « Epic musique » → `epic_musique.m4a` (piano et violon).
+
+### 2026-12-08 — sous-titres : style labo devenu officiel
+- Le style labo de `video/subtitles/ivanzuma/` (fichiers `overlay.html`, `preset.js`, `CONSIGNE.md`, `README.md`) est la référence.
+- Animation : mots qui entrent un par un (45 ms d'intervalle) avec rebond ; le bloc grossit de 3,5 % pendant l'affichage.
+- Option « punch » : texte en grand (×1,9), posé avec rebond et petite secousse. À garder pour 2 à 4 moments forts par vidéo.
+- Option « scale » : mot clé agrandi de 1,2 à 1,35.
+- Ne change pas : police Milker, contour noir, halo noir, position, sortie.
+- Code couleur (majorité en blanc) : jaune = joueurs, entraîneurs ; cyan = clubs, compétitions ; vert = chiffres, scores ;
+  magenta = mot choc, chute ; rouge = négatif (blessure, défaite, carton) ; or = trophées, records ;
+  orange = argent, transferts, salaires ; violet = chambrage, ironie ; menthe = positif, éloge ; bleu ciel = l'adversaire (Barça, PSG…).
+
+### 2026-12-08 — outils de rendu
+- Les rendus des compositions et des sous-titres utilisent Google Chrome (installé sur le Mac d'Ivan) avec Playwright (`package.json`).
 
 ### 2026-12-06 — retours sur « Amine Gouiri » (V1 → V2)
 - **Plus de glitch RVB systématique sur la tête d'Ivan** (le dédoublement rouge/cyan sur le mot choc) : Ivan le trouve
