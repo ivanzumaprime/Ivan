@@ -1,0 +1,194 @@
+<!doctype html>
+<!-- 2026-12-08 — « Le PSG va perdre contre Aston Villa pour 4 raisons » (52,03 s, 13 prises)
+     Plan (temps après coupes) — 6 images d'Ivan, un mouvement différent pour chacune, texte des images jamais sous les sous-titres :
+      1.36 C1 CONTRE ASTON VILLA → affiche Villa / PSG : iris depuis le visage, flottement
+      3.60 A  DEVRAIT VRAIMENT INQUIÉTER LES PARISIENS → poussée lente vers le visage
+      7.44 C2 A REMPORTÉ 5 DE SES 6 → affiche « 5 victoires sur 6 » coupée en 2 (titre au-dessus des sous-titres, logos dessous),
+              les 6 logos/années tombent un par un sur « 5 de ses 6 matchs »
+     12.64 A  TAPER → petite secousse de la facecam
+     15.36 A  NUMÉRO 2 → poussée douce
+     17.20 C3 LE PSG S'EST DÉPLACÉ AU VILLA PARK → affiche 3-2 coupée en 2 ; le score rebondit sur « 3-2 », reflet sur « Paris qualifié » (« match aller »)
+     26.94 C4 D'UNAI EMERY → Emery / Luis Enrique : coupe sèche + rebond ; sur « remontada » la vue monte vers la vignette 2017 · 6-1
+     33.98 C5 A REMPORTÉ SES TROIS → « 3 victoires à domicile » descendue sous les sous-titres ; le 3 rebondit sur « trois », paillettes or
+     37.02 A  NUMÉRO 4 → poussée douce
+     38.70 C6 N'A PERDU AUCUN DE SES 15 → grille de Villa Park remontée ; le 15 rebondit, reflet sur « 14 victoires · 1 nul »
+     50.22 A  REDESCENDEZ SUR TERRE → la facecam « tombe » avec un rebond (cohérent avec le mot)
+     Tête d'Ivan recentrée image par image. Pas de pictos, pas de fuites, pas d'étalonnage, pas de glitch, pas de titre. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 38%,rgba(0,0,0,.6) 100%)}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.bgblur{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(40px) brightness(.8)}
+.pc{position:absolute;left:0;width:1080px;background-size:1080px 1920px;background-repeat:no-repeat}
+.shadow{box-shadow:0 26px 70px rgba(0,0,0,.55)}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam" class="camimg">
+  <div id="vig" class="layer"></div>
+
+  <!-- C1 Villa / PSG -->
+  <div id="L1" class="layer" style="z-index:30"><img id="i1" src="a/villa_psg.png" class="full" style="transform-origin:50% 45%"></div>
+
+  <!-- C3 3-2 : affiche entière réduite, rien de superposé (demande d'Ivan, V3/V4) -->
+  <!-- C2 5 victoires sur 6 : haut (280–1346) en 20, bas (1346–1790) en 1300, vides remplis par le fond net de l'affiche -->
+  <div id="L2" class="layer" style="z-index:31;background:#4a0d1a">
+    <div class="pc" style="top:0px;height:20px;background-image:url(a/cinq6.png);background-position:0 -260px;"></div><div class="pc" style="top:1086px;height:214px;background-image:url(a/cinq6.png);background-position:0 -40px;"></div><div class="pc" style="top:1744px;height:130px;background-image:url(a/cinq6.png);background-position:0 -1790px;"></div><div class="pc" style="top:1874px;height:46px;background-image:url(a/cinq6.png);background-position:0 -0px;"></div>
+    <div id="c2top" class="pc" style="top:20px;height:1066px;background-image:url(a/cinq6.png);background-position:0 -280px;transform-origin:50% 60%"></div>
+    <div class="pc" style="top:1300px;height:280px;background-image:url(a/cinq6.png);background-position:0 -0px;"></div><div class="pc" style="top:1580px;height:164px;background-image:url(a/cinq6.png);background-position:0 -40px;"></div>
+    <div id="c2bot" class="abs" style="top:1300px;width:1080px;height:444px"></div>
+  </div>
+  <div id="L3" class="layer" style="background:#360a15;z-index:32"><img id="i3" src="a/score32.png" class="abs" style="left:173px;top:20px;width:734px;height:1306px;transform-origin:50% 0;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45)"></div>
+
+  <!-- C4 Emery / Luis Enrique -->
+  <div id="L4" class="layer" style="z-index:33"><img id="i4" src="a/emery_enrique.png" class="full"></div>
+
+  <!-- C5 3 victoires à domicile : descendue de 240 px (bande du haut = morceau net de l'affiche) -->
+  <div id="L5" class="layer" style="z-index:34;background:#0b1430">
+    <div class="pc" style="top:0px;height:240px;background-image:url(a/emery3.png);background-position:0 -1640px;"></div>
+    <div id="c5img" class="pc" style="top:240px;height:1680px;background-image:url(a/emery3.png);background-position:0 0"></div>
+    <div id="c5three" class="pc" style="top:1240px;left:100px;width:200px;height:330px;background-image:url(a/emery3.png);background-position:-100px -1000px;transform-origin:50% 60%"></div>
+    <svg id="spark5" class="abs" width="1080" height="1920" style="filter:drop-shadow(0 0 8px rgba(255,215,120,.95))"></svg>
+  </div>
+  <!-- C6 Villa Park 15 matchs : remontée de 280 px (bas = reflet net du sol) -->
+  <div id="L6" class="layer" style="z-index:35;background:#200a12">
+    <div class="pc" style="top:1640px;height:280px;background-image:url(a/villa15.png);background-position:0 -1640px;transform:scaleY(-1)"></div>
+    <div id="c6img" class="pc" style="top:-280px;height:1920px;background-image:url(a/villa15.png)"></div>
+    <div id="c6num" class="pc" style="top:490px;left:380px;width:320px;height:230px;background-image:url(a/villa15.png);background-position:-380px -770px;transform-origin:50% 55%"></div>
+    <div id="c6pill" class="abs" style="top:885px;left:200px;width:680px;height:90px;overflow:hidden;border-radius:30px">
+      <div id="c6flash" class="abs" style="width:680px;height:90px;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.8) 50%,transparent 65%);mix-blend-mode:screen;opacity:0"></div>
+    </div>
+    <svg id="spark6" class="abs" width="1080" height="1920" style="filter:drop-shadow(0 0 8px rgba(255,215,120,.95))"></svg>
+  </div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+
+/* C2 : 6 colonnes logo + coche + année (bande 1346–1645), puis légende (1645–1790) */
+const COLS=[[50,210],[218,374],[384,538],[548,704],[712,866],[874,1030]];
+let h='';
+COLS.forEach(([x0,x1],k)=>{h+=`<div id="col${k}" class="pc" style="top:0;left:${x0}px;width:${x1-x0}px;height:300px;background-image:url(a/cinq6.png);background-position:${-x0}px -1346px;transform-origin:50% 40%;-webkit-mask-image:radial-gradient(ellipse 60% 58% at 50% 50%,#000 70%,transparent 100%)"></div>`;});
+h+=`<div id="c2cap" class="pc" style="top:300px;height:144px;background-image:url(a/cinq6.png);background-position:0 -1646px"></div>`;
+$('c2bot').innerHTML=h;
+
+
+
+/* ---------- caméra : tête toujours au centre (x = 540) ---------- */
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){
+  let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1);
+  const j=Math.min(TRACK.length-1,i+1), u=clamp(t*30-i);
+  return segOf(j/30)===segOf(t)?[lerp(TRACK[i][0],TRACK[j][0],u),lerp(TRACK[i][1],TRACK[j][1],u)]:TRACK[i];
+}
+const ACCENTS=[
+  {t0:3.60,t1:5.50,amp:0.09,ramp:1.0,vig:1},     // « devrait vraiment inquiéter les Parisiens »
+  {t0:15.36,t1:17.20,amp:0.05,ramp:0.45},        // « numéro 2 »
+  {t0:25.26,t1:26.94,amp:0.05,ramp:0.45},        // « numéro 3 »
+  {t0:37.02,t1:38.70,amp:0.05,ramp:0.45},        // « numéro 4 »
+  {t0:47.26,t1:50.22,amp:0.08,ramp:1.4,vig:1},   // « et vous pensez que c'est Paris… »
+];
+function camera(t){
+  const f=faceAt(t);
+  let sc=1.10+0.012*Math.sin(t*0.5);
+  for(const a of ACCENTS) if(t>=a.t0&&t<a.t1) sc+=kf(t,[[a.t0,0],[a.t0+a.ramp,a.amp],[a.t1,a.amp*1.12]],E.inOutCubic);
+  sc=Math.max(sc,540/f[0]+0.004,540/(1080-f[0])+0.004);
+  const sh=on(t,12.64,13.05)?M.shake(t,12.64,0.38,10,5):[0,0,0];          // « TAPER »
+  // « REDESCENDEZ » : la vue tombe et rebondit (amorti)
+  const u=t-50.22, drop=u>0?46*Math.exp(-u*2.6)*Math.sin(Math.min(u*7.5,Math.PI/2+u*7.5-Math.PI/2)):0;
+  const ty0=clamp(870-f[1]*sc+5*Math.cos(t*0.29),1920-1920*sc,0);
+  const tx=540-f[0]*sc+sh[0], ty=Math.min(0,ty0+sh[1]+drop);
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${sc}) rotate(${sh[2]*0.5}deg)`;
+  const acc=ACCENTS.find(a=>a.vig&&on(t,a.t0,a.t1));
+  $('vig').style.opacity=acc?E.outCubic(P(t,acc.t0,0.6))*0.7:0;
+}
+
+function show(id,t,a,b,pad=0.25){const L=$(id); if(!on(t,a,b+pad)){L.style.opacity=0;return null;} L.style.opacity=1; return L;}
+
+function sparks(svg,t,a,seed,cx,cy,rx,ry,n,cols){
+  const r=M.rng(seed); let s='';
+  for(let k=0;k<n;k++){
+    const x=cx+(r()*2-1)*rx, y=cy+(r()*2-1)*ry-(t-a)*(25+r()*40);
+    const ph=r()*6, fq=5+r()*5, z=(8+r()*16)*Math.max(0,Math.sin((t-a)*fq+ph))*clamp((t-a-0.05)*4)*clamp((1.6-(t-a))*2);
+    if(z<0.5) continue;
+    s+=`<path transform="translate(${x} ${y}) rotate(${(t-a)*90+k*20})" d="M0,${-z} Q${z*0.18},${-z*0.18} ${z},0 Q${z*0.18},${z*0.18} 0,${z} Q${-z*0.18},${z*0.18} ${-z},0 Q${-z*0.18},${-z*0.18} 0,${-z}z" fill="${cols[k%cols.length]}" opacity=".95"/>`;
+  }
+  svg.innerHTML=s;
+}
+
+/* C1 Villa / PSG : 1.36 → 2.86 (iris depuis le visage, flottement ; sortie whip) */
+function c1(t){
+  const a=1.36,b=2.86,L=show('L1',t,a,b); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'iris',from:[540,860],d:0.26})+' '+FX.frameOut(L,t,b,{exit:'whip',dir:[-1,0]});
+  $('i1').style.transform=FX.idle(t,a,'float',2)+` scale(${1.01+(t-a)*0.008})`;
+}
+
+/* C2 5 sur 6 : 7.44 → 10.90 (montée, logos qui tombent un par un sur « 5 de ses 6 matchs » ; sortie flou vers le haut) */
+function c2(t){
+  const a=7.44,b=10.90,L=show('L2',t,a,b); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'rise',d:0.3})+' '+FX.frameOut(L,t,b,{exit:'blurUp'});
+  $('c2top').style.transform=FX.idle(t,a,'sway',4);
+  COLS.forEach((_,k)=>{
+    const t0=7.95+k*0.13, s=M.spring(Math.max(0,t-t0),{zeta:0.42,freq:2.8});
+    const el=$('col'+k); el.style.opacity=t<t0?0:clamp((t-t0)*8);
+    el.style.transform=`translateY(${(1-s)*-90}px) scale(${lerp(1.25,1,s)})`;
+  });
+  const c=E.outCubic(P(t,8.9,0.35)); $('c2cap').style.opacity=c; $('c2cap').style.transform=`translateY(${(1-c)*24}px)`;
+}
+
+/* C3 3-2 : 17.20 → 22.56 (volet, Ken Burns lent ; sortie whip vers la droite) */
+function c3(t){
+  const a=17.20,b=22.56,L=show('L3',t,a,b); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'wipe',dir:[1,0],d:0.26})+' '+FX.frameOut(L,t,b,{exit:'whip',dir:[1,0]});
+  $('i3').style.transform=FX.idle(t,a,'kenburns',5);
+}
+
+/* C4 Emery / Luis Enrique : 26.94 → 32.38 (coupe sèche + rebond ; « remontada » : la vue monte vers 2017 · 6-1 ; sortie volet) */
+function c4(t){
+  const a=26.94,b=32.38,L=show('L4',t,a,b); if(!L)return;
+  L.style.clipPath=''; FX.frameOut(L,t,b,{exit:'wipe',dir:[-1,0],d:0.22});
+  const sp=M.spring(t-a,{zeta:0.45,freq:2.6});
+  const up=E.inOutCubic(P(t,30.94,0.9));
+  const sc=lerp(1.035,1.0,sp)+0.004*(t-a)+up*0.10;
+  $('i4').style.transformOrigin=`50% ${lerp(55,10,up)}%`;
+  $('i4').style.transform=`scale(${sc})`;
+}
+
+/* C5 3 victoires : 33.98 → 37.02 (rideau flou ; le 3 rebondit sur « trois », paillettes or ; sortie flou vers le haut) */
+function c5(t){
+  const a=33.98,b=37.02,L=show('L5',t,a,b); if(!L){$('spark5').innerHTML='';return;}
+  L.style.transform=FX.frameIn(L,t,a,{enter:'blur',d:0.22})+' '+FX.frameOut(L,t,b,{exit:'blurUp'});
+  $('c5img').style.transform=FX.idle(t,a,'drift',6);
+  const t3=34.54, s=t<t3?0:M.spring(t-t3,{zeta:0.35,freq:3});
+  $('c5three').style.transform=FX.idle(t,a,'drift',6)+` scale(${t<t3?1:lerp(1.3,1,s)})`;
+  if(t>=t3) sparks($('spark5'),t,t3,7,200,1420,170,200,22,['#ffe7a0','#ffffff','#ffc94a']); else $('spark5').innerHTML='';
+}
+
+/* C6 Villa Park : 38.70 → 43.98 (arrivée par le bas ; le 15 rebondit, reflet sur « 14 victoires · 1 nul » ; sortie whip vers le haut) */
+function c6(t){
+  const a=38.70,b=43.98,L=show('L6',t,a,b); if(!L){$('spark6').innerHTML='';return;}
+  L.style.transform=FX.frameIn(L,t,a,{enter:'whip',dir:[0,1],d:0.26})+' '+FX.frameOut(L,t,b,{exit:'whip',dir:[0,-1]});
+  const pan=E.inOutSine(P(t,a,b-a)); const base=`translateY(${pan*-12}px) scale(${1.0+pan*0.015})`;
+  $('c6img').style.transform=base; $('c6pill').style.transform=base;
+  const t5=39.82, s=t<t5?0:M.spring(t-t5,{zeta:0.35,freq:3});
+  $('c6num').style.transform=base+` scale(${t<t5?1:lerp(1.3,1,s)})`;
+  if(t>=t5) sparks($('spark6'),t,t5,9,540,610,190,120,24,['#ffe7a0','#ffffff','#ffc94a']); else $('spark6').innerHTML='';
+  const fl=P(t,41.5,0.7); $('c6flash').style.opacity=fl>0&&fl<1?Math.sin(Math.PI*fl):0;
+  $('c6flash').style.transform=`translateX(${lerp(-700,700,fl)}px)`;
+}
+
+window.seek=function(t){ camera(t); c1(t); c2(t); c3(t); c4(t); c5(t); c6(t); };
+window.setFrame=async function(src){ $('cam').src=src; await $('cam').decode(); };
+window.ready=Promise.all([...document.images].map(im=>im.decode().catch(()=>{})));
+</script>
+</body></html>

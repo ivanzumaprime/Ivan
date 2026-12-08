@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- 2026-12-08 — « Mbappé finira avec plus de buts que Cristiano ? Vous êtes des malades » (27,47 s, 8 prises — V2 : coupes refaites sur l'énergie de la voix)
+      0.80 C1 MBAPPÉ … CRISTIANO RONALDO → face-à-face : Mbappé détouré arrive de la gauche (fond bleu nuit), CR7 de la droite
+              sur « Cristiano » (fond or sombre), séparation en diagonale qui brille ; sortie whip vers le haut sur « vous êtes »
+      4.96 A  MALADES → coup de zoom rapide puis retour
+      9.84 C2 MAIS LE GOAT A 41 ANS ET IL MARQUE ENCORE → photo CR7 de la tête, descendue de 180 px (sponsor sous les sous-titres
+              évité), bande du haut = couleur unie du haut de la photo ; coupe sèche + rebond, Ken Burns
+     12.42 A  KYLIAN PRENDRA SA RETRAITE À 35 ANS MAXIMUM → poussée lente
+     17.84 C3 IL FAUDRAIT QU'IL MARQUE ENVIRON 76 BUTS PAR AN PENDANT 7 ANS → affiche escalier entière, réduite en haut pour que
+              les sous-titres passent sous « sur 7 ans » (rien superposé sur son texte) ; arrivée par le bas
+     21.10 A  C'EST IMPOSSIBLE → poussée rapide + vignette
+     26.04 A  1200 OU 1300 BUTS → (paillettes retirées en V3, demande d'Ivan)
+     Tête recentrée image par image. Pas de flou de fond, pas de pictos, pas de titre, pas d'étalonnage. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 38%,rgba(0,0,0,.6) 100%)}
+.pc{position:absolute;left:0;width:1080px;background-size:1080px 1920px;background-repeat:no-repeat}
+.half{position:absolute;inset:0}
+.ply{position:absolute;top:300px;width:957px;height:1700px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam" class="camimg">
+  <div id="vig" class="layer"></div>
+  <svg id="gold" class="abs" width="1080" height="1920" style="z-index:5;filter:drop-shadow(0 0 8px rgba(255,210,110,.95))"></svg>
+
+  <!-- C1 face-à-face Mbappé / CR7 -->
+  <div id="L1" class="layer" style="z-index:30">
+    <div id="hL" class="half" style="background:radial-gradient(ellipse at 25% 55%,#1d3d7a 0%,#0a1630 70%);clip-path:polygon(0 0,62% 0,38% 100%,0 100%)">
+      <img id="pM" src="a/mbappe_detoure.png" class="ply" style="left:-208px">
+    </div>
+    <div id="hR" class="half" style="background:radial-gradient(ellipse at 75% 55%,#6b5310 0%,#231a02 70%);clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%)">
+      <img id="pC" src="a/cr7_detoure.png" class="ply" style="left:332px">
+    </div>
+    <svg class="abs" width="1080" height="1920"><line id="seam" x1="670" y1="0" x2="410" y2="1920" stroke="#fff" stroke-width="6" style="filter:drop-shadow(0 0 14px #fff)"/></svg>
+  </div>
+
+  <!-- C2 CR7 de la tête : descendue de 180 px, bande du haut = couleur unie du haut de la photo (fondu net de 70 px) -->
+  <div id="L2" class="layer" style="z-index:31;background:#202024">
+    <div id="i2" class="pc" style="top:180px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 70px);height:1920px;background-image:url(a/cr7_tete.png);transform-origin:50% 35%"></div>
+  </div>
+
+  <!-- C3 escalier 76 buts : entière, réduite (x0.736) en haut -->
+  <div id="L3" class="layer" style="z-index:32;background:#141b2c">
+    <img id="i3" src="a/escalier_76.png" class="abs" style="left:142px;top:20px;width:795px;height:1413px;transform-origin:50% 0;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45)">
+  </div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){
+  let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1);
+  const j=Math.min(TRACK.length-1,i+1), u=clamp(t*30-i);
+  return segOf(j/30)===segOf(t)?[lerp(TRACK[i][0],TRACK[j][0],u),lerp(TRACK[i][1],TRACK[j][1],u)]:TRACK[i];
+}
+const ACCENTS=[
+  {t0:12.42,t1:14.95,amp:0.07,ramp:1.5},
+  {t0:21.10,t1:22.90,amp:0.09,ramp:0.45,vig:1},
+];
+function camera(t){
+  const f=faceAt(t);
+  let sc=1.10+0.012*Math.sin(t*0.5);
+  for(const a of ACCENTS) if(t>=a.t0&&t<a.t1) sc+=kf(t,[[a.t0,0],[a.t0+a.ramp,a.amp],[a.t1,a.amp*1.12]],E.inOutCubic);
+  sc+=kf(t,[[4.92,0],[5.04,0.10],[5.40,0.10],[5.70,0]],E.inOutCubic);   // « MALADES »
+  sc=Math.max(sc,540/f[0]+0.004,540/(1080-f[0])+0.004);
+  const tx=540-f[0]*sc, ty=clamp(870-f[1]*sc+5*Math.cos(t*0.29),1920-1920*sc,0);
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+  const acc=ACCENTS.find(a=>a.vig&&on(t,a.t0,a.t1));
+  $('vig').style.opacity=acc?E.outCubic(P(t,acc.t0,0.4))*0.7:0;
+  // « 1200 OU 1300 BUTS » : paillettes dorées autour de la tête
+  const g=$('gold'), a=26.04;
+  g.innerHTML=''; return;   // paillettes retirées en V3 (demande d'Ivan)
+  const r=M.rng(21); let h='';
+  for(let k=0;k<34;k++){
+    const ang=r()*Math.PI*2, rad=330+r()*170, x=540+Math.cos(ang)*rad*0.8, y=760+Math.sin(ang)*rad-(t-a)*(20+r()*40);
+    const ph=r()*6, fq=5+r()*5, z=(8+r()*16)*Math.max(0,Math.sin((t-a)*fq+ph))*clamp((t-a)*4);
+    if(z<0.5) continue;
+    h+=`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((t-a)*90+k*20).toFixed(1)})" d="M0,${-z} Q${z*0.18},${-z*0.18} ${z},0 Q${z*0.18},${z*0.18} 0,${z} Q${-z*0.18},${z*0.18} ${-z},0 Q${-z*0.18},${-z*0.18} 0,${-z}z" fill="${k%3?'#ffe08a':'#ffffff'}" opacity=".95"/>`;
+  }
+  g.innerHTML=h;
+}
+function show(id,t,a,b,pad=0.25){const L=$(id); if(!on(t,a,b+pad)){L.style.opacity=0;return null;} L.style.opacity=1; return L;}
+
+/* C1 : 0.80 → 4.36 */
+function c1(t){
+  const a=0.80,b=4.36,tc=3.20,L=show('L1',t,a,b); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'blur',d:0.2})+' '+FX.frameOut(L,t,b,{exit:'whip',dir:[0,-1]});
+  const sm=M.spring(t-a,{zeta:0.55,freq:2.4});
+  $('pM').style.transform=`translateX(${lerp(-420,0,sm)}px) scale(${1+0.01*(t-a)})`;
+  const sc=t<tc?0:M.spring(t-tc,{zeta:0.55,freq:2.6});
+  $('pC').style.transform=`translateX(${lerp(520,0,sc)}px) scale(${1+0.01*Math.max(0,t-tc)})`;
+  $('pC').style.opacity=t<tc?0:clamp((t-tc)*8);
+  $('hR').style.filter=`brightness(${t<tc?0.35:lerp(0.35,1,clamp((t-tc)*4))})`;
+  $('seam').style.opacity=0.5+0.5*Math.sin(t*6);
+}
+/* C2 : 9.84 → 12.30 (coupe sèche + rebond, Ken Burns ; sortie volet) */
+function c2(t){
+  const a=9.84,b=12.22,L=show('L2',t,a,b); if(!L)return;
+  L.style.clipPath=''; FX.frameOut(L,t,b,{exit:'wipe',dir:[-1,0],d:0.22});
+  const sp=M.spring(t-a,{zeta:0.45,freq:2.6});
+  $('i2').style.transform=`scale(${lerp(1.04,1.0,sp)+0.006*(t-a)})`;
+}
+/* C3 : 17.84 → 21.00 (arrivée par le bas, maintien doux ; sortie flou vers le haut) */
+function c3(t){
+  const a=17.84,b=21.00,L=show('L3',t,a,b); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'rise',d:0.3})+' '+FX.frameOut(L,t,b,{exit:'blurUp'});
+  $('i3').style.transform=`scale(${1+0.015*P(t,a,b-a)})`;
+}
+window.seek=function(t){ camera(t); c1(t); c2(t); c3(t); };
+window.setFrame=async function(src){ $('cam').src=src; await $('cam').decode(); };
+window.ready=Promise.all([...[...document.images].map(im=>im.decode().catch(()=>{})),(()=>{const i=new Image();i.src='a/cr7_tete.png';return i.decode().catch(()=>{});})()]);
+</script>
+</body></html>

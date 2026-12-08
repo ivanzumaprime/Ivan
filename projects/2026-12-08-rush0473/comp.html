@@ -1,0 +1,150 @@
+<!doctype html>
+<!-- 2026-12-08 — « Imagine que le club que tu supportes n'existe plus » (27,73 s, 8 prises)
+     Motion design au-dessus de la tête (zone libre du haut) avec les logos d'Ivan détourés en 3D :
+      0.16 K1 (retiré en V3 : Ivan ne veut pas de logos sur « que le club que tu supportes n'existe plus ») ; petite secousse sur « n'existe plus »
+      4.00 A  « pas le droit d'en choisir une de ton pays » → poussée douce ; 6.00 « TU CHOISIRAIS QUI » → poussée + vignette
+      8.16 K2 LIVERPOOL → oiseau du Liverpool qui s'envole en 3D au-dessus de la tête ; reflet doré sur « l'histoire »
+     13.36 I1 « leur remontada contre Barcelone en 2019 » → affiche Liverpool 4-0 Barça, agrandie (x1.11, calée en haut) pour que le
+             bandeau « 7 mai 2019 » passe sous les sous-titres ; arrivée en volet
+     17.52 K3 MADRILÈNE → écusson du Real qui rebondit au-dessus de la tête, clin d'œil (rotation) sur « régalé »
+     19.68 A  « trop chauds les Reds » → chaleur rouge qui pulse sur les bords
+     21.76 K4 « si le Real et l'OM n'existaient plus » → les deux écussons arrivent puis se dissolvent vers le haut en poussière
+     24.78 A  « dis-moi dans les commentaires » → poussée lente
+     Tête recentrée image par image. Pas de flou de fond, pas de pictos, pas de titre, pas d'étalonnage. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 38%,rgba(0,0,0,.6) 100%)}
+#heat{z-index:3;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(230,30,15,.5) 100%)}
+.pc{position:absolute;left:0;width:1080px;background-size:1080px 1920px;background-repeat:no-repeat}
+.stage{position:absolute;left:0;top:0;width:1080px;height:600px;perspective:900px;z-index:20;pointer-events:none}
+.lg{position:absolute;left:0;top:0;transform-style:preserve-3d;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam" class="camimg">
+  <div id="vig" class="layer"></div>
+  <div id="heat" class="layer"></div>
+  <div id="stage" class="stage"></div>
+  <svg id="dust" class="abs" width="1080" height="700" style="z-index:21"></svg>
+  <!-- I1 Liverpool 4-0 Barça : agrandie (x1.11) calée en haut, pour que le bandeau « 7 mai 2019 » passe sous les sous-titres -->
+  <div id="L1" class="layer" style="z-index:30;background:#7a1010">
+    <div id="i1" class="pc" style="top:0;height:1920px;background-image:url(a/liverpool_barca_40.png);transform-origin:50% 0"></div>
+  </div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+/* logos 3D (hauteur en px, largeur selon le ratio du fichier) */
+const ST=$('stage');
+function mk(src,w,h){const box=document.createElement('div');box.className='lg';box.style.width=w+'px';box.style.height=h+'px';ST.appendChild(box);const d=M.logo3d(src,w,h,box,{depth:12,step:2});return {box,d,w,h};}
+const OM1=mk('a/om.png',230,320), RM1=mk('a/real.png',230,321), LFC=mk('a/lfc.png',205,380), RM2=mk('a/real.png',250,349), OM2=mk('a/om.png',220,306), RM3=mk('a/real.png',220,307);
+function put(L,{cx,cy,s=1,rx=0,ry=0,rz=0,o=1,gray=0,sheen=-50}){
+  L.box.style.opacity=o; L.box.style.transform=`translate(${cx-L.w/2}px,${cy-L.h/2}px) rotateZ(${rz}deg)`;
+  L.box.style.filter=`drop-shadow(0 14px 18px rgba(0,0,0,.45)) grayscale(${gray}) brightness(${1-0.35*gray})`;
+  M.setLogo(L.d,{s,rx,ry,sheen});
+}
+function hide(L){L.box.style.opacity=0;}
+
+/* ---------- caméra : tête toujours au centre ---------- */
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){
+  let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1);
+  const j=Math.min(TRACK.length-1,i+1), u=clamp(t*30-i);
+  return segOf(j/30)===segOf(t)?[lerp(TRACK[i][0],TRACK[j][0],u),lerp(TRACK[i][1],TRACK[j][1],u)]:TRACK[i];
+}
+const ACCENTS=[
+  {t0:4.00,t1:5.98,amp:0.05,ramp:0.9},
+  {t0:6.00,t1:6.98,amp:0.08,ramp:0.35,vig:1},
+  {t0:24.78,t1:27.73,amp:0.09,ramp:2.0,vig:1},
+];
+function camera(t){
+  const f=faceAt(t);
+  let sc=1.10+0.012*Math.sin(t*0.5);
+  for(const a of ACCENTS) if(t>=a.t0&&t<a.t1) sc+=kf(t,[[a.t0,0],[a.t0+a.ramp,a.amp],[a.t1,a.amp*1.12]],E.inOutCubic);
+  sc=Math.max(sc,540/f[0]+0.004,540/(1080-f[0])+0.004);
+  const sh=on(t,1.68,2.05)?M.shake(t,1.68,0.3,6,4):[0,0,0];
+  const tx=540-f[0]*sc+sh[0], ty=Math.min(0,clamp(870-f[1]*sc+5*Math.cos(t*0.29),1920-1920*sc,0)+sh[1]);
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+  const acc=ACCENTS.find(a=>a.vig&&on(t,a.t0,a.t1));
+  $('vig').style.opacity=acc?E.outCubic(P(t,acc.t0,0.4))*0.7:0;
+  // « trop chauds les Reds » : chaleur qui pulse
+  $('heat').style.opacity=on(t,19.68,21.6)?kf(t,[[19.68,0],[20.0,0.8],[21.3,0.6],[21.6,0]],E.inOutSine)*(0.85+0.15*Math.sin(t*14)):0;
+}
+
+/* K1 : OM + Real, puis « n'existe plus » → gris, tremblement, chute */
+function k1(t){
+  if(!on(t,0.1,2.9)){hide(OM1);hide(RM1);return;}
+  const tf=1.68;
+  [[OM1,0.16,300,-1],[RM1,0.50,780,1]].forEach(([L,t0,cx,side])=>{
+    if(t<t0){hide(L);return;}
+    const s=M.spring(t-t0,{zeta:0.5,freq:2.6});
+    let cy=250, rz=0, o=1, gray=0, ry=side*-18*(1-s)+side*6*Math.sin((t-t0)*1.6);
+    if(t>=tf){
+      gray=clamp((t-tf)*5); const sk=on(t,tf,tf+0.3)?Math.sin((t-tf)*90)*5:0;
+      const u=Math.max(0,t-(tf+0.3)); cy+=0.5*2600*u*u; rz=side*(sk+u*90); o=1-clamp(u*2.2);
+    }
+    put(L,{cx,cy,s:lerp(0.2,1,s),ry,rz,o,gray,sheen:lerp(-40,140,P(t,t0+0.2,0.8))});
+  });
+}
+
+/* K2 : Liverpool 8.16 → 12.24 (s'envole depuis le bas en tournant, flotte ; reflet doré sur « histoire ») */
+function k2(t){
+  const a=8.16,b=12.24; if(!on(t,a,b+0.3)){hide(LFC);return;}
+  const s=M.spring(t-a,{zeta:0.55,freq:2.2}); const out=E.inCubic(P(t,b,0.3));
+  const sheen=t<11.92?-50:lerp(-40,150,P(t,11.92,0.6));
+  put(LFC,{cx:540,cy:lerp(560,250,s)-8*Math.sin((t-a)*2.2)-out*80,s:lerp(0.4,1,s)*(1-out*0.6),ry:lerp(-80,0,s)+8*Math.sin((t-a)*1.4),o:clamp((t-a)*6)*(1-out),sheen});
+}
+
+/* I1 : 4-0 : 13.36 → 17.12 (volet depuis la gauche, Ken Burns lent ; sortie whip à droite) */
+function i1(t){
+  const a=13.36,b=17.12,L=$('L1'); if(!on(t,a,b+0.25)){L.style.opacity=0;return;}
+  L.style.opacity=1;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'wipe',dir:[1,0],d:0.26})+' '+FX.frameOut(L,t,b,{exit:'whip',dir:[1,0]});
+  $('i1').style.transform=`scale(${1.11+0.008*P(t,a,b-a)})`;
+}
+
+/* K3 : Real 17.52 → 19.60 (rebond, clin d'œil sur « régalé ») */
+function k3(t){
+  const a=17.52,b=19.60; if(!on(t,a,b+0.25)){hide(RM2);return;}
+  const s=M.spring(t-a,{zeta:0.35,freq:2.8}); const out=E.inCubic(P(t,b,0.25));
+  const wink=t>=18.96?Math.sin(clamp((t-18.96)/0.5)*Math.PI)*14:0;
+  put(RM2,{cx:540,cy:250,s:lerp(0.1,1,s)*(1-out),rz:wink,ry:6*Math.sin((t-a)*2),o:1-out,sheen:lerp(-40,140,P(t,a+0.15,0.7))});
+}
+
+/* K4 : Real + OM 21.76 → 24.70, dissous en poussière vers le haut sur « n'existaient plus » (22.64) */
+function k4(t){
+  const td=22.64; const dust=$('dust');
+  if(!on(t,21.7,24.7)){hide(RM3);hide(OM2);dust.innerHTML='';return;}
+  [[RM3,21.76,340],[OM2,22.24,740]].forEach(([L,t0,cx])=>{
+    if(t<t0){hide(L);return;}
+    const s=M.spring(t-t0,{zeta:0.55,freq:3});
+    const d=clamp((t-td-0.1)/0.7);
+    put(L,{cx,cy:250-d*40,s:lerp(0.3,1,s)*(1-0.15*d),o:1-d,gray:clamp((t-td)*4),ry:4*Math.sin((t-t0)*2)});
+  });
+  if(t<td){dust.innerHTML='';return;}
+  const r=M.rng(11); let h='';
+  for(let k=0;k<70;k++){
+    const side=k%2?740:340, x0=side+(r()*2-1)*100, y0=250+(r()*2-1)*140, u=t-td-r()*0.35;
+    if(u<0) continue;
+    const x=x0+(r()*2-1)*60*u, y=y0-(120+r()*160)*u, o=clamp(1-u/1.3), z=2+r()*4;
+    if(o<=0) continue;
+    h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${z.toFixed(1)}" fill="${r()<0.5?'#d9d9d9':'#9a9a9a'}" opacity="${o.toFixed(2)}"/>`;
+  }
+  dust.innerHTML=h;
+}
+
+window.seek=function(t){ camera(t); hide(OM1); hide(RM1);   /* K1 retiré (V3, demande d'Ivan) */ k2(t); i1(t); k3(t); k4(t); };
+window.setFrame=async function(src){ $('cam').src=src; await $('cam').decode(); };
+window.ready=Promise.all([...[...document.images].map(im=>im.decode().catch(()=>{})),(()=>{const i=new Image();i.src='a/liverpool_barca_40.png';return i.decode().catch(()=>{});})()]);
+</script>
+</body></html>

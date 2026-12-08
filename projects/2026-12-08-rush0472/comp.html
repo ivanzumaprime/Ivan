@@ -1,0 +1,84 @@
+<!doctype html>
+<!-- 2026-12-08 — « Les Barcelonais, vous allez vous faire éteindre par Manchester City » (16,03 s, 4 prises)
+      3.20 A  ÉTEINDRE → la facecam « s'éteint » une fraction de seconde (baisse de lumière), cohérent avec le mot
+      3.76 C1 PAR MANCHESTER CITY … 3-0 … HAALAND → affiche Barça 0-3 City entière, réduite en haut pour que les sous-titres
+              passent sous le score (sur la zone vide de l'affiche) ; iris depuis le visage, Ken Burns lent
+      8.72 A  IL VA VOUS FAIRE DU SALE → poussée lente
+     10.08 C2 VOTRE PAUVRE RAPHINHA … DU MATCH → photo Raphinha au sol agrandie (x1.12, calée en bas) pour que son visage
+              passe au-dessus des sous-titres ; arrivée par le bas
+     12.80 A  CONTRE LES GROSSES ÉQUIPES … RIEN DU TOUT → poussée lente + vignette
+     Tête recentrée image par image. Pas de flou de fond, pas de pictos, pas de titre, pas d'étalonnage. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 38%,rgba(0,0,0,.6) 100%)}
+#dark{z-index:4;background:#000;opacity:0}
+.pc{position:absolute;left:0;width:1080px;background-size:1080px 1920px;background-repeat:no-repeat}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam" class="camimg">
+  <div id="vig" class="layer"></div>
+  <div id="dark" class="layer"></div>
+  <!-- C1 Barça 0-3 City : entière, réduite (x0.76) en haut ; fond uni de la couleur de son bord -->
+  <div id="L1" class="layer" style="z-index:30;background:#2c1815">
+    <img id="i1" src="a/barca_city_03.png" class="abs" style="left:130px;top:20px;width:821px;height:1459px;transform-origin:50% 0;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45)">
+  </div>
+  <!-- C2 Raphinha au sol : photo agrandie (x1.12) calée en bas, visage au-dessus des sous-titres, rien de superposé -->
+  <div id="L2" class="layer" style="z-index:31;background:#4e5b29">
+    <div id="i2" class="pc" style="top:0;height:1920px;background-image:url(a/raphinha_sol.png);transform-origin:50% 100%"></div>
+  </div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){
+  let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1);
+  const j=Math.min(TRACK.length-1,i+1), u=clamp(t*30-i);
+  return segOf(j/30)===segOf(t)?[lerp(TRACK[i][0],TRACK[j][0],u),lerp(TRACK[i][1],TRACK[j][1],u)]:TRACK[i];
+}
+const ACCENTS=[
+  {t0:8.72,t1:10.08,amp:0.07,ramp:0.8},
+  {t0:12.80,t1:16.03,amp:0.10,ramp:2.4,vig:1},
+];
+function camera(t){
+  const f=faceAt(t);
+  let sc=1.10+0.012*Math.sin(t*0.5);
+  for(const a of ACCENTS) if(t>=a.t0&&t<a.t1) sc+=kf(t,[[a.t0,0],[a.t0+a.ramp,a.amp],[a.t1,a.amp*1.12]],E.inOutCubic);
+  sc=Math.max(sc,540/f[0]+0.004,540/(1080-f[0])+0.004);
+  const tx=540-f[0]*sc, ty=clamp(870-f[1]*sc+5*Math.cos(t*0.29),1920-1920*sc,0);
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+  const acc=ACCENTS.find(a=>a.vig&&on(t,a.t0,a.t1));
+  $('vig').style.opacity=acc?E.outCubic(P(t,acc.t0,0.6))*0.7:0;
+  // « ÉTEINDRE » : la lumière baisse d'un coup puis revient
+  $('dark').style.opacity=kf(t,[[3.18,0],[3.26,0.72],[3.46,0.72],[3.70,0]],E.inOutCubic);
+}
+function show(id,t,a,b,pad=0.25){const L=$(id); if(!on(t,a,b+pad)){L.style.opacity=0;return null;} L.style.opacity=1; return L;}
+
+/* C1 : 3.76 → 8.70 (iris depuis le visage, Ken Burns lent ; sortie whip à gauche) */
+function c1(t){
+  const a=3.76,b=8.70,L=show('L1',t,a,b); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'iris',from:[540,820],d:0.26})+' '+FX.frameOut(L,t,b,{exit:'whip',dir:[-1,0]});
+  $('i1').style.transform=`scale(${1+0.02*P(t,a,b-a)})`;
+}
+/* C2 : 10.08 → 12.76 (arrivée par le bas, rebond doux ; sortie flou vers le haut) */
+function c2(t){
+  const a=10.08,b=12.76,L=show('L2',t,a,b); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'rise',d:0.3})+' '+FX.frameOut(L,t,b,{exit:'blurUp'});
+  $('i2').style.transform=`scale(${1.12+0.008*P(t,a,b-a)})`;
+}
+window.seek=function(t){ camera(t); c1(t); c2(t); };
+window.setFrame=async function(src){ $('cam').src=src; await $('cam').decode(); };
+window.ready=Promise.all([...[...document.images].map(im=>im.decode().catch(()=>{})),(()=>{const i=new Image();i.src='a/raphinha_sol.png';return i.decode().catch(()=>{});})()]);
+</script>
+</body></html>

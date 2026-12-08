@@ -286,7 +286,11 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   fondu de sortie 1 s). `gain = 10^((−29 − LUFS_morceau)/20)` pour viser ≈ −29 LUFS sous une voix à −14 LUFS
   (mesure : `ffmpeg -i f.m4a -af ebur128 -f null -`).
 - **Musiques du dépôt** (`assets/music/`, silence de début déjà retiré) : `lacrimosa.m4a` (54 s, −16,5 LUFS),
-  `sujet_ton_enerver.m4a` (37 s, −12,4 LUFS), `epic_musique.m4a` (39,6 s, −8,4 LUFS).
+  `sujet_ton_enerver.m4a` (37 s, −12,4 LUFS), `epic_musique.m4a` (39,6 s, −8,4 LUFS),
+  `musique_psg_villa.m4a` (75,5 s, −10,3 LUFS, envoyée en 2 parties MP3 recollées ; utilisée sur « PSG – Aston Villa », gain 0.116 ; nom validé par Ivan).
+  `musique_barca_city.m4a` (17,9 s, −15,0 LUFS, enregistrement d'écran, tap du début retiré ; utilisée sur « Barça – City », gain 0.2 ; nom validé par Ivan).
+  `musique_mbappe_cr7.m4a` (27,8 s, -11,3 LUFS, enregistrement d'écran, début retiré ; utilisée sur « Mbappé – Cristiano » ; nom validé par Ivan).
+  `musique_club_disparu.m4a` (48,2 s, -13,6 LUFS, enregistrement d'écran, blancs de début/fin retirés ; utilisée sur « Imagine que ton club n'existe plus » ; nom validé par Ivan).
 - **Image avec du texte sous les sous-titres** (ex. score « 1-0 ») : réduire l'image (≈ 80 %) sur un fond flouté d'elle-même
   pour que le texte passe au-dessus des sous-titres (règle du 2026-12-02 : on déplace l'image, jamais les sous-titres).
 - **Classement animé** (« L'OM passe devant le PSG ») : exemple dans `projects/2026-12-07-om-prime/comp.html` — les deux lignes
@@ -297,3 +301,29 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   installé sur le Mac (`/Applications/Google Chrome.app`), sinon le Chromium de Playwright.
 - **Transcription de secours** : Parakeet (`tools/transcribe_parakeet.py`, modèle `~/.cache/hyperframes/parakeet/parakeet-tdt-0.6b-v3-int8`)
   quand Hugging Face ne répond pas. Le relancer sur un passage douteux : il peut rater une prise entière (cas du 2026-12-07).
+
+### 2026-12-08 — retours sur « Le PSG va perdre contre Aston Villa » (V1 → V4)
+- **Plus jamais de fond flouté** derrière ou autour d'une image (Ivan l'a fait retirer en V2). Quand on déplace ou coupe une
+  image, on remplit les vides avec des morceaux **nets** de la même image (zones de fond vides) ou un reflet net du bas.
+- Sur l'affiche du **score 3-2**, Ivan ne voulait **rien de superposé** : ni l'affiche coupée en deux, ni le score copié qui
+  rebondit. → affiche entière, réduite en haut (top 20 px, centrée, coins arrondis) pour que les sous-titres passent sur sa zone
+  vide du bas, fond uni de sa couleur de bord. Les autres compositions de la vidéo (affiche coupée avec logos qui tombent,
+  chiffre qui rebondit avec paillettes, reflet sur un bandeau) ne lui posaient pas de problème : ce n'est pas une règle générale,
+  mais en cas de doute sur une affiche de score, la montrer entière sans rien dessus.
+- **Pas de reflet miroir** pour combler le vide quand on déplace une image (Ivan, « Barça – City » V1 : « ça ne rend pas bien »).
+  Pour libérer la zone des sous-titres : agrandir légèrement l'image (×1,1 environ) calée en haut ou en bas, ou la réduire
+  entière sur fond uni ; jamais de morceau retourné ni de flou.
+
+### 2026-12-08 — retours sur « Mbappé – Cristiano » (V1 → V2) — coupes
+- Ivan a trouvé dans la V1 un **bout de phrase en double** (« et qu'il… et qu'il finira ») et un **passage vide** gardé.
+  Cause : les horodatages de Parakeet étaient décalés d'environ 0,5 s sur ce rush, donc les coupes calculées depuis les mots
+  ont repris la fin d'une prise ratée et gardé un petit bruit (« Mm-hmm », −32 dB) comme segment.
+- Désormais : **choisir les coupes sur les régions de voix mesurées à l'énergie** (seuil −40 dB, pauses < 0,30 s fusionnées),
+  chaque région transcrite seule, puis garder la dernière région complète de chaque phrase (marge 0,12 s avant / 0,15 s après,
+  sans jamais déborder sur la région précédente). Supprimer tout segment sans parole (< −30 dB ou transcription vide).
+- Outils : `tools/regions_voix.py` (régions de voix transcrites), `tools/coupe_segments.sh` (coupe + images du cut),
+  `tools/verif_segments.py` (contrôle des segments), `tools/tete_mesure.py` + `tools/tete_lissage.py` (suivi de la tête).
+- **Contrôle obligatoire avant envoi** : re-transcrire l'audio de la vidéo finale région par région et vérifier qu'aucune phrase
+  n'apparaît deux fois et qu'il n'y a pas de blanc (> 0,45 s) ni de bruit seul.
+- Ivan a aussi retiré les **paillettes dorées autour de sa tête** (« 1200 ou 1300 buts ») : pas de paillettes ni d'étoiles
+  sur la facecam ; les paillettes restent possibles seulement sur une image/affiche (trophée, chiffre).
