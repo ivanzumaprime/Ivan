@@ -1,0 +1,174 @@
+<!doctype html>
+<!-- 2026-12-13 — « Ce soir l'OL va se faire humilier par deux anciens Lyonnais » (29,70 s, 9 prises)
+      0.50 C1 L'OL … HUMILIER → écusson OL en 3D qui tombe du haut (ressort, rotation Y), sur « humilier » : secousse,
+              il se ternit puis bascule et tombe hors champ
+      3.97 C2 BERNARD GÉNÉSIO → photo détourée plein écran, iris depuis son visage, halo chaud derrière la tête, Ken Burns ;
+              sortie whip vers la gauche
+      8.70 C3 L'OM … BIEN MEILLEURE OPTION → écusson OM 3D qui arrive en tournant sur lui-même au-dessus de la tête,
+              reflet balayé sur « meilleure » ; sortie aspirée
+     13.48 C4 LE DEUXIÈME … AMINE GOUIRI → silhouette noire qui glisse (fond aux couleurs de l'OL), révélée en couleur sur
+              « Gouiri » ; parallaxe fond/joueur ; sortie volet
+     18.50 C5 LE MAILLOT DE L'OM → Gouiri en maillot de l'OM plein écran (fond bleu OM), whip depuis la droite, petit rebond ;
+              sortie flou vers le haut
+     21.50 C6 J'ANNONCE UN 3-0 → duel des écussons OM / OL au-dessus de la tête, « 3-0 » qui claque sur le mot ;
+              pulsation sur « Gouiri » et « Harit »
+     Facecam : tête recentrée image par image ; poussées lentes (hook, « vrai Marseillais », final), poussée rapide sur
+     « traumatiser ». Pas de flou de fond, pas de pictos, pas de titre, pas d'étalonnage, pas de glitch. -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IVZ;src:url(../../video/subtitles/ivanzuma/fonts/Milker.otf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 42%,transparent 38%,rgba(0,0,0,.6) 100%)}
+#flash{z-index:90;background:#fff}
+.top{position:absolute;left:0;top:0;width:1080px;height:620px;perspective:1200px;opacity:0;pointer-events:none}
+.score{position:absolute;left:0;top:0;width:1080px;text-align:center;font:150px/1 IVZ;color:#26FA0B;
+  -webkit-text-stroke:14px #000;paint-order:stroke fill;filter:drop-shadow(0 10px 22px rgba(0,0,0,.7))}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam">
+  <div id="vig" class="layer"></div>
+
+  <!-- C1 écusson OL qui se fait humilier -->
+  <div id="L1" class="top" style="z-index:20"></div>
+
+  <!-- C2 Génésio -->
+  <div id="L2" class="layer" style="z-index:30;background:radial-gradient(ellipse at 50% 38%,#4a3426 0%,#1a120d 45%,#070505 80%)">
+    <div id="g2" class="abs" style="width:1080px;height:1920px;background:radial-gradient(circle at 540px 640px,rgba(255,196,140,.55) 0,rgba(255,150,90,.18) 260px,transparent 470px)"></div>
+    <img id="i2" src="a/genesio.png" class="abs" style="left:-60px;top:372px;width:1200px;height:1548px;transform-origin:50% 20%">
+  </div>
+
+  <!-- C3 écusson OM -->
+  <div id="L3" class="top" style="z-index:21"></div>
+
+  <!-- C4 Gouiri à l'OL (silhouette puis révélation) -->
+  <div id="L4" class="layer" style="z-index:32">
+    <div id="b4" class="abs" style="left:-80px;top:-80px;width:1240px;height:2080px;background:linear-gradient(160deg,#0b1a6e 0%,#1631a6 52%,#08134f 100%)">
+      <div class="abs" style="left:-200px;top:820px;width:1700px;height:230px;background:#e3061a;opacity:.85;transform:rotate(-24deg);box-shadow:0 0 80px rgba(227,6,26,.6)"></div>
+      <div class="abs" style="left:-200px;top:1130px;width:1700px;height:46px;background:#fff;opacity:.85;transform:rotate(-24deg)"></div>
+    </div>
+    <img id="i4" src="a/gouiri_ol.png" class="abs" style="left:-10px;top:440px;width:1100px;height:1319px;transform-origin:50% 100%">
+  </div>
+
+  <!-- C5 Gouiri à l'OM -->
+  <div id="L5" class="layer" style="z-index:33;background:radial-gradient(ellipse at 50% 35%,#36b3ea 0%,#1a74b8 45%,#0b2f63 100%)">
+    <div id="r5" class="abs" style="width:1080px;height:1920px;background:repeating-conic-gradient(from 0deg at 540px 640px,rgba(255,255,255,.07) 0 6deg,transparent 6deg 18deg)"></div>
+    <img id="i5" src="a/gouiri_om.png" class="abs" style="left:20px;top:478px;width:1040px;height:1442px;transform-origin:50% 100%;filter:drop-shadow(0 0 30px rgba(255,255,255,.35))">
+  </div>
+
+  <!-- C6 duel OM / OL + score -->
+  <div id="L6" class="top" style="z-index:22"><div id="sc" class="score">3-0</div></div>
+
+  <div id="flash" class="layer"></div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+
+/* ---------- facecam : tête suivie image par image, centrée en x = 540, nez vers y = 870 ---------- */
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){
+  let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1);
+  const j=Math.min(TRACK.length-1,i+1), u=clamp(t*30-i);
+  return segOf(j/30)===segOf(t)?[lerp(TRACK[i][0],TRACK[j][0],u),lerp(TRACK[i][1],TRACK[j][1],u)]:TRACK[i];
+}
+const ACCENTS=[
+  {t0:0.00,t1:2.93,amp:0.06,ramp:2.9},           // hook : poussée lente
+  {t0:11.40,t1:13.00,amp:0.07,ramp:1.4},         // « c'est un vrai Marseillais »
+  {t0:17.70,t1:18.50,amp:0.11,ramp:0.22,vig:1},  // « traumatiser » : poussée rapide
+  {t0:27.85,t1:29.70,amp:0.05,ramp:0.6},         // « il est Marseillais »
+  {t0:28.62,t1:29.70,amp:0.06,ramp:0.25},        // « allez l'OM »
+];
+function camera(t){
+  const f=faceAt(t);
+  let sc=1.10+0.01*Math.sin(t*0.5);
+  for(const a of ACCENTS) if(t>=a.t0&&t<a.t1) sc+=kf(t,[[a.t0,0],[a.t0+a.ramp,a.amp],[a.t1,a.amp*1.1]],E.inOutCubic);
+  sc=Math.max(sc,540/f[0]+0.004,540/(1080-f[0])+0.004);
+  const tx=540-f[0]*sc, ty=clamp(870-f[1]*sc+5*Math.cos(t*0.29),1920-1920*sc,0);
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+  const acc=ACCENTS.find(a=>a.vig&&on(t,a.t0,a.t1));
+  $('vig').style.opacity=acc?E.outCubic(P(t,acc.t0,0.3))*0.7:0;
+}
+function show(id,t,a,b,pad=0.3){const L=$(id); if(!on(t,a,b+pad)){L.style.opacity=0;return null;} L.style.opacity=1; return L;}
+
+/* logos 3D */
+const OL1=M.logo3d('a/logo_ol.png',300,300,$('L1'),{depth:12,step:2.4});
+const OM3=M.logo3d('a/logo_om.png',230,320,$('L3'),{depth:12,step:2.4});
+const OM6=M.logo3d('a/logo_om.png',190,264,$('L6'),{depth:10,step:2.2});
+const OL6=M.logo3d('a/logo_ol.png',250,250,$('L6'),{depth:10,step:2.2});
+
+/* C1 : 0.50 → 2.85 — l'écusson OL tombe du ciel, se fait secouer sur « humilier », se ternit et chute */
+function c1(t){
+  const a=0.50,h=1.44,fall=2.25,L=show('L1',t,a,fall+0.7,0); if(!L)return;
+  const s=M.spring(t-a,{zeta:0.5,freq:2.3});
+  let y=lerp(-420,80,s), x=390, ry=lerp(200,0,E.enter(P(t,a,0.7)))+Math.sin(t*1.7)*8, rz=0, sc=1;
+  const sh=M.shake(t,h,0.45,22);
+  x+=sh[0]; y+=sh[1]; rz+=sh[2]*1.5;
+  const dk=E.outCubic(P(t,h,0.5));                       // il se ternit
+  OL1.style.filter=`grayscale(${dk*0.85}) brightness(${1-dk*0.35})`;
+  const k=P(t,fall,0.6);                                  // bascule et chute
+  if(k>0){ y+=1300*k*k; rz+=lerp(0,-70,E.inCubic(clamp(k*1.6))); x-=700*E.inQuad(k); sc=1-0.2*k; }
+  M.setLogo(OL1,{x,y,s:sc,ry,rx:4,sheen:lerp(-20,130,P(t,a+0.25,0.8))});
+  OL1.style.transform+=` rotateZ(${rz}deg)`;
+  $('flash').style.opacity=on(t,h,h+0.08)?0.22*(1-P(t,h,0.08)):0;
+}
+/* C2 : 3.97 → 6.05 — Génésio : iris depuis le visage, Ken Burns, halo qui respire ; sortie whip à gauche */
+function c2(t){
+  const a=3.97,b=5.95,L=show('L2',t,a,b); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'iris',from:[540,620],d:0.26})+' '+FX.frameOut(L,t,b,{exit:'whip',dir:[-1,0],d:0.2});
+  $('i2').style.transform=`scale(${1.0+0.012*(t-a)}) translateY(${-(t-a)*4}px)`;
+  $('g2').style.opacity=0.8+0.2*Math.sin((t-a)*3);
+}
+/* C3 : 8.70 → 10.30 — écusson OM qui arrive en tournant, reflet sur « meilleure », sortie aspirée */
+function c3(t){
+  const a=8.62,b=10.12,L=show('L3',t,a,b,0.22); if(!L)return;
+  const k=E.outBack(1.5)(P(t,a,0.42)), out=E.inBack(2)(P(t,b,0.22));
+  const ry=lerp(-540,0,E.outCubic(P(t,a,0.62)))+Math.sin((t-a)*2)*10;
+  M.setLogo(OM3,{x:425,y:70+Math.sin((t-a)*2.4)*6-out*40,s:Math.max(0,k*(1-out)),ry,rx:5,sheen:lerp(-30,140,P(t,9.70,0.55))});
+}
+/* C4 : 13.48 → 16.85 — silhouette sur « le deuxième », révélée sur « Gouiri » ; parallaxe ; sortie volet */
+function c4(t){
+  const a=13.40,r=14.18,b=16.80,L=show('L4',t,a,b,0.25); if(!L)return;
+  L.style.clipPath=M.wipe(E.enter(P(t,a,0.3)),'right'); L.style.filter='';
+  if(t>=b){ L.style.clipPath=M.wipe(1-E.inCubic(P(t,b,0.22)),'left'); }
+  const u=t-a, sp=M.spring(u,{zeta:0.6,freq:1.8});
+  $('b4').style.transform=`translate(${-u*8}px,${-u*4}px)`;                   // fond lent
+  $('i4').style.transform=`translateX(${lerp(380,0,sp)+u*-6}px) scale(${1+0.01*u})`;  // joueur plus rapide
+  const rv=E.outCubic(P(t,r,0.22));
+  $('i4').style.filter=`brightness(${rv}) drop-shadow(0 0 ${lerp(10,26,rv)}px rgba(255,255,255,${lerp(0.9,0.35,rv)}))`;
+  $('flash').style.opacity=on(t,r,r+0.12)?0.45*(1-P(t,r,0.12)):($('flash').style.opacity||0);
+}
+/* C5 : 18.50 → 20.45 — Gouiri à l'OM : whip depuis la droite, rebond doux, rayons qui tournent lentement */
+function c5(t){
+  const a=18.48,b=20.40,L=show('L5',t,a,b,0.25); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'whip',dir:[1,0],d:0.24})+' '+FX.frameOut(L,t,b,{exit:'blurUp',d:0.22});
+  const sp=M.spring(t-a-0.12,{zeta:0.45,freq:2.4});
+  $('i5').style.transform=`scale(${t<a+0.12?0.97:lerp(0.97,1,sp)+0.006*(t-a)})`;
+  $('r5').style.transform=`rotate(${(t-a)*4}deg)`; $('r5').style.transformOrigin='540px 640px';
+}
+/* C6 : 21.50 → 25.60 — duel OM / OL, « 3-0 » qui claque sur le mot, pulsations sur les buteurs */
+function c6(t){
+  const a=21.45,tb=21.65,ts=22.05,b=25.50,L=show('L6',t,a,b,0.3); if(!L)return;
+  const out=E.inCubic(P(t,b,0.28));
+  const ka=E.outBack(1.6)(P(t,a,0.45)), kb=E.outBack(1.6)(P(t,tb,0.45));
+  const pulse=tt=>{const p=P(t,tt,0.35);return p>0&&p<1?0.12*Math.sin(p*Math.PI):0;};
+  M.setLogo(OM6,{x:95-out*600,y:96+Math.sin(t*2.2)*5,s:ka*(1+pulse(23.99)+pulse(24.95)),ry:lerp(-90,0,E.enter(P(t,a,0.5)))+Math.sin(t*1.6)*12,rx:4,o:ka>0.01?1:0,sheen:lerp(-20,130,P(t,a+0.2,0.9))});
+  M.setLogo(OL6,{x:1080-95-250+out*600,y:104+Math.sin(t*2+1)*5,s:kb,ry:lerp(90,0,E.enter(P(t,tb,0.5)))+Math.sin(t*1.7)*12,rx:4,o:kb>0.01?1:0,sheen:lerp(-20,130,P(t,tb+0.2,0.9))});
+  OL6.style.filter=`grayscale(${0.6*E.outCubic(P(t,ts,0.5))})`;
+  const kv=E.outBack(2.2)(P(t,ts,0.28)), sh=M.shake(t,ts+0.08,0.3,12);
+  const sc=$('sc'); sc.style.opacity=t>=ts?1-out:0;
+  sc.style.transform=`translate(${sh[0]}px,${150+sh[1]-out*60}px) scale(${lerp(2.2,1,clamp(kv,0,2))*(kv<0.01?0:1)+pulse(23.99)*0.6+pulse(24.95)*0.6}) rotate(${-4+sh[2]}deg)`;
+}
+window.seek=function(t){ $('flash').style.opacity=0; camera(t); c1(t); c2(t); c3(t); c4(t); c5(t); c6(t); };
+window.setFrame=async function(src){ const c=$('cam'); c.src=src; await c.decode(); };
+window.ready=Promise.all([document.fonts.load('150px IVZ'),...[...document.images].map(im=>im.decode().catch(()=>{}))]);
+</script>
+</body></html>
