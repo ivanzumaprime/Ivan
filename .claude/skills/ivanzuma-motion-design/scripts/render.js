@@ -1,7 +1,8 @@
 // ivanzuma-motion-design — rendu image par image d'une composition (window.seek(t)).
 // Usage :
 //   node render.js <comp.html> <dossier_sortie> [--dur 17.5] [--fps 30] [--cam fr/%04d.jpg]
-//                  [--from 0] [--to N] [--at 0,1.5,3] [--workers 4] [--png]
+//                  [--from 0] [--to N] [--at 0,1.5,3] [--workers 4] [--png] [--webgl]
+// --webgl : autorise les images locales comme textures WebGL (compositions en relief 3D, ex. projects/2026-12-15-jason-musique/comp2.html)
 // --cam : motif des images de la facecam (numérotées à partir de 1, comme ffmpeg). Sans --cam, pas de setFrame().
 // --at  : instants en secondes (contrôle rapide) au lieu d'une plage.
 // Sortie : <dossier_sortie>/0000.jpg (index d'image). Les polices sont chargées avant la 1re image.
@@ -17,6 +18,7 @@ if (!comp || !outDir) { console.error('usage: node render.js <comp.html> <out> [
 const fps = +opt('fps', 30), workers = +opt('workers', 4), png = flag('png');
 const cam = opt('cam', null);
 const W = +opt('w', 1080), H = +opt('h', 1920);
+const chromeArgs = ['--disable-gpu'].concat(flag('webgl') ? ['--allow-file-access-from-files', '--enable-unsafe-swiftshader'] : []);
 
 let frames;
 if (opt('at')) frames = opt('at').split(',').map(s => Math.round(parseFloat(s) * fps));
@@ -31,7 +33,7 @@ const camCount = cam ? fs.readdirSync(path.dirname(path.resolve(cam))).filter(f 
 const exe = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => fs.existsSync(p));
 
 (async () => {
-  const browser = await chromium.launch(exe ? { executablePath: exe, args: ['--disable-gpu'] } : { args: ['--disable-gpu'] });
+  const browser = await chromium.launch(exe ? { executablePath: exe, args: chromeArgs } : { args: chromeArgs });
   const chunks = Array.from({ length: Math.min(workers, frames.length) }, (_, w) => frames.filter((_, i) => i % workers === w));
   let done = 0; const t0 = Date.now();
   await Promise.all(chunks.map(async list => {

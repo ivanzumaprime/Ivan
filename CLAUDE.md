@@ -327,3 +327,17 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   n'apparaît deux fois et qu'il n'y a pas de blanc (> 0,45 s) ni de bruit seul.
 - Ivan a aussi retiré les **paillettes dorées autour de sa tête** (« 1200 ou 1300 buts ») : pas de paillettes ni d'étoiles
   sur la facecam ; les paillettes restent possibles seulement sur une image/affiche (trophée, chiffre).
+
+### 2026-12-15 — clip musical « Jason » (V1 → V2)
+- **Musique chantée = sous-titres karaoké** (style `video/subtitles/musique/`, police Luckiest Guy) : la phrase entière
+  s'affiche, chaque mot se remplit de couleur pendant qu'il est chanté, le bloc tape sur les kicks. Le style Ivanzuma
+  (`video/subtitles/ivanzuma/`) reste pour les vidéos parlées.
+- **Sur un clip, les images sont toujours en mouvement**, avec un mouvement de caméra différent par image (orbit 360°,
+  orbit 180°, tracking shot, travelling latéral, crane up, crane down, spiral shot). Les images d'Ivan sont plates :
+  `tools/profondeur.py` calcule leur profondeur (Depth Anything V2 + isnet-anime, modèles des releases GitHub dans
+  `~/.cache/ivan-models/`) et la composition les filme en relief 3D WebGL (rien d'inventé : seule la caméra bouge ;
+  orbites sur un angle limité, le dos d'un personnage n'existe pas). Marge anti-bord noir calculée image par image.
+  Rendu : `render.js … --webgl`. Exemple complet : `projects/2026-12-15-jason-musique/comp2.html`.
+- Coupes sur le kick juste avant chaque ligne chantée ; musique d'Ivan gardée telle quelle (pas de loudnorm), juste
+  −1,2 dB pour que l'AAC ne sature pas.
+
