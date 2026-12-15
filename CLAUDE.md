@@ -341,3 +341,12 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - Coupes sur le kick juste avant chaque ligne chantée ; musique d'Ivan gardée telle quelle (pas de loudnorm), juste
   −1,2 dB pour que l'AAC ne sature pas.
 
+### 2026-12-15 — « Jason » V3 (améliorations validées par Ivan)
+- **Clip musical** : accroche dès la 1re image (un coup de caméra sur chaque kick de l'intro, montée qui accélère, flash
+  + punch sur le 1er mot au drop) ; **caméra calée sur le tempo** (elle part vite sur chaque kick et ralentit avant le
+  suivant, sans jamais s'arrêter, `beatWarp` de `comp3.html`) ; transitions qui racontent (ex. on entre dans l'écran
+  « Vidéo publiée » et on ressort de l'écran « 0 vue », raccord sur la même miniature).
+- **Boucle parfaite** demandée par Ivan : la fin revient sur la 1re image par un fouet sur le dernier kick, et la durée
+  est calée sur la grille du kick (ici 767 images) pour que la relecture tombe pile sur le temps. Contrôle : écart
+  dernière image → 1re image du même ordre qu'entre deux images voisines.
+
