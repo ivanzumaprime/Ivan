@@ -1,0 +1,202 @@
+<!doctype html>
+<!-- Clip musical « Jason » (2026-12-15) — 6 illustrations d'Ivan calées sur les lignes de la chanson.
+     Musique : jason.wav (25,65 s, ≈ 101 BPM, kick toutes les 0,594 s, temps forts 4.89 / 7.28 / 9.65 / 12.03 / 14.40 / 16.78 / 19.15 / 21.53 / 23.90).
+     Coupes sur le kick juste avant chaque ligne chantée. Pas de facecam : rendu sans --cam.
+     Transitions : fouet horizontal (1→2), coupe sèche (2→3), coupe + impact (3→4), fouet vertical (4→5), zoom traversant (5→6).
+     Sous-titres rendus à part (video/subtitles/ivanzuma) et superposés à l'assemblage. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.shot{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;visibility:hidden;will-change:transform}
+.shot img{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none}
+.echo{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0;mix-blend-mode:screen;
+      clip-path:ellipse(262px 150px at 557px 534px)}
+.echo img{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+#flash{z-index:90;background:#fff}
+#spot{z-index:20}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="hb1" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur id="hb1g" stdDeviation="0 0"/></filter>
+  <filter id="hb2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur id="hb2g" stdDeviation="0 0"/></filter>
+</svg>
+<div id="world">
+  <div id="S1" class="shot"><img src="a/img1.png">
+    <div class="echo" id="E1"><img src="a/img1.png"></div>
+    <div class="echo" id="E2"><img src="a/img1.png"></div>
+    <div class="echo" id="E3"><img src="a/img1.png"></div>
+    <div class="echo" id="E4"><img src="a/img1.png"></div>
+  </div>
+  <div id="S2" class="shot"><img src="a/img2.png"></div>
+  <div id="S3" class="shot"><img src="a/img3.png"></div>
+  <div id="S4" class="shot"><img src="a/img4.png"><div id="spot" class="layer"></div></div>
+  <div id="S5" class="shot"><img src="a/img5.png"></div>
+  <div id="S6" class="shot"><img src="a/img6.png"></div>
+  <div id="flash" class="layer"></div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+
+/* Image d'Ivan 941x1672 → plein cadre (×1.14833). Points utiles en coordonnées écran :
+   img1 bulle du crâne (557,534) · img2 écran « Vidéo publiée » (844,896) · img3 écran « 0 vue » (855,907)
+   img4 araignée (361,1694), tête (494,436) · img5 sœur (207,367), Jason (540,540) · img6 visage (540,643) */
+const BEAT = 0.594;
+const CUT = [7.87, 10.24, 13.81, 17.37, 20.36];          // coupes (kick avant chaque ligne)
+const KICKS_INTRO = [0.14, 0.74, 1.34, 1.93];
+
+/* pose une image : échelle s autour de (ox,oy) puis translation, bornée pour ne jamais montrer de noir */
+function place(id, {s = 1, ox = 540, oy = 960, tx = 0, ty = 0, rot = 0, show = true, op = 1, hb = 0, blur = 0, filt = 1}) {
+  const el = $(id);
+  if (!show) { el.style.visibility = 'hidden'; return; }
+  el.style.visibility = 'visible';
+  // bornes : le cadre 1080x1920 doit rester couvert (rotation ignorée, elle reste < 0.6°)
+  const minX = (1080 - ox) * (1 - s), maxX = ox * (s - 1);
+  const minY = (1920 - oy) * (1 - s), maxY = oy * (s - 1);
+  const cx = clamp(tx, minX, maxX), cy = clamp(ty, minY, maxY);
+  el.style.transformOrigin = `${ox}px ${oy}px`;
+  el.style.transform = `translate(${cx}px,${cy}px) scale(${s}) rotate(${rot}deg)`;
+  el.style.opacity = op;
+  if (hb > 0.3) { $('hb' + filt + 'g').setAttribute('stdDeviation', `${hb.toFixed(1)} 0`); el.style.filter = `url(#hb${filt})`; }
+  else if (blur > 0.3) el.style.filter = `blur(${blur.toFixed(1)}px)`;
+  else el.style.filter = '';
+}
+/* petite impulsion qui retombe (kick, accent) */
+const bump = (t, t0, amp = 0.02, tau = 0.13) => (t >= t0 ? amp * Math.exp(-(t - t0) / tau) : 0);
+const springTo = (t, t0, from, to, o = {zeta: 0.5, freq: 2.6}) => (t < t0 ? from : lerp(from, to, M.spring(t - t0, o)));
+
+/* fouet « poussé » : les deux images restent collées (pas de noir), flou horizontal ∝ vitesse */
+function pushWhip(t, cut, {pre = 0.13, post = 0.2, dist = 1080} = {}) {
+  const f = x => { const k = clamp((x - (cut - pre)) / (pre + post)); return E.inOutExpo(k); };
+  const off = -dist * f(t);
+  const v = Math.abs((f(t + 1 / 120) - f(t - 1 / 120)) * 60 * dist); // px/s
+  return {off, blur: Math.min(40, v * 0.006), active: t > cut - pre && t < cut + post};
+}
+
+/* ---------- 1 · « Jason, dans son gros crâne ça résonne » (0 → 7.87) ---------- */
+function shot1(t, dx = 0, hb = 0) {
+  let s = 1, ox = 557, oy = 534, sx = 0, sy = 0, rot = 0;
+  if (t < 2.3) { ox = 540; oy = 900; for (const k of KICKS_INTRO) s += bump(t, k, 0.018, 0.12); }
+  else if (t < 4.72) s = 1 + 0.07 * E.inCubic(P(t, 2.3, 2.42));            // montée : on s'approche de la bulle
+  else {
+    s = springTo(t, 4.72, 1.07, 1.03, {zeta: 0.45, freq: 2.4});            // le drop relâche le cadre
+    const sh = M.shake(t, 4.89, 0.4, 12, 5); sx = sh[0]; sy = sh[1]; rot = sh[2];
+    s += 0.03 * E.move(P(t, 5.6, 1.4));                                     // « gros crâne » : poussée lente
+    s += bump(t, 7.28, 0.02, 0.16);                                         // « résonne » sur le temps fort
+  }
+  place('S1', {s, ox, oy, tx: sx + dx, ty: sy, rot, hb, filt: 1});
+  if (dx !== 0) $('S1').style.transform = `translate(${dx}px,0) scale(${s})`;
+  // écho : la bulle du crâne se dédouble vers l'extérieur sur « RÉSONNE » (7.28) et sur le kick suivant
+  ['E1', 'E2', 'E3'].forEach((id, i) => {
+    const t0 = 7.28 + i * 0.2, k = P(t, t0, 0.55), el = $(id);
+    if (t < t0 || k >= 1) { el.style.opacity = 0; return; }
+    el.style.transformOrigin = '557px 534px';
+    el.style.transform = `scale(${1 + 0.55 * E.outCubic(k)})`;
+    el.style.opacity = (0.7 - i * 0.15) * (1 - E.inQuad(k));
+  });
+  // intro : la batterie « résonne » déjà dans le crâne (un écho doux par kick, plus léger que sur « RÉSONNE »)
+  const ek = KICKS_INTRO.filter(k => t >= k).pop(), e4 = $('E4');
+  if (ek === undefined || t - ek > 0.5) e4.style.opacity = 0;
+  else { const k = (t - ek) / 0.5; e4.style.transformOrigin = '557px 534px';
+    e4.style.transform = `scale(${1 + 0.35 * E.outCubic(k)})`; e4.style.opacity = 0.45 * (1 - E.inQuad(k)); }
+}
+
+/* ---------- 2 · « Dès qu'il sort une vidéo » (7.87 → 10.24) ---------- */
+function shot2(t, dx = 0, hb = 0) {
+  let s = 1.03 - 0.015 * E.move(P(t, 7.9, 1.4));                            // léger recul en arrivant
+  s += 0.035 * E.move(P(t, 9.44, 0.7)) + bump(t, 9.44, 0.015, 0.12);         // « VIDÉO » : on va vers l'écran
+  const drift = 10 * (P(t, 7.9, 2.3) - 0.5);
+  place('S2', {s, ox: 844, oy: 896, tx: drift, show: true, hb, filt: 2});
+  if (dx !== 0) $('S2').style.transform = `translate(${dx}px,0) scale(${s})`;
+}
+
+/* ---------- 3 · « Pour la regarder y'a personne » (10.24 → 13.81) ---------- */
+function shot3(t) {
+  let s = 1 + 0.05 * E.inOutSine(P(t, 10.24, 3.57));                         // lente poussée vers « 0 vue »
+  s += bump(t, 12.08, 0.012, 0.2);                                          // « PERSONNE »
+  s += 0.02 * E.move(P(t, 13.2, 0.45)) + bump(t, 13.56, 0.012, 0.15);       // « … un like » (13.0–13.7)
+  place('S3', {s, ox: 855, oy: 907});
+}
+
+/* ---------- 4 · « Ho Jason il a peur des p'tites bestioles » (13.81 → 17.37) ---------- */
+function shot4(t, dy = 0, hb = 0) {
+  let s = springTo(t, 13.81, 1.10, 1.045, {zeta: 0.4, freq: 3});            // coupe + impact
+  let sx = 0, sy = 0, rot = 0;
+  for (const [t0, a, d] of [[13.81, 22, 0.42], [15.62, 14, 0.35]]) {        // sursaut, puis « PEUR »
+    const sh = M.shake(t, t0, d, a, 11); sx += sh[0]; sy += sh[1]; rot += sh[2];
+  }
+  s += bump(t, 15.62, 0.02, 0.14);
+  place('S4', {s, ox: 494, oy: 600, tx: sx, ty: sy, rot});
+  if (dy !== 0) { $('S4').style.transform = `translate(0,${dy}px) scale(${s})`; vblur('S4', hb); }
+  // « BESTIOLES » : projecteur doux sur l'araignée
+  const k = E.enter(P(t, 16.6, 0.3)), out = 1 - P(t, 17.2, 0.17), sp = $('spot');
+  sp.style.opacity = t > 16.6 ? k * out : 0;
+  // l'araignée suit la même transformation que l'image (point (361,1694) autour de l'origine (494,600))
+  const px = 494 + (361 - 494) * s + sx, py = 600 + (1694 - 600) * s + sy + dy;
+  sp.style.background = `radial-gradient(circle 190px at ${px}px ${py}px, rgba(0,0,0,0) 45%, rgba(0,0,0,.5) 100%)`;
+}
+
+/* ---------- 5 · « Même sa sœur dit qu'il déconne » (17.37 → 20.36) ---------- */
+function shot5(t, dy = 0, hb = 0) {
+  const s = 1.075;
+  // vers la sœur sur « SŒUR » (18.16), vers Jason sur « DÉCONNE » (19.2) — pas de ballant gratuit
+  const tx = kf(t, [[17.37, 0], [18.05, 0], [18.55, 38], [19.1, 38], [19.6, -30]], E.move);
+  const ty = 6 * Math.sin((t - 17.37) * 0.8);
+  place('S5', {s, ox: 540, oy: 760, tx, ty});
+  if (dy !== 0) { $('S5').style.transform = `translate(${tx}px,${dy}px) scale(${s})`; vblur('S5', hb); }
+}
+
+/* ---------- 6 · « Sa tête de bacon » + fin instrumentale (20.36 → 25.65) ---------- */
+function shot6(t) {
+  let s = 1 + 0.10 * (1 - E.outExpo(P(t, 20.36, 0.5)));                     // arrivée du zoom traversant
+  s += bump(t, 21.52, 0.035, 0.16);                                         // « BACON » sur le temps fort
+  s += 0.035 * E.inOutSine(P(t, 22.2, 3.45));                               // fin : lente poussée
+  for (const k of [22.13, 22.72, 23.32, 24.5, 25.13]) s += bump(t, k, 0.01, 0.12);
+  s += bump(t, 23.9, 0.025, 0.16);                                          // reprise après le break
+  const sh = M.shake(t, 21.52, 0.32, 9, 21);
+  const blur = 12 * (1 - E.outExpo(P(t, 20.36, 0.4)));
+  place('S6', {s: s + 0.02, ox: 540, oy: 700, tx: sh[0], ty: sh[1], rot: sh[2], blur: t < 20.8 ? blur : 0});
+}
+
+/* flou vertical (fouet 4 → 5) : filtre SVG hb2 en « 0 N » */
+function vblur(id, v) { $('hb2g').setAttribute('stdDeviation', `0 ${v.toFixed(1)}`); $(id).style.filter = v > 0.3 ? 'url(#hb2)' : ''; }
+const hide = (...ids) => ids.forEach(i => $(i).style.visibility = 'hidden');
+
+window.seek = function (t) {
+  hide('S1', 'S2', 'S3', 'S4', 'S5', 'S6');
+  $('flash').style.opacity = 0;
+  // 1 → 2 : fouet horizontal (images collées)
+  const w1 = pushWhip(t, CUT[0]);
+  if (t < CUT[0] - 0.13) shot1(t);
+  else if (w1.active) {
+    shot1(t, 0, 0); shot2(t, 0, 0);
+    $('S1').style.transform = `translate(${w1.off}px,0) scale(1.03)`; $('S2').style.transform = `translate(${w1.off + 1080}px,0) scale(1.03)`;
+    $('hb1g').setAttribute('stdDeviation', `${w1.blur.toFixed(1)} 0`);
+    $('S1').style.filter = $('S2').style.filter = w1.blur > 0.3 ? 'url(#hb1)' : '';
+    $('S1').style.visibility = w1.off > -1080 ? 'visible' : 'hidden';
+  }
+  else if (t < CUT[1]) shot2(t);
+  else if (t < CUT[2]) shot3(t);                                            // 2 → 3 : coupe sèche (même cadrage écran à droite)
+  else if (t < CUT[3] - 0.12) {
+    shot4(t);
+    if (t < CUT[2] + 2 / 30) $('flash').style.opacity = 0.35 * (1 - P(t, CUT[2], 2 / 30)); // 3 → 4 : flash d'impact
+  }
+  else if (t < CUT[3] + 0.2) {                                             // 4 → 5 : fouet vertical
+    const w = pushWhip(t, CUT[3], {pre: 0.12, post: 0.2, dist: 1920});
+    shot4(t, w.off, w.blur); shot5(t, w.off + 1920, w.blur);
+  }
+  else if (t < CUT[4] - 0.2) shot5(t);
+  else if (t < CUT[4]) {                                                    // 5 → 6 : zoom traversant
+    shot5(t); const k = E.inCubic(P(t, CUT[4] - 0.2, 0.2));
+    const el = $('S5'); el.style.transformOrigin = '540px 640px';
+    el.style.transform = `scale(${1.075 + 0.3 * k})`; el.style.filter = `blur(${(14 * k).toFixed(1)}px)`;
+  }
+  else shot6(t);
+};
+window.ready = Promise.all([...document.images].map(i => i.decode()));
+</script>
+</body></html>
