@@ -350,3 +350,10 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   est calée sur la grille du kick (ici 767 images) pour que la relecture tombe pile sur le temps. Contrôle : écart
   dernière image → 1re image du même ordre qu'entre deux images voisines.
 
+### 2026-12-16 — « Jason » V4 (demande d'Ivan : « quand je parle bestiole fais un zoom sur la bestiole »)
+- **Quand une parole nomme un élément précis de l'image** (ex. « bestioles » → la petite araignée par terre), la caméra
+  zoome dessus **pile sur le mot** (départ ≈ 0,08 s avant, arrivée en ≈ 0,35 s, ease in/out), puis continue de pousser
+  doucement jusqu'à la coupe. L'élément se pose vers 45–50 % de la hauteur, **au-dessus des sous-titres** (qui ne bougent
+  pas) et hors des 250 px du bas. Sur un clip, ce zoom demandé prime sur la règle « pas de zoom agressif » du 2026-11-23.
+  Exemple : `CAM[4]` de `projects/2026-12-15-jason-musique/comp4.html` (zoom ≈ ×4,7 → ×5,1 sur l'araignée).
+

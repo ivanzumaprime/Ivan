@@ -1,0 +1,349 @@
+<!doctype html>
+<!-- V4 (2026-12-16) : V3 + zoom sur la petite araignée quand Ivan chante « BESTIOLES » (demande d'Ivan).
+     Clip musical « Jason » V3 (2026-12-15) — V2 + accroche plus forte, caméra calée sur les kicks, transition
+     écran → écran entre les images 2 et 3, et boucle parfaite (la fin revient sur la 1re image, pile sur le temps).
+     (V2 : comp2.html)
+     Chaque illustration d'Ivan devient un relief (carte de profondeur, tools/profondeur.py) : un maillage WebGL
+     déplacé en profondeur, filmé par une vraie caméra perspective. Aucun pixel inventé : seule la caméra bouge.
+     Mouvements : 1 crane down (intro) puis spiral shot · 2 travelling latéral · 3 crane up · 4 orbit 360°
+                  5 tracking shot · 6 orbit 180°.
+     Transitions : fouet horizontal (1→2), coupe sèche (2→3), coupe + flash (3→4), fouet vertical (4→5), zoom traversant (5→6).
+     Paroles : lyrics.js (karaoké : la phrase entière s'affiche, chaque mot se remplit pendant qu'il est chanté). -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:LG;src:url(../../video/subtitles/musique/fonts/LuckiestGuy-Regular.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.shot{position:absolute;left:0;top:0;width:1080px;height:1920px;visibility:hidden;will-change:transform}
+.shot canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#lyr{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:50}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:90}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="lyrics.js"></script>
+<script src="a/prof/depth1.js"></script><script src="a/prof/depth2.js"></script><script src="a/prof/depth3.js"></script>
+<script src="a/prof/depth4.js"></script><script src="a/prof/depth5.js"></script><script src="a/prof/depth6.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="hb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur id="hbg" stdDeviation="0 0"/></filter>
+  <filter id="vb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur id="vbg" stdDeviation="0 0"/></filter>
+</svg>
+<div id="world">
+  <div id="S1" class="shot"></div><div id="S2" class="shot"></div><div id="S3" class="shot"></div>
+  <div id="S4" class="shot"></div><div id="S5" class="shot"></div><div id="S6" class="shot"></div>
+  <canvas id="lyr" width="1080" height="1920"></canvas>
+  <div id="flash"></div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+const W = 1080, H = 1920, ASP = W / H, FOV = 40 * Math.PI / 180, D2R = Math.PI / 180;
+const CUT = [7.87, 10.24, 13.81, 17.37, 20.36];
+/* grille du kick mesurée (moindres carrés sur 39 kicks) : kick n = 0.1418 + n × 0.59438 s.
+   Boucle : la vidéo dure 767 images (25,567 s) → à la relecture le kick 0.14 tombe sur le kick n=43. */
+const GP = 0.59438, G0 = 0.1418, LOOP = 767 / 30, LAST_KICK = G0 + 42 * GP;
+const GRID = []; for (let n = 0; n <= 43; n++) if (n <= 3 || n >= 8) GRID.push(G0 + n * GP);   // pas de kick pendant la montée (2.3 → 4.7)
+/* caméra sur le temps : dans chaque temps, la caméra part vite sur le kick et ralentit avant le suivant (jamais d'arrêt :
+   vitesse 2,2× la moyenne au kick, 0,4× juste avant le suivant) */
+function beatWarp(t) {
+  for (let i = 0; i < GRID.length - 1; i++) { const a = GRID[i], b = GRID[i + 1];
+    if (t >= a && t < b) { if (b - a > 0.8) return t; const ph = (t - a) / (b - a); return a + (b - a) * (0.4 * ph + 0.6 * E.outCubic(ph)); } }
+  return t;
+}
+/* mélange de deux poses de caméra (zoom interpolé en logarithme) */
+const mixCam = (a, b, k) => ({T: [lerp(a.T[0], b.T[0], k), lerp(a.T[1], b.T[1], k), lerp(a.T[2], b.T[2], k)], az: lerp(a.az, b.az, k), el: lerp(a.el, b.el, k),
+  zoom: Math.exp(lerp(Math.log(a.zoom), Math.log(b.zoom), k)), roll: lerp(a.roll || 0, b.roll || 0, k)});
+
+/* ================= moteur relief 3D (WebGL2) ================= */
+const VS = `#version 300 es
+in vec2 aUV; in float aD; uniform mat4 uVP; uniform float uPH, uDZ; out vec2 vUV;
+void main(){ vUV=aUV; gl_Position=uVP*vec4(aUV.x-0.5,(0.5-aUV.y)*uPH,-(1.0-aD)*uDZ,1.0); }`;
+const FS = `#version 300 es
+precision highp float; in vec2 vUV; uniform sampler2D uTex; out vec4 o;
+void main(){ o=vec4(texture(uTex,vUV).rgb,1.0); }`;
+const v3 = {
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; }
+};
+/* caméra : cible T (repère image : x ∈ [-0.5,0.5], y vers le haut, z ≤ 0), azimut az, élévation el (degrés),
+   zoom (1 = l'image remplit le cadre), roll (degrés), k = marge anti-bord noir (calculée par plan) */
+function basis(c, PH) {
+  const D0 = (PH / 2) / Math.tan(FOV / 2), dist = D0 / c.zoom, az = c.az * D2R, el = c.el * D2R;
+  const eye = v3.add(c.T, [dist * Math.sin(az) * Math.cos(el), dist * Math.sin(el), dist * Math.cos(az) * Math.cos(el)]);
+  const f = v3.norm(v3.sub(c.T, eye));
+  let r = v3.norm(v3.cross(f, [0, 1, 0])), u = v3.cross(r, f);
+  const ro = (c.roll || 0) * D2R, r2 = v3.add(v3.mul(r, Math.cos(ro)), v3.mul(u, Math.sin(ro)));
+  u = v3.cross(r2, f); r = r2;
+  return {eye, f, r, u};
+}
+function matVP(c, PH, k) {
+  const {eye, f, r, u} = basis(c, PH), fov = 2 * Math.atan(Math.tan(FOV / 2) / k);
+  const z = v3.mul(f, -1);
+  const V = [r[0], u[0], z[0], 0, r[1], u[1], z[1], 0, r[2], u[2], z[2], 0, -v3.dot(r, eye), -v3.dot(u, eye), -v3.dot(z, eye), 1];
+  const fy = 1 / Math.tan(fov / 2), n = 0.05, fa = 20;
+  const Pm = [fy / ASP, 0, 0, 0, 0, fy, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0];
+  const out = new Array(16);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    let s = 0; for (let q = 0; q < 4; q++) s += Pm[q * 4 + j] * V[i * 4 + q]; out[i * 4 + j] = s;
+  }
+  return out;
+}
+/* marge anti-bord noir : plus petit k (zoom optique) tel que chaque rayon du pourtour du cadre touche le relief
+   À L'INTÉRIEUR de l'image. Le rayon est suivi du plan le plus proche (z=0) au plus lointain (z=-DZ) et comparé
+   à la vraie profondeur (grille), donc la marge est juste ce qu'il faut. */
+function needK(c, PH, DZ, dep) {
+  const {eye, f, r, u} = basis(c, PH), m = 0.002, gx = dep.gx, gy = dep.gy, arr = dep.arr;
+  const surf = (x, y) => { const i = Math.round((x + 0.5) * (gx - 1)), j = Math.round((0.5 - y / PH) * (gy - 1));
+    return -(1 - arr[j * gx + i] / 65535) * DZ; };
+  const rays = []; for (let s = -1; s <= 1.0001; s += 0.25) rays.push([s, -1], [s, 1], [-1, s], [1, s]);
+  const ok = k => {
+    const tv = Math.tan(FOV / 2) / k, th = tv * ASP;
+    for (const [nx, ny] of rays) {
+      const d = v3.add(f, v3.add(v3.mul(r, nx * th), v3.mul(u, ny * tv)));
+      let hit = false;
+      for (let q = 0; q <= 40 && !hit; q++) {
+        const zp = -DZ * q / 40, sct = (zp - eye[2]) / d[2], p = v3.add(eye, v3.mul(d, sct));
+        if (Math.abs(p[0]) > 0.5 - m || Math.abs(p[1]) > PH / 2 - m) return false;
+        if (zp <= surf(p[0], p[1]) + 1e-4) hit = true;
+      }
+    }
+    return true;
+  };
+  if (ok(1)) return 1;
+  let lo = 1, hi = 3;
+  for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (ok(mid)) hi = mid; else lo = mid; }
+  return hi;
+}
+function makeRelief(div, n, src, DZ, camFn, t0, t1) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; div.appendChild(cv);
+  const gl = cv.getContext('webgl2', {preserveDrawingBuffer: true, antialias: true});
+  const D = window.DEPTH[n], PH = D.h / D.w;
+  const sh = (type, s) => { const o = gl.createShader(type); gl.shaderSource(o, s); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  const raw = Uint8Array.from(atob(D.b64), ch => ch.charCodeAt(0)), dep = new Uint16Array(raw.buffer);
+  const gx = D.gx, gy = D.gy, uv = new Float32Array(gx * gy * 2), dd = new Float32Array(gx * gy);
+  for (let y = 0; y < gy; y++) for (let x = 0; x < gx; x++) { const i = y * gx + x; uv[2 * i] = x / (gx - 1); uv[2 * i + 1] = y / (gy - 1); dd[i] = dep[i] / 65535; }
+  const idx = new Uint32Array((gx - 1) * (gy - 1) * 6); let q = 0;
+  for (let y = 0; y < gy - 1; y++) for (let x = 0; x < gx - 1; x++) { const a = y * gx + x, b = a + 1, c = a + gx, d = c + 1; idx.set([a, c, b, b, c, d], q); q += 6; }
+  const buf = (data, loc, size) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    const l = gl.getAttribLocation(pr, loc); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); };
+  buf(uv, 'aUV', 2); buf(dd, 'aD', 1);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1f(gl.getUniformLocation(pr, 'uPH'), PH); gl.uniform1f(gl.getUniformLocation(pr, 'uDZ'), DZ);
+  const uVP = gl.getUniformLocation(pr, 'uVP');
+  gl.enable(gl.DEPTH_TEST); gl.viewport(0, 0, W, H);
+  // marge constante sur tout le plan (pas de zoom qui « respire ») : max des besoins, +2 %
+  const dg = {gx, gy, arr: dep}, N = Math.ceil((t1 - t0) * 30);
+  const need = []; for (let i = 0; i <= N; i++) need.push(needK(camFn(t0 + i / 30), PH, DZ, dg));
+  const win = 10, mx = need.map((_, i) => Math.max(...need.slice(Math.max(0, i - win), i + win + 1)));
+  const Ks = mx.map((_, i) => { let a = 0, n = 0; for (let j = i - 6; j <= i + 6; j++) { const v = mx[Math.min(N, Math.max(0, j))]; a += v; n++; } return Math.max(a / n, need[i]) * 1.008; });
+  const Kat = t => { const x = clamp((t - t0) * 30, 0, N), i = Math.floor(x), f = x - i; return lerp(Ks[i], Ks[Math.min(N, i + 1)], f); };
+  const K = Math.max(...Ks);
+  return {PH, K, Kmin: Math.min(...Ks), draw(t) { const c = camFn(t); gl.uniformMatrix4fv(uVP, false, matVP(c, PH, Kat(t)));
+    gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0); }};
+}
+
+/* ================= mouvements de caméra (un par image) ================= */
+// position dans le repère image d'un point écran de l'image d'origine (px sur 941 de large) + sa profondeur
+const pt = (n, x, y, DZ) => { const D = window.DEPTH[n], PH = D.h / D.w;
+  const gx = Math.round(x / D.w * (D.gx - 1)), gy = Math.round(y / D.h * (D.gy - 1));
+  const raw = window['_dep' + n] || (window['_dep' + n] = new Uint16Array(Uint8Array.from(atob(D.b64), c => c.charCodeAt(0)).buffer));
+  const d = raw[gy * D.gx + gx] / 65535; return [x / D.w - 0.5, (0.5 - y / D.h) * PH, -(1 - d) * DZ]; };
+// mouvement continu : moitié vitesse constante, moitié ease (jamais d'arrêt en début ni en fin de plan)
+const flow = x => 0.45 * x + 0.55 * E.inOutSine(x);
+const bump = (t, t0, amp = 0.02, tau = 0.13) => (t >= t0 ? amp * Math.exp(-(t - t0) / tau) : 0);
+const DZ = {1: 0.6, 2: 0.6, 3: 0.6, 4: 0.6, 5: 0.6, 6: 0.6};
+let CAM = {};
+function defineCams() {
+  const W_ = beatWarp;
+  // 1 · ACCROCHE (0 → 2.3) : un coup de caméra sur chacun des 4 kicks de la batterie, pendant que la caméra descend (crane down)
+  //     MONTÉE (2.3 → 4.72) : recul, puis poussée qui accélère vers le crâne avec un tremblement qui grandit
+  //     DROP (4.72, « JASON ») : flash, le cadre se relâche d'un coup (ressort) + secousse sur le kick 4.89
+  //     SPIRAL SHOT (4.72 → 7.87) : tourne, s'élève et se rapproche du crâne qui résonne
+  const bulle = pt(1, 485, 465, DZ[1]);
+  const HITS = [[G0, 1.05, -3, -1], [G0 + GP, 1.09, 3, -1.5], [G0 + 2 * GP, 1.13, -3, -1.5], [G0 + 3 * GP, 1.17, 3, -1.5]];
+  CAM[1] = t => {
+    let zoom = 1.0, az = 0.8 * t, el = 11 - 1.5 * t, roll = 0, Ty = 0.06, Tx = 0;   // t < 0 : fin de la boucle (la descente continue)
+    if (t < 2.3) {
+      for (const [th, z, a, e] of HITS) { const k = E.outCubic(P(t, th, 0.1)); zoom = lerp(zoom, z, k); az = lerp(az, a, k); el += e * k; zoom += bump(t, th, 0.025, 0.1); }
+      if (t > HITS[3][0]) az += 2.5 * (t - HITS[3][0]);
+      return {T: [Tx, Ty, bulle[2]], az, el, zoom, roll};
+    }
+    if (t < 4.72) {
+      const back = E.outCubic(P(t, 2.3, 0.35)), pp = P(t, 2.5, 2.22), push = 0.2 * pp + 0.8 * E.inCubic(pp);
+      const z0 = HITS[3][1], a0 = 3 + 2.5 * (2.3 - HITS[3][0]), e0 = 11 - 1.5 * 2.3 - 5.5;
+      zoom = lerp(lerp(z0, 1.02, back), 1.32, push); az = lerp(lerp(a0, 0, back), 0, push); el = lerp(lerp(e0, 4, back), 1, push);
+      roll = -4 * push;
+      const tr = 0.007 * E.inQuad(P(t, 2.5, 2.22));
+      return {T: [lerp(0, bulle[0] * 0.5, push) + tr * M.noise(t * 22, 3), lerp(0.04, bulle[1] * 0.45, push) + tr * M.noise(t * 22, 8), bulle[2]], az, el, zoom, roll};
+    }
+    const sp = M.spring(t - 4.72, {zeta: 0.45, freq: 2.6}), tw = W_(t);
+    const k = E.outCubic(P(tw, 4.72, 3.15)), k2 = E.inOutSine(P(tw, 4.72, 3.15));
+    const sh = M.shake(t, 4.89, 0.4, 0.006, 5);
+    return {T: [lerp(bulle[0] * 0.5, bulle[0] * 0.4, sp) + sh[0], lerp(bulle[1] * 0.45, lerp(0.02, bulle[1] * 0.35, k2), sp) + sh[1], bulle[2]],
+            az: 12 * k, el: lerp(1, lerp(0, 6, k), sp), zoom: lerp(1.32, 1.06, sp) + 0.11 * k2 + bump(t, 7.28, 0.025, 0.16), roll: lerp(-4, 0, sp) + 3 * k};
+  };
+  // 2 · TRAVELLING LATÉRAL (gauche → droite, sur le temps) puis POUSSÉE DANS L'ÉCRAN jusqu'à la miniature (9.84 → 10.24)
+  const ecran2 = pt(2, 735, 780, DZ[2]), mini2 = pt(2, 738, 660, DZ[2]);
+  const IN2 = {T: mini2, az: 0, el: 0, zoom: 3.3, roll: 0};
+  CAM[2] = t => { const k = kf(W_(t), [[7.6, 0], [10.5, 1]], flow);
+    const trav = {T: [lerp(-0.03, 0.04, k), 0.02, ecran2[2]], az: lerp(-9, 9, k), el: 0, zoom: 1.03 + bump(t, 9.44, 0.02, 0.15), roll: 0};
+    return mixCam(trav, IN2, E.inCubic(P(t, 9.84, 0.40))); };
+  // 3 · SORTIE DE L'ÉCRAN « 0 vue » (10.24 → 10.84, même miniature, même taille) puis CRANE UP au-dessus de Jason
+  const tete3 = pt(3, 420, 760, DZ[3]), mini3 = pt(3, 728, 712, DZ[3]);
+  const OUT3 = {T: mini3, az: 0, el: 0, zoom: 3.3 * 325 / 295, roll: 0};
+  CAM[3] = t => { const k = flow(P(W_(t), 10.24, 4.1));
+    const crane = {T: [0.01, lerp(-0.03, 0.03, k), tete3[2]], az: 0, el: lerp(-5, 13, k), zoom: lerp(1.07, 1.02, k) + bump(t, 12.08, 0.05, 0.18), roll: 0};
+    return mixCam(OUT3, crane, E.outCubic(P(t, 10.24, 0.6))); };
+  // 4 · ORBIT 360° (un tour complet autour de Jason paniqué, la rotation avance par coups sur le temps) + sursauts
+  const j4 = pt(4, 430, 700, DZ[4]), araignee = pt(4, 318, 1483, DZ[4]);
+  CAM[4] = t => { const a = 2 * Math.PI * P(W_(t), 13.81, 3.56) - Math.PI / 2;
+    let sx = 0, sy = 0, rr = 0;
+    for (const [t0, amp, d] of [[13.81, 0.01, 0.42], [15.62, 0.007, 0.35]]) { const s = M.shake(t, t0, d, amp, 11); sx += s[0]; sy += s[1]; rr += s[2] * 50; }
+    const orbit = {T: [j4[0] * 0.3 + sx, j4[1] * 0.2 + sy, j4[2]], az: 9 * Math.cos(a), el: 3 + 7 * Math.sin(a),
+            zoom: 1.04 + bump(t, 13.81, 0.05, 0.2) + bump(t, 15.62, 0.025, 0.15), roll: rr};
+    // « BESTIOLES » (16.64) : zoom fluide sur la petite araignée (point (318,1482) de l'image), elle se pose vers le
+    // haut du milieu de l'écran (≈ 45 %), au-dessus des sous-titres, puis la caméra continue de pousser jusqu'au fouet
+    const kz = E.inOutCubic(P(t, 16.56, 0.36));
+    if (kz <= 0) return orbit;
+    return mixCam(orbit, {T: araignee, az: 0, el: 3, zoom: 4.7 + 0.4 * E.outQuad(P(t, 16.92, 0.45)), roll: 0}, kz); };
+  // 5 · TRACKING SHOT (la caméra suit Jason, au pas sur le tempo ; la maison et la sœur défilent derrière)
+  const j5 = pt(5, 470, 620, DZ[5]);
+  CAM[5] = t => { const k = kf(W_(t), [[17.2, 0], [20.5, 1]], E.linear);
+    const bob = 0.005 * Math.sin((t - 17.37) / GP * Math.PI);
+    return {T: [lerp(-0.02, 0.03, k), 0.03 + bob, j5[2]], az: lerp(-10, 10, k), el: 2, zoom: lerp(1.03, 1.08, k), roll: 0}; };
+  // 6 · ORBIT 180° (demi-tour autour de la tête de bacon, sur le temps) jusqu'au fouet de la boucle
+  const face6 = pt(6, 470, 560, DZ[6]);
+  CAM[6] = t => { const k = flow(P(W_(t), 20.2, 5.2));
+    let zoom = lerp(1.03, 1.12, k) + bump(t, 21.52, 0.045, 0.16);
+    for (const kk of [22.13, 22.72, 23.32, 24.5]) zoom += bump(t, kk, 0.01, 0.12);
+    const RE = G0 + 40 * GP;                                     // reprise après le break de la musique (23.92) : coup de caméra
+    zoom += bump(t, RE, 0.06, 0.2);
+    const snap = -4 * E.outCubic(P(t, RE, 0.12));
+    const sh = M.shake(t, 21.52, 0.32, 0.004, 21);
+    return {T: [sh[0], face6[1] * 0.3 + sh[1], face6[2]], az: lerp(14, -14, k) + snap, el: lerp(2, 6, k), zoom, roll: 0}; };
+}
+const RANGE = {1: [-0.75, 8.1], 2: [7.7, 10.3], 3: [10.2, 13.85], 4: [13.8, 17.6], 5: [17.2, 20.4], 6: [20.2, 25.4]};
+const R = {};
+
+/* ================= paroles : karaoké ================= */
+const LC = $('lyr').getContext('2d');
+Object.assign(window.LYRICS[0].rows[0], {big: 1.75, punch: true});
+window.LYRICS[8].rows[1].punch = true;
+const COL = {jaune: '#FFD447', cyan: '#3FE6FF', rose: '#FF4FB8'};
+const FONT = 82, ROWH = 98, CY = 1250, MAXW = 900;
+function lyrics(t) {
+  LC.clearRect(0, 0, W, H);
+  const L = window.LYRICS;
+  for (let p = 0; p < L.length; p++) {
+    const pg = L[p], first = pg.rows[0].w[0][1], prevEnd = p ? L[p - 1].end : -1;
+    const tin = pg.rows[0].punch ? first : Math.max(first - 0.12, prevEnd), tout = pg.end;
+    if (t < tin || t >= tout) continue;
+    const kin = E.enter(P(t, tin, 0.18)), kout = E.inQuad(P(t, tout - 0.12, 0.12));
+    let beat = 1; for (const k of window.KICKS) beat += bump(t, k, 0.022, 0.1);
+    const tilt = (p % 2 ? 1.4 : -1.4) * D2R;
+    LC.save();
+    LC.translate(W / 2, CY + 26 * (1 - kin) - 18 * kout); LC.rotate(tilt * (1 - 0.5 * kin));
+    LC.scale(beat * (1 - 0.08 * kout), beat * (1 - 0.08 * kout));
+    LC.globalAlpha = kin * (1 - kout);
+    const nR = pg.rows.length, hs = pg.rows.map(r => ROWH * (r.big || 1)), tot = hs.reduce((a, b) => a + b, 0);
+    let y = -tot / 2;
+    pg.rows.forEach((row, ri) => {
+      const rs = row.w[0][1];
+      if (row.punch && t < rs) { y += hs[ri]; return; }               // punch : la ligne n'existe pas avant d'être chantée
+      let fs = FONT * (row.big || 1);
+      LC.font = `${fs}px LG`;
+      const ps = row.punch ? lerp(1.9, 1, M.spring(t - rs, {zeta: 0.5, freq: 3.2})) : 1, rcy = y + hs[ri] / 2;
+      LC.save(); LC.translate(0, rcy); LC.scale(ps, ps); LC.translate(0, -rcy);
+      const gap = fs * 0.28; let widths = row.w.map(w => LC.measureText(w[0]).width);
+      let tw = widths.reduce((a, b) => a + b, 0) + gap * (row.w.length - 1);
+      if (tw > MAXW) { fs *= MAXW / tw; LC.font = `${fs}px LG`; widths = row.w.map(w => LC.measureText(w[0]).width); tw = MAXW; }
+      const g2 = fs * 0.28, base = y + hs[ri] / 2 + fs * 0.36;
+      let x = -tw / 2;
+      row.w.forEach((wd, wi) => {
+        const [txt, ws, we, c] = wd, ww = widths[wi], cx = x + ww / 2;
+        const act = t >= ws, prog = clamp((t - ws) / Math.max(0.12, we - ws));
+        const pop = act ? 1 + 0.16 * Math.exp(-(t - ws) / 0.12) * Math.cos((t - ws) * 26) : 1;  // rebond à l'attaque du mot
+        const lift = act ? -8 * Math.exp(-(t - ws) / 0.15) : 0;
+        LC.save(); LC.translate(cx, base + lift); LC.scale(pop, pop); LC.translate(-ww / 2, 0);
+        LC.lineJoin = 'round'; LC.miterLimit = 2; LC.textBaseline = 'alphabetic';
+        // ombre dure façon dessin animé + halo sombre doux (lisibilité sur l'image)
+        LC.shadowColor = 'rgba(0,0,0,.55)'; LC.shadowBlur = 22; LC.lineWidth = fs * 0.2; LC.strokeStyle = '#000';
+        LC.strokeText(txt, 0, 0);
+        LC.shadowBlur = 0; LC.fillStyle = '#000'; LC.fillText(txt, 0, fs * 0.09); LC.strokeText(txt, 0, fs * 0.09);
+        LC.fillStyle = '#FFFFFF'; LC.fillText(txt, 0, 0);
+        if (prog > 0) {                                                       // remplissage karaoké de gauche à droite
+          LC.save(); LC.beginPath(); LC.rect(-10, -fs * 1.2, 10 + ww * prog, fs * 1.6); LC.clip();
+          LC.fillStyle = COL[c || 'jaune']; LC.fillText(txt, 0, 0); LC.restore();
+        }
+        LC.restore();
+        x += ww + g2;
+      });
+      LC.restore();
+      y += hs[ri];
+    });
+    LC.restore();
+  }
+}
+
+/* ================= montage ================= */
+function show(id, tf = '', filt = '') { const el = $(id); el.style.visibility = 'visible'; el.style.transform = tf; el.style.filter = filt; }
+function pushOff(t, cut, pre, post) { const f = x => E.inOutExpo(clamp((x - (cut - pre)) / (pre + post)));
+  return {k: f(t), v: Math.abs(f(t + 1 / 120) - f(t - 1 / 120)) * 60, active: t > cut - pre && t < cut + post}; }
+window.seek = function (t) {
+  for (let i = 1; i <= 6; i++) $('S' + i).style.visibility = 'hidden';
+  $('flash').style.opacity = 0;
+  const draw = n => R[n].draw(t);
+  const w1 = pushOff(t, CUT[0], 0.13, 0.2), w4 = pushOff(t, CUT[3], 0.12, 0.2), wL = pushOff(t, LAST_KICK, 0.13, 0.2);
+  if (t >= 4.72 && t < 4.95) $('flash').style.opacity = 0.6 * (1 - E.outQuad(P(t, 4.72, 0.22)));   // drop sur « JASON »
+  if (t >= LAST_KICK - 0.13) {                       // boucle : fouet de la tête de bacon vers la 1re image (pile sur le dernier kick)
+    R[1].draw(t - LOOP);
+    if (wL.active) {
+      const off = -1080 * wL.k, b = Math.min(40, wL.v * 1080 * 0.006);
+      $('hbg').setAttribute('stdDeviation', `${b.toFixed(1)} 0`); const fl = b > 0.3 ? 'url(#hb)' : '';
+      draw(6); show('S6', `translate(${off}px,0)`, fl); show('S1', `translate(${off + 1080}px,0)`, fl);
+    } else show('S1');
+    lyrics(t); return;
+  }
+  if (w1.active) {                                   // 1 → 2 : fouet horizontal, images collées
+    const off = -1080 * w1.k, b = Math.min(40, w1.v * 1080 * 0.006);
+    $('hbg').setAttribute('stdDeviation', `${b.toFixed(1)} 0`); const fl = b > 0.3 ? 'url(#hb)' : '';
+    draw(1); draw(2); show('S1', `translate(${off}px,0)`, fl); show('S2', `translate(${off + 1080}px,0)`, fl);
+  } else if (t < CUT[0]) { draw(1); show('S1'); }
+  else if (t < CUT[1]) { draw(2); const b = 9 * E.inCubic(P(t, 10.0, 0.24)); show('S2', '', b > 0.3 ? `blur(${b.toFixed(1)}px)` : ''); }
+  else if (t < CUT[2]) { draw(3); const b = 9 * (1 - E.outCubic(P(t, CUT[1], 0.3))); show('S3', '', b > 0.3 ? `blur(${b.toFixed(1)}px)` : ''); }  // 2 → 3 : on sort de l'écran « 0 vue »
+  else if (w4.active) {                              // 4 → 5 : fouet vertical
+    const off = -1920 * w4.k, b = Math.min(40, w4.v * 1920 * 0.004);
+    $('vbg').setAttribute('stdDeviation', `0 ${b.toFixed(1)}`); const fl = b > 0.3 ? 'url(#vb)' : '';
+    draw(4); draw(5); show('S4', `translate(0,${off}px)`, fl); show('S5', `translate(0,${off + 1920}px)`, fl);
+  }
+  else if (t < CUT[3]) { draw(4); show('S4'); if (t < CUT[2] + 2 / 30) $('flash').style.opacity = 0.35 * (1 - P(t, CUT[2], 2 / 30)); }
+  else if (t < CUT[4] - 0.2) { draw(5); show('S5'); }
+  else if (t < CUT[4]) {                             // 5 → 6 : zoom traversant
+    const k = E.inCubic(P(t, CUT[4] - 0.2, 0.2)); draw(5);
+    show('S5', `scale(${1 + 0.3 * k})`, `blur(${(14 * k).toFixed(1)}px)`); $('S5').style.transformOrigin = '540px 700px';
+  } else {
+    const k = E.outExpo(P(t, CUT[4], 0.45)); draw(6);
+    show('S6', `scale(${1 + 0.1 * (1 - k)})`, k < 0.97 ? `blur(${(12 * (1 - k)).toFixed(1)}px)` : '');
+    $('S6').style.transformOrigin = '540px 700px';
+  }
+  lyrics(t);
+};
+const imgs = [1, 2, 3, 4, 5, 6].map(n => { const im = new Image(); im.src = `a/img${n}.png`; return im; });
+window.ready = (async () => {
+  await Promise.all(imgs.map(i => i.decode()));
+  await document.fonts.load(`${FONT}px LG`);
+  defineCams();
+  for (let n = 1; n <= 6; n++) R[n] = makeRelief($('S' + n), n, imgs[n - 1], DZ[n], CAM[n], RANGE[n][0], RANGE[n][1]);
+  window.MARGES = Object.fromEntries(Object.entries(R).map(([n, r]) => [n, [+r.Kmin.toFixed(3), +r.K.toFixed(3)]]));
+})();
+</script>
+</body></html>
