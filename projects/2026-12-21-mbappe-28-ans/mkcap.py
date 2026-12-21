@@ -1,6 +1,6 @@
 # Sous-titres style labo : chaque groupe = lignes séparées par « / », mot = idx:TEXTE[:couleur] ; options après « | »
 import json
-W=json.load(open('cutwords.json')); END=77.3334
+W=json.load(open('cutwords.json')); END=77.0001
 G='''0:C'EST 2:DINGUE:magenta
 3:À 4:QUEL 5:POINT / 6:ON 7:A
 8:BANALISÉ / 9:LES

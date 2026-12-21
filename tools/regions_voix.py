@@ -10,7 +10,7 @@ regs=[]
 for k in range(int(t0*100),min(len(db),int(t1*100))):
     if db[k]<=-40: continue
     if regs and k-regs[-1][1]<=45: regs[-1][1]=k
-    else: regs.append([k,k])
+    elif (db[k:k+6]>-40).all(): regs.append([k,k])   # une région commence sur une voix tenue (≥ 60 ms), pas sur un clic (règle 2026-12-21)
 for s,e in regs:
     if e-s<5: continue
     S,E=s/100,(e+1)/100

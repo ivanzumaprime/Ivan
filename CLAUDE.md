@@ -327,3 +327,11 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   n'apparaît deux fois et qu'il n'y a pas de blanc (> 0,45 s) ni de bruit seul.
 - Ivan a aussi retiré les **paillettes dorées autour de sa tête** (« 1200 ou 1300 buts ») : pas de paillettes ni d'étoiles
   sur la facecam ; les paillettes restent possibles seulement sur une image/affiche (trophée, chiffre).
+
+### 2026-12-21 — retours sur « Mbappé 28 ans / masterclass » (V1 → V2) — silence avant une phrase
+- Ivan a trouvé un **silence trop long avant « qu'il va conserver son Pichichi »** (≈ 0,6 s). Cause : un petit clic (−40 dB pendant
+  20 ms) 0,3 s avant la voix avait fait démarrer la région de voix trop tôt.
+- Désormais : le début d'une prise se cale sur la **première voix tenue** (au moins 60 ms au-dessus de −40 dB), puis 0,12 s de marge.
+  `tools/regions_voix.py` applique cette règle.
+- **Contrôle avant envoi** : pour chaque segment, la voix doit démarrer vers +0,12 s et finir vers −0,15 s. Tout segment qui a plus de
+  0,25 s de silence au début ou à la fin est recoupé.
