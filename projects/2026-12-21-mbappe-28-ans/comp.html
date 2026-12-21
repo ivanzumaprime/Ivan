@@ -1,0 +1,202 @@
+<!doctype html>
+<!-- 2026-12-21 — « On a banalisé les masterclass de Mbappé » (77,33 s, 20 prises) — plan validé par Ivan
+     Images d'Ivan :
+      6.19 C1 SES 28 ANS… DOUBLÉ ET UNE PASSE DÉCISIVE → affiche « 28 ans » plein écran ; ouverture en cercle depuis le « 28 »
+     13.43 C2 LE SEUM… LE PSG LUI A GÂCHÉ → Mbappé en larmes (PSG) plein écran ; apparition floue, poussée très lente
+     15.47 C3 SEPT ANNÉES DE SA CARRIÈRE → affiche « 2017 → 2024, 7 ans à Paris » plein écran ; volet depuis la gauche
+     22.28 C4 CRISTIANO RONALDO… MEILLEUR JOUEUR DE TOUS LES TEMPS → Mbappé–CR7 maillot vert, pleine largeur calée en haut,
+              fond uni vert pelouse dessous ; arrivée par le bas
+     27.25 C5 LIGUES DES CHAMPIONS… CINQUIÈME OU SIXIÈME BALLON D'OR → affiche violette plein écran ; ouverture en cercle
+              depuis la C1, paillettes sur les deux Ballons d'or sur « Ballon d'or » ; sortie floue vers le haut
+     36.75 C6 REGARDEZ-MOI CETTE ACTION ! LE MEC A DÉJÀ MIS UN DOUBLÉ → photo de l'action n°1 (envoyée par Ivan pour l'action),
+              plein écran, calée pour que Mbappé passe au-dessus des sous-titres ; coupe sèche + petit rebond, poussée lente vers lui
+     43.05 C7 IL PRÉFÈRE SERVIR BELLINGHAM → photo de l'action n°2 plein écran ; arrivée whip depuis la droite
+     44.30 C8 VOUS VOYEZ QU'IL A UNE BONNE MENTALITÉ → image 0-3 entière (réduite en haut) ; partie du haut mise en avant
+              (Mbappé et Bellingham qui se félicitent) : le bas s'assombrit, cadre clair autour du haut
+     47.63 C9 RAPHINHA… 7 BUTS D'AVANCE → classement des buteurs entier (réduit en haut) ; haut (24 / 15) mis en avant,
+              puis sur « Mbappé t'aura dépassé » la partie du bas (Mbappé qui regarde vers le haut)
+     Zooms sur la facecam : un mouvement différent par phrase (voir Z). Tête suivie image par image.
+     Pas de flou de fond, pas de pictos, pas de glitch, pas de titre, pas d'étalonnage, pas de musique. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 38%,rgba(0,0,0,.6) 100%)}
+.dark{position:absolute;background:#000;opacity:0}
+.frame{position:absolute;border:7px solid #fff;border-radius:22px;box-shadow:0 0 22px rgba(255,255,255,.55);opacity:0}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam" class="camimg">
+  <div id="vig" class="layer"></div>
+
+  <!-- C1 affiche 28 ans (941x1672 → 1080x1919) -->
+  <div id="L1" class="layer" style="z-index:30;background:#0b1430">
+    <img id="i1" src="a/affiche_28_ans.png" class="abs" style="width:1080px;height:1919px;transform-origin:50% 30%">
+  </div>
+  <!-- C2 Mbappé en larmes (896x1140) : plein écran, rogné sur les côtés -->
+  <div id="L2" class="layer" style="z-index:31;background:#000">
+    <img id="i2" src="a/mbappe_larmes_psg.jpg" class="abs" style="left:-214px;top:0;width:1509px;height:1920px;transform-origin:50% 40%">
+  </div>
+  <!-- C3 affiche 7 ans à Paris (941x1672 → 1080x1919) -->
+  <div id="L3" class="layer" style="z-index:32;background:#14182c">
+    <img id="i3" src="a/affiche_7_ans_paris.png" class="abs" style="width:1080px;height:1919px;transform-origin:50% 35%">
+  </div>
+  <!-- C4 Mbappé–CR7 maillot vert (1179x1399 → 1080x1282) calé en haut, vert pelouse uni dessous -->
+  <div id="L4" class="layer" style="z-index:33;background:linear-gradient(#81a347,#3d5a22)">
+    <img id="i4" src="a/mbappe_cr7_vert.jpg" class="abs" style="width:1080px;height:1282px;transform-origin:50% 25%">
+  </div>
+  <!-- C5 affiche violette (756x1344 → 1080x1920) -->
+  <div id="L5" class="layer" style="z-index:34;background:#2a1240">
+    <img id="i5" src="a/mbappe_cr7_violet.jpg" class="abs" style="width:1080px;height:1920px;transform-origin:50% 30%">
+    <svg id="spark5" class="abs" width="1080" height="1920" style="filter:drop-shadow(0 0 8px rgba(255,215,120,.95))"></svg>
+  </div>
+  <!-- C6 action n°1 (544x1179 → 1080x2341), Mbappé vers y ≈ 800 -->
+  <div id="L6" class="layer" style="z-index:35;background:#2f6b2a">
+    <img id="i6" src="a/action_a.jpg" class="abs" style="left:0;top:-302px;width:1080px;height:2341px;transform-origin:189px 1102px">
+  </div>
+  <!-- C7 action n°2 (416x739 → 1144x2032) -->
+  <div id="L7" class="layer" style="z-index:36;background:#2f6b2a">
+    <img id="i7" src="a/action_b.jpg" class="abs" style="left:-32px;top:-110px;width:1144px;height:2032px;transform-origin:412px 1017px">
+  </div>
+  <!-- C8 image 0-3 / bisou (1080x1440 → 820x1093) : 2 parties (séparation à 716/1440 → 543) -->
+  <div id="L8" class="layer" style="z-index:37;background:#0e1018">
+    <div id="w8" class="abs" style="left:130px;top:16px;width:820px;height:1093px;transform-origin:50% 0">
+      <img src="a/score_0_3_bisou.jpg" class="abs" style="width:820px;height:1093px;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.55)">
+      <div id="d8" class="dark" style="left:0;top:549px;width:820px;height:544px;border-radius:0 0 20px 20px"></div>
+      <div id="f8" class="frame" style="left:-6px;top:-6px;width:832px;height:555px"></div>
+    </div>
+  </div>
+  <!-- C9 classement buteurs (1080x1334 → 840x1038) : 2 parties (séparation à 567/1334 → 441) -->
+  <div id="L9" class="layer" style="z-index:38;background:#0f1424">
+    <div id="w9" class="abs" style="left:120px;top:18px;width:840px;height:1038px;transform-origin:50% 0">
+      <img src="a/pichichi_raphinha.jpg" class="abs" style="width:840px;height:1038px;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.55)">
+      <div id="d9b" class="dark" style="left:0;top:441px;width:840px;height:597px;border-radius:0 0 20px 20px"></div>
+      <div id="d9t" class="dark" style="left:0;top:0;width:840px;height:441px;border-radius:20px 20px 0 0"></div>
+      <div id="f9t" class="frame" style="left:-6px;top:-6px;width:852px;height:453px"></div>
+      <div id="f9b" class="frame" style="left:-6px;top:435px;width:852px;height:609px"></div>
+    </div>
+  </div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){
+  let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1);
+  const j=Math.min(TRACK.length-1,i+1), u=clamp(t*30-i);
+  return segOf(j/30)===segOf(t)?[lerp(TRACK[i][0],TRACK[j][0],u),lerp(TRACK[i][1],TRACK[j][1],u)]:TRACK[i];
+}
+/* zooms : ajoutés AU-DESSUS du zoom minimum qui garde la tête centrée */
+const Z=[
+  [[0,0],[2.20,0.04],[2.34,0.12],[4.60,0.125],[5.22,0.10]],                          // petite poussée, coup sec « MASTERCLASS »
+  [[9.13,0],[12.32,0.06]],                                                             // poussée lente « franchement… »
+  [[12.33,0.06],[13.43,0.08]],                                                         // « ça me fout encore plus le… »
+  [[16.90,0.08],[18.60,0],[20.79,0.03]],                                               // recul « imaginez… »
+  [[20.80,0.03],[22.28,0.07]],                                                         // puis poussée « aux côtés de… »
+  [[25.57,0],[27.24,0.05]],                                                            // « et il aurait certainement… »
+  [[32.40,0],[34.55,0.03],[34.68,0.08],[35.70,0.08],[35.82,0.13],[36.74,0.135]],       // paliers « ÉGOÏSTE / MAINTENANT »
+  [[39.53,0],[42.35,0.05],[42.47,0.11],[43.04,0.11]],                                  // poussée + coup « mais non »
+  [[45.83,0],[47.62,0.07]],                                                            // « un petit message pour… »
+  [[53.47,0],[57.20,0.06],[57.32,0.12],[57.96,0.12]],                                  // poussée + coup « PICHICHI »
+  [[57.97,0.10],[60.49,0]],                                                            // recul « toujours pas compris »
+  [[60.50,0],[63.45,0.05],[63.57,0.14],[64.42,0.145]],                                 // coup sec « MONSTRUEUSE »
+  [[64.43,0],[65.55,0],[65.67,0.04],[67.27,0.04],[67.39,0.08],[68.31,0.08],[68.43,0.12],[69.06,0.12]], // paliers Pichichi / Liga / Barcelone
+  [[69.07,0],[69.33,0],[69.47,0.10],[72.96,0.12]],                                     // coup « MBAPPÉ PRIME »
+  [[72.97,0.12],[77.34,0]],                                                            // recul lent « flop… »
+];
+function camera(t){
+  const f=faceAt(t);
+  let sc=Math.max(1.06+0.01*Math.sin(t*0.5),540/f[0]+0.004,540/(1080-f[0])+0.004);
+  for(const k of Z) if(t>=k[0][0]&&t<k[k.length-1][0]) sc+=kf(t,k,E.inOutCubic);
+  const tx=540-f[0]*sc, ty=clamp(870-f[1]*sc+5*Math.cos(t*0.29),1920-1920*sc,0);
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+  $('vig').style.opacity=t>=73.31?E.outCubic(P(t,73.31,0.6))*0.7:0;
+}
+function show(id,t,a,b,pad=0.25){const L=$(id); if(!on(t,a,b+pad)){L.style.opacity=0;return null;} L.style.opacity=1; L.style.clipPath=''; L.style.filter=''; L.style.transform=''; return L;}
+function sparkles(t,t0,pts,n=36,seed=9){
+  const r=M.rng(seed); let h='';
+  for(let k=0;k<n;k++){
+    const c=pts[k%pts.length], ang=r()*Math.PI*2, rad=20+r()*120, x=c[0]+Math.cos(ang)*rad, y=c[1]+Math.sin(ang)*rad*0.9-(t-t0)*(10+r()*25);
+    const ph=r()*6, fq=5+r()*5, z=(10+r()*18)*Math.max(0,Math.sin((t-t0)*fq+ph))*clamp((t-t0)*4);
+    if(z<0.5) continue;
+    h+=`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((t-t0)*90+k*20).toFixed(1)})" d="M0,${-z} Q${z*0.18},${-z*0.18} ${z},0 Q${z*0.18},${z*0.18} 0,${z} Q${-z*0.18},${z*0.18} ${-z},0 Q${-z*0.18},${-z*0.18} 0,${-z}z" fill="${k%3?'#ffe08a':'#ffffff'}" opacity=".95"/>`;
+  }
+  return h;
+}
+
+/* C1 : 6.19 → 9.10 (ouverture en cercle depuis le « 28 », maintien doux ; coupe sèche vers la facecam) */
+function c1(t){
+  const a=6.19,b=9.10,L=show('L1',t,a,b,0); if(!L)return;
+  FX.frameIn(L,t,a,{enter:'iris',from:[540,380],d:0.26});
+  $('i1').style.transform=`scale(${1+0.012*(t-a)})`;
+}
+/* C2 : 13.43 → 15.47 (apparition floue, poussée très lente) */
+function c2(t){
+  const a=13.43,b=15.47,L=show('L2',t,a,b,0); if(!L)return;
+  FX.frameIn(L,t,a,{enter:'blur',d:0.22});
+  $('i2').style.transform=`scale(${1+0.01*(t-a)})`;
+}
+/* C3 : 15.47 → 16.90 (volet depuis la gauche ; coupe sèche vers la facecam sur « imaginez ») */
+function c3(t){
+  const a=15.47,b=16.90,L=show('L3',t,a,b,0); if(!L)return;
+  FX.frameIn(L,t,a,{enter:'wipe',dir:[1,0],d:0.2});
+  $('i3').style.transform=`translateY(${Math.sin((t-a)*1.6)*4}px) scale(1.005)`;
+}
+/* C4 : 22.28 → 25.55 (arrivée par le bas, Ken Burns lent ; coupe à la fin de la prise) */
+function c4(t){
+  const a=22.28,b=25.55,L=show('L4',t,a,b,0); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'rise',d:0.28});
+  $('i4').style.transform=FX.idle(t,a,'kenburns');
+}
+/* C5 : 27.25 → 32.35 (ouverture en cercle depuis la C1, Ken Burns ; paillettes sur les Ballons d'or ; sortie floue vers le haut) */
+function c5(t){
+  const a=27.25,b=32.30,L=show('L5',t,a,b,0.12); if(!L){$('spark5').innerHTML='';return;}
+  FX.frameIn(L,t,a,{enter:'iris',from:[540,470],d:0.26});
+  if(t>=b){L.style.clipPath='';L.style.transform=FX.frameOut(L,t,b,{exit:'blurUp',d:0.1});}
+  $('i5').style.transform=`scale(${1+0.01*(t-a)})`;
+  $('spark5').innerHTML=t>=31.85?sparkles(t,31.85,[[157,457],[921,457]]):'';
+}
+/* C6 : 36.75 → 39.53 (coupe sèche + petit rebond, poussée lente vers Mbappé) */
+function c6(t){
+  const a=36.75,b=39.53,L=show('L6',t,a,b,0); if(!L)return;
+  const sp=M.spring(t-a,{zeta:0.45,freq:2.6});
+  $('i6').style.transform=`scale(${lerp(1.035,1,sp)+0.012*(t-a)})`;
+}
+/* C7 : 43.05 → 44.30 (whip depuis la droite, légère poussée) */
+function c7(t){
+  const a=43.05,b=44.30,L=show('L7',t,a,b,0); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'whip',dir:[1,0]});
+  $('i7').style.transform=`scale(${1+0.015*(t-a)})`;
+}
+/* C8 : 44.30 → 45.80 (arrivée par le bas ; partie du haut mise en avant ; sortie whip vers la gauche) */
+function c8(t){
+  const a=44.30,b=45.72,L=show('L8',t,a,b,0.12); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'rise',d:0.24})+' '+FX.frameOut(L,t,b,{exit:'whip',dir:[-1,0],d:0.1});
+  const h=E.inOutCubic(P(t,a+0.25,0.25));
+  $('d8').style.opacity=0.62*h; $('f8').style.opacity=h;
+  $('w8').style.transform=`scale(${1+0.008*(t-a)})`;
+}
+/* C9 : 47.63 → 53.45 (ouverture en volet par le haut ; haut mis en avant, puis bas sur « Mbappé t'aura dépassé ») */
+function c9(t){
+  const a=47.63,b=53.40,L=show('L9',t,a,b,0.06); if(!L)return;
+  FX.frameIn(L,t,a,{enter:'wipe',dir:[0,1],d:0.22});
+  if(t>=b){L.style.clipPath='';L.style.transform=FX.frameOut(L,t,b,{exit:'blurUp',d:0.06});}
+  const top=E.inOutCubic(P(t,a+0.3,0.25)), sw=E.inOutCubic(P(t,51.98,0.25));
+  $('d9b').style.opacity=0.62*top*(1-sw); $('f9t').style.opacity=top*(1-sw);
+  $('d9t').style.opacity=0.62*sw; $('f9b').style.opacity=sw;
+  $('w9').style.transform=`scale(${1+0.006*(t-a)})`;
+}
+window.seek=function(t){ camera(t); c1(t); c2(t); c3(t); c4(t); c5(t); c6(t); c7(t); c8(t); c9(t); };
+window.setFrame=async function(src){ $('cam').src=src; await $('cam').decode(); };
+window.ready=Promise.all([...document.images].map(im=>im.decode().catch(()=>{})));
+</script>
+</body></html>
