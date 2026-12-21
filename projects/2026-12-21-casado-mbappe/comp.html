@@ -1,0 +1,110 @@
+<!doctype html>
+<!-- 2026-12-21 — « Mais il veut quoi ce Barcelonais ? » Casadó / Mbappé (32,63 s, 9 prises)
+     Images d'Ivan (3) :
+      0.72 C1 CE BARCELONAIS → affiche Casadó (Barça) entière, réduite en haut, fond uni bleu nuit ; arrivée whip depuis la droite,
+              flottement ; sortie floue vers le haut
+      5.47 C2 CASADÓ A OSÉ PROVOQUER KYLIAN… AUTANT DE BALLONS D'OR → capture DAZN en 2 parties, entière, réduite en haut ;
+              arrivée par le bas ; sur « autant de Ballons d'or » la partie du bas (sa phrase) est mise en avant :
+              le haut s'assombrit, cadre clair autour du bas (règle du 2026-12-07) ; sortie whip vers la gauche
+     22.83 C3 REGARDEZ AUJOURD'HUI, IL EN A 5 DE CHAQUE → CR7 avec la C1 (5 doigts) : pleine largeur calée en haut,
+              dessous fond uni couleur pelouse ; ouverture en cercle depuis sa main, Ken Burns lent
+     Zooms (un mouvement différent à chaque fois) : petite poussée d'entrée ; poussée + coup sec sur « HATERS » ;
+     recul sur « miskine » ; poussée + coup sec sur « débarrassé » ; deux paliers « buzz / meilleurs » ;
+     longue poussée lente « n'oubliez pas… Cristiano » ; coup sec « trop tôt » ; recul « le jour où Kylian… » ;
+     poussée finale + vignette « la même vanne ».
+     Tête suivie image par image. Pas de flou de fond, pas de pictos, pas de glitch, pas de titre, pas d'étalonnage, pas de musique. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 38%,rgba(0,0,0,.6) 100%)}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam" class="camimg">
+  <div id="vig" class="layer"></div>
+
+  <!-- C1 affiche Casadó (1080x1080) : entière, réduite en haut -->
+  <div id="L1" class="layer" style="z-index:30;background:#0a1238">
+    <img id="i1" src="a/casado_affiche.jpg" class="abs" style="left:60px;top:56px;width:960px;height:960px;transform-origin:50% 40%;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.55)">
+  </div>
+
+  <!-- C2 capture DAZN 2 parties (1179x1362) : entière, réduite en haut ; mise en avant de la partie du bas -->
+  <div id="L2" class="layer" style="z-index:31;background:#111219">
+    <div id="w2" class="abs" style="left:120px;top:18px;width:840px;height:971px;transform-origin:50% 0">
+      <img src="a/casado_dazn.jpg" class="abs" style="width:840px;height:971px;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.55)">
+      <div id="dark2" class="abs" style="width:840px;height:519px;border-radius:20px 20px 0 0;background:#000;opacity:0"></div>
+      <div id="frame2" class="abs" style="left:-6px;top:517px;width:852px;height:460px;border:7px solid #fff;border-radius:22px;box-shadow:0 0 22px rgba(255,255,255,.55);opacity:0"></div>
+    </div>
+  </div>
+
+  <!-- C3 CR7 avec la C1 (1179x1238) : pleine largeur calée en haut, fond uni couleur pelouse dessous -->
+  <div id="L3" class="layer" style="z-index:32;background:linear-gradient(#82913c,#4f5a22)">
+    <img id="i3" src="a/cr7_c1.jpg" class="abs" style="left:0;top:0;width:1080px;height:1134px;transform-origin:62% 20%">
+  </div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){
+  let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1);
+  const j=Math.min(TRACK.length-1,i+1), u=clamp(t*30-i);
+  return segOf(j/30)===segOf(t)?[lerp(TRACK[i][0],TRACK[j][0],u),lerp(TRACK[i][1],TRACK[j][1],u)]:TRACK[i];
+}
+/* zooms : ajoutés AU-DESSUS du zoom minimum qui garde la tête centrée */
+const Z=[
+  [[0,0],[0.70,0.04]],                                                           // petite poussée d'entrée
+  [[2.36,0],[3.85,0.05],[3.96,0.12],[4.86,0.125]],                               // « même les joueurs pros… HATERS »
+  [[9.23,0.09],[10.80,0]],                                                       // recul « qu'est-ce qu'il veut lui miskine »
+  [[10.83,0],[12.80,0.05],[12.92,0.12],[13.69,0.125]],                           // « tellement guez… DÉBARRASSÉ »
+  [[15.30,0],[15.42,0.05],[16.32,0.05],[16.44,0.10],[16.92,0.105]],             // « buzz / meilleurs »
+  [[16.93,0],[22.36,0.08]],                                                      // longue poussée « n'oubliez pas… »
+  [[25.98,0],[26.10,0.11],[26.72,0.115]],                                        // « TROP TÔT »
+  [[26.73,0.10],[30.46,0]],                                                      // recul « le jour où Kylian… »
+  [[30.47,0],[31.6,0.07],[32.64,0.09]],                                          // poussée finale
+];
+function camera(t){
+  const f=faceAt(t);
+  let sc=Math.max(1.06+0.01*Math.sin(t*0.5),540/f[0]+0.004,540/(1080-f[0])+0.004);
+  for(const k of Z) if(t>=k[0][0]&&t<k[k.length-1][0]) sc+=kf(t,k,E.inOutCubic);
+  const tx=540-f[0]*sc, ty=clamp(870-f[1]*sc+5*Math.cos(t*0.29),1920-1920*sc,0);
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+  $('vig').style.opacity=t>=30.47?E.outCubic(P(t,30.47,0.5))*0.7:0;
+}
+function show(id,t,a,b,pad=0.25){const L=$(id); if(!on(t,a,b+pad)){L.style.opacity=0;return null;} L.style.opacity=1; return L;}
+
+/* C1 : 0.72 → 2.30 (whip depuis la droite, flottement ; sortie floue vers le haut) */
+function c1(t){
+  const a=0.72,b=2.30,L=show('L1',t,a,b); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'whip',dir:[1,0]})+' '+FX.frameOut(L,t,b,{exit:'blurUp',d:0.16});
+  $('i1').style.transform=FX.idle(t,a,'float',3);
+}
+/* C2 : 5.47 → 9.18 (arrivée par le bas ; 8.13 mise en avant de la partie du bas ; sortie whip vers la gauche) */
+function c2(t){
+  const a=5.47,b=9.12,L=show('L2',t,a,b); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'rise',d:0.28})+' '+FX.frameOut(L,t,b,{exit:'whip',dir:[-1,0]});
+  const h=E.inOutCubic(P(t,8.10,0.25));
+  $('dark2').style.opacity=0.62*h; $('frame2').style.opacity=h;
+  $('w2').style.transform=`scale(${1+0.008*(t-a)})`;
+}
+/* C3 : 22.83 → 24.62 (ouverture en cercle depuis sa main, Ken Burns lent ; sortie floue vers le haut) */
+function c3(t){
+  const a=22.83,b=24.50,L=show('L3',t,a,b); if(!L)return;
+  FX.frameIn(L,t,a,{enter:'iris',from:[760,250],d:0.26});
+  if(t>=b){L.style.clipPath='';L.style.transform=FX.frameOut(L,t,b,{exit:'blurUp',d:0.16});} else L.style.transform='';
+  $('i3').style.transform=`scale(${1+0.014*(t-a)})`;
+}
+window.seek=function(t){ camera(t); c1(t); c2(t); c3(t); };
+window.setFrame=async function(src){ $('cam').src=src; await $('cam').decode(); };
+window.ready=Promise.all([...document.images].map(im=>im.decode().catch(()=>{})));
+</script>
+</body></html>
