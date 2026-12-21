@@ -291,6 +291,7 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   `musique_barca_city.m4a` (17,9 s, −15,0 LUFS, enregistrement d'écran, tap du début retiré ; utilisée sur « Barça – City », gain 0.2 ; nom validé par Ivan).
   `musique_mbappe_cr7.m4a` (27,8 s, -11,3 LUFS, enregistrement d'écran, début retiré ; utilisée sur « Mbappé – Cristiano » ; nom validé par Ivan).
   `musique_club_disparu.m4a` (48,2 s, -13,6 LUFS, enregistrement d'écran, blancs de début/fin retirés ; utilisée sur « Imagine que ton club n'existe plus » ; nom validé par Ivan).
+  `musique_mbappe_28_ans.m4a` (76,9 s, enregistrement d'écran ; le morceau monte d'environ 17 dB au fil du temps, donc **volume nivelé** (gain lissé sur 3 s) pour rester constant sous la voix ; utilisée sur « Mbappé 28 ans », gain 0.785 après nivellement).
 - **Image avec du texte sous les sous-titres** (ex. score « 1-0 ») : réduire l'image (≈ 80 %) sur un fond flouté d'elle-même
   pour que le texte passe au-dessus des sous-titres (règle du 2026-12-02 : on déplace l'image, jamais les sous-titres).
 - **Classement animé** (« L'OM passe devant le PSG ») : exemple dans `projects/2026-12-07-om-prime/comp.html` — les deux lignes
@@ -341,3 +342,8 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   il voulait sa facecam sur cette phrase. L'affiche reste seulement sur « plusieurs Ligues des champions à son palmarès ».
 - Désormais : **une image ne déborde pas sur la prise suivante**. Elle s'arrête à la coupe de la phrase qu'elle illustre,
   et la phrase suivante reste en facecam, sauf si Ivan demande le contraire.
+
+### 2026-12-22 — musique qui monte en volume (« Mbappé 28 ans » V4)
+- Quand une musique devient plus forte au fil du morceau, je **nivelle son volume** avant de la mettre sous la voix (gain lissé
+  sur environ 3 s, puis limiteur), pour qu'elle reste à environ −29 LUFS du début à la fin et ne passe jamais au-dessus de la voix.
+  Contrôle : le niveau court terme de la musique ne doit pas dépasser −26 LUFS.
