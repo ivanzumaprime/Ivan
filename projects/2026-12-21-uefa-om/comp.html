@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- 2026-12-21 — « La DNCG, l'UEFA… c'est qu'avec nous que c'est comme ça » (23,57 s, 7 prises)
+     Images d'Ivan (2) :
+      0.74 C1 DNCG → tweet « La DNCG retire 1 pt à l'OM » : image entière réduite en haut (texte au-dessus des sous-titres),
+              fond uni ; arrivée par le bas avec rebond, sortie whip vers la gauche sur « mais »
+      6.05 C2 PRIVER DE NOS SUPPORTERS JUSQU'À LA FIN DE LA SAISON → affiche « Huis clos » ×1,1 calée en bas (sous-titres sur
+              le toit du stade), noir au-dessus ; coupe sèche + petit rebond, Ken Burns lent ; sortie floue vers le haut
+     Zooms dynamiques sur la facecam (demande d'Ivan), un mouvement différent à chaque fois :
+      2.58 MAIS VISIBLEMENT L'UEFA… → poussée lente
+     10.61 HUIS CLOS → coup de zoom sec, tenu jusqu'à la coupe
+     12.39 CARRÉMENT… RETIRER NOTRE VICTOIRE → poussée progressive
+     15.55 / 16.71 PROCHAINE ÉTAPE ? / INTERDIRE → zoom en deux paliers
+     17.80 J'VAIS VRAIMENT SERRER → part de près et recule doucement
+     21.30 PSG → petit coup de zoom
+     21.87 C'EST QU'AVEC NOUS… → poussée finale + vignette
+     Tête suivie image par image. Pas de flou de fond, pas de pictos, pas de glitch, pas de titre, pas d'étalonnage. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 38%,rgba(0,0,0,.6) 100%)}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam" class="camimg">
+  <div id="vig" class="layer"></div>
+
+  <!-- C1 tweet DNCG : entier, réduit (×0,80) en haut, fond uni -->
+  <div id="L1" class="layer" style="z-index:30;background:#0e1422">
+    <img id="i1" src="a/dncg_tweet.jpg" class="abs" style="left:107px;top:24px;width:866px;height:1082px;transform-origin:50% 0;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.55)">
+  </div>
+
+  <!-- C2 affiche huis clos : ×1,1 calée en bas -->
+  <div id="L2" class="layer" style="z-index:31;background:#000">
+    <img id="i2" src="a/huis_clos.jpg" class="abs" style="left:-54px;top:435px;width:1188px;height:1485px;transform-origin:50% 60%">
+  </div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){
+  let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1);
+  const j=Math.min(TRACK.length-1,i+1), u=clamp(t*30-i);
+  return segOf(j/30)===segOf(t)?[lerp(TRACK[i][0],TRACK[j][0],u),lerp(TRACK[i][1],TRACK[j][1],u)]:TRACK[i];
+}
+/* zooms dynamiques : ajoutés AU-DESSUS du zoom minimum qui garde la tête centrée */
+const Z=[
+  [[2.58,0],[3.60,0.05],[5.42,0.07]],                                   // poussée lente « mais visiblement l'UEFA »
+  [[10.55,0],[10.70,0.10],[11.22,0.105]],                               // coup sec « HUIS CLOS »
+  [[12.30,0],[13.10,0.06],[15.05,0.08]],                                // poussée « carrément… retirer notre victoire »
+  [[15.45,0],[15.62,0.05],[16.62,0.05],[16.78,0.10],[17.78,0.11]],      // deux paliers « prochaine étape ? / interdire »
+  [[17.80,0.10],[19.10,0]],                                             // recule doucement « j'vais vraiment serrer »
+  [[21.22,0],[21.36,0.07],[21.85,0.07]],                                // petit coup « PSG »
+  [[21.87,0],[23.0,0.08],[23.6,0.09]],                                  // poussée finale
+];
+function camera(t){
+  const f=faceAt(t);
+  let sc=Math.max(1.06+0.01*Math.sin(t*0.5),540/f[0]+0.004,540/(1080-f[0])+0.004);
+  for(const k of Z) if(t>=k[0][0]&&t<k[k.length-1][0]) sc+=kf(t,k,E.inOutCubic);
+  const tx=540-f[0]*sc, ty=clamp(870-f[1]*sc+5*Math.cos(t*0.29),1920-1920*sc,0);
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+  $('vig').style.opacity=t>=21.87?E.outCubic(P(t,21.87,0.5))*0.7:0;
+}
+function show(id,t,a,b,pad=0.25){const L=$(id); if(!on(t,a,b+pad)){L.style.opacity=0;return null;} L.style.opacity=1; return L;}
+
+/* C1 : 0.74 → 2.50 (arrivée par le bas avec rebond, léger balancement ; sortie whip vers la gauche) */
+function c1(t){
+  const a=0.74,b=2.50,L=show('L1',t,a,b); if(!L)return;
+  L.style.transform=FX.frameIn(L,t,a,{enter:'rise',d:0.26})+' '+FX.frameOut(L,t,b,{exit:'whip',dir:[-1,0]});
+  const sp=M.spring(t-a,{zeta:0.5,freq:2.4});
+  $('i1').style.transform=`scale(${lerp(0.97,1,sp)}) rotate(${Math.sin((t-a)*1.4)*0.5}deg)`;
+}
+/* C2 : 6.05 → 8.78 (coupe sèche + petit rebond, Ken Burns lent ; sortie floue vers le haut) */
+function c2(t){
+  const a=6.05,b=8.72,L=show('L2',t,a,b); if(!L)return;
+  L.style.clipPath=''; L.style.transform=FX.frameOut(L,t,b,{exit:'blurUp',d:0.15});
+  const sp=M.spring(t-a,{zeta:0.45,freq:2.6});
+  $('i2').style.transform=`scale(${lerp(1.03,1.0,sp)+0.008*(t-a)})`;
+}
+window.seek=function(t){ camera(t); c1(t); c2(t); };
+window.setFrame=async function(src){ $('cam').src=src; await $('cam').decode(); };
+window.ready=Promise.all([...document.images].map(im=>im.decode().catch(()=>{})));
+</script>
+</body></html>
