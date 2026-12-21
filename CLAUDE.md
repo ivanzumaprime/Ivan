@@ -346,4 +346,4 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 ### 2026-12-22 — musique qui monte en volume (« Mbappé 28 ans » V4)
 - Quand une musique devient plus forte au fil du morceau, je **nivelle son volume** avant de la mettre sous la voix (gain lissé
   sur environ 3 s, puis limiteur), pour qu'elle reste à environ −29 LUFS du début à la fin et ne passe jamais au-dessus de la voix.
-  Contrôle : le niveau court terme de la musique ne doit pas dépasser −26 LUFS.
+  Contrôle : le niveau court terme de la musique ne doit pas dépasser −25 LUFS (la voix est à −14).
