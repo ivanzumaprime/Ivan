@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- 2026-12-21 — « Cette année la Coupe de France elle est pour nous » (22,73 s, 5 prises)
+     Images d'Ivan (2) :
+      0.76 C1 COUPE DE FRANCE → Gouiri détouré qui soulève la Coupe : monte depuis le bas avec un ressort, fond uni bleu OM,
+              paillettes sur le trophée ; sortie whip vers le haut sur « ça fait »
+     10.07 C2 5-0 → affiche Castanet 0-5 OM entière, réduite en haut (sous-titres sous l'image), fond uni ; ouverture en cercle
+              depuis le score, Ken Burns lent ; sortie en volet sur « malgré »
+     Zooms (un mouvement différent à chaque fois) : poussée lente sur « 38 ans… soulevée » puis coup sec sur « BONNE » ;
+     recul lent sur « regardez le niveau » ; deux paliers sur « on continue / d'humilier » ; poussée sur « en 2027 »,
+     palier sur « trophée », petit recul sur « voire peut-être 2 », coup final sur « Allez l'OM » + vignette.
+     Tête suivie image par image. Pas de flou de fond, pas de pictos, pas de glitch, pas de titre, pas d'étalonnage, pas de musique. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+#world{position:absolute;inset:0;overflow:hidden;background:#000}
+.camimg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#cam{z-index:1}
+#vig{z-index:3;background:radial-gradient(ellipse at 50% 40%,transparent 38%,rgba(0,0,0,.6) 100%)}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head>
+<body>
+<div id="world">
+  <img id="cam" class="camimg">
+  <div id="vig" class="layer"></div>
+
+  <!-- C1 Gouiri qui soulève la Coupe de France -->
+  <div id="L1" class="layer" style="z-index:30;background:radial-gradient(ellipse at 50% 28%,#3cbcf0 0%,#1474b8 42%,#06264f 100%)">
+    <img id="i1" src="a/gouiri_coupe.png" class="abs" style="left:62px;top:140px;width:955px;height:1700px;transform-origin:50% 100%;filter:drop-shadow(0 24px 40px rgba(0,20,60,.55))">
+    <svg id="spark" class="abs" width="1080" height="1920" style="filter:drop-shadow(0 0 8px rgba(255,255,255,.9))"></svg>
+  </div>
+
+  <!-- C2 affiche 0-5 : entière, réduite en haut, fond uni -->
+  <div id="L2" class="layer" style="z-index:31;background:#0d1220">
+    <img id="i2" src="a/score_0_5.jpg" class="abs" style="left:40px;top:28px;width:1000px;height:1154px;transform-origin:50% 16%;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.55)">
+  </div>
+</div>
+<script>
+const {P, lerp, clamp, kf, E, $, on} = M;
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){
+  let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1);
+  const j=Math.min(TRACK.length-1,i+1), u=clamp(t*30-i);
+  return segOf(j/30)===segOf(t)?[lerp(TRACK[i][0],TRACK[j][0],u),lerp(TRACK[i][1],TRACK[j][1],u)]:TRACK[i];
+}
+/* zooms : ajoutés AU-DESSUS du zoom minimum qui garde la tête centrée */
+const Z=[
+  [[2.47,0],[4.70,0.06],[5.70,0.065],[5.82,0.14],[6.22,0.15]],                 // « 38 ans… soulevée » puis coup sec « BONNE »
+  [[6.23,0.07],[8.70,0]],                                                        // recul lent « regardez le niveau »
+  [[14.38,0],[14.50,0.05],[14.93,0.05],[15.05,0.10],[16.12,0.11]],               // « on continue / d'humilier »
+  [[17.41,0],[18.50,0.06],[19.45,0.07],[19.58,0.11],[20.50,0.115],[20.90,0.05],[21.74,0.05],[21.86,0.14],[22.74,0.15]],
+];
+function camera(t){
+  const f=faceAt(t);
+  let sc=Math.max(1.06+0.01*Math.sin(t*0.5),540/f[0]+0.004,540/(1080-f[0])+0.004);
+  for(const k of Z) if(t>=k[0][0]&&t<k[k.length-1][0]) sc+=kf(t,k,E.inOutCubic);
+  const tx=540-f[0]*sc, ty=clamp(870-f[1]*sc+5*Math.cos(t*0.29),1920-1920*sc,0);
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+  $('vig').style.opacity=t>=21.77?E.outCubic(P(t,21.77,0.5))*0.7:0;
+}
+function show(id,t,a,b,pad=0.25){const L=$(id); if(!on(t,a,b+pad)){L.style.opacity=0;return null;} L.style.opacity=1; return L;}
+
+/* C1 : 0.76 → 2.42 (Gouiri monte depuis le bas, paillettes sur la Coupe ; sortie whip vers le haut) */
+const CUP=[555,343];
+function c1(t){
+  const a=0.76,b=2.40,L=show('L1',t,a,b); if(!L){$('spark').innerHTML='';return;}
+  L.style.clipPath=''; L.style.filter='';
+  L.style.transform=FX.frameOut(L,t,b,{exit:'whip',dir:[0,-1],d:0.16});
+  const sp=M.spring(t-a,{zeta:0.55,freq:2.2});
+  $('i1').style.transform=`translateY(${lerp(900,0,sp)+Math.sin((t-a)*2)*4}px) scale(${1+0.01*(t-a)})`;
+  const r=M.rng(7); let h='';
+  for(let k=0;k<30;k++){
+    const ang=r()*Math.PI*2, rad=40+r()*230, x=CUP[0]+Math.cos(ang)*rad*1.1, y=CUP[1]+Math.sin(ang)*rad*0.8-(t-a)*(15+r()*30)+lerp(900,0,sp);
+    const ph=r()*6, fq=5+r()*5, z=(10+r()*20)*Math.max(0,Math.sin((t-a)*fq+ph))*clamp((t-a-0.3)*4);
+    if(z<0.5) continue;
+    h+=`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((t-a)*90+k*20).toFixed(1)})" d="M0,${-z} Q${z*0.18},${-z*0.18} ${z},0 Q${z*0.18},${z*0.18} 0,${z} Q${-z*0.18},${z*0.18} ${-z},0 Q${-z*0.18},${-z*0.18} 0,${-z}z" fill="${k%3?'#fff4c2':'#ffffff'}" opacity=".95"/>`;
+  }
+  $('spark').innerHTML=h;
+}
+/* C2 : 10.07 → 12.25 (ouverture en cercle depuis le score, Ken Burns lent ; sortie en volet) */
+function c2(t){
+  const a=10.07,b=12.20,L=show('L2',t,a,b,0.14); if(!L)return;
+  FX.frameIn(L,t,a,{enter:'iris',from:[540,190],d:0.24});
+  if(t>=b){L.style.clipPath='';FX.frameOut(L,t,b,{exit:'wipe',dir:[-1,0],d:0.13});}
+  $('i2').style.transform=`scale(${1+0.012*(t-a)})`;
+}
+window.seek=function(t){ camera(t); c1(t); c2(t); };
+window.setFrame=async function(src){ $('cam').src=src; await $('cam').decode(); };
+window.ready=Promise.all([...document.images].map(im=>im.decode().catch(()=>{})));
+</script>
+</body></html>
