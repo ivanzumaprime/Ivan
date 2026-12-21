@@ -335,3 +335,9 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   `tools/regions_voix.py` applique cette règle.
 - **Contrôle avant envoi** : pour chaque segment, la voix doit démarrer vers +0,12 s et finir vers −0,15 s. Tout segment qui a plus de
   0,25 s de silence au début ou à la fin est recoupé.
+
+### 2026-12-21 — retours sur « Mbappé 28 ans / masterclass » (V2 → V3) — image qui déborde
+- Ivan a retiré l'affiche Mbappé–Ronaldo (violette) sur « ça se trouve aujourd'hui… cinquième ou sixième Ballon d'or » :
+  il voulait sa facecam sur cette phrase. L'affiche reste seulement sur « plusieurs Ligues des champions à son palmarès ».
+- Désormais : **une image ne déborde pas sur la prise suivante**. Elle s'arrête à la coupe de la phrase qu'elle illustre,
+  et la phrase suivante reste en facecam, sauf si Ivan demande le contraire.

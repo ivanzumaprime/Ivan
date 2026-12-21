@@ -6,8 +6,8 @@
      15.47 C3 SEPT ANNÉES DE SA CARRIÈRE → affiche « 2017 → 2024, 7 ans à Paris » plein écran ; volet depuis la gauche
      22.28 C4 CRISTIANO RONALDO… MEILLEUR JOUEUR DE TOUS LES TEMPS → Mbappé–CR7 maillot vert, pleine largeur calée en haut,
               fond uni vert pelouse dessous ; arrivée par le bas
-     27.25 C5 LIGUES DES CHAMPIONS… CINQUIÈME OU SIXIÈME BALLON D'OR → affiche violette plein écran ; ouverture en cercle
-              depuis la C1, paillettes sur les deux Ballons d'or sur « Ballon d'or » ; sortie floue vers le haut
+     27.25 C5 PLUSIEURS LIGUES DES CHAMPIONS À SON PALMARÈS → affiche violette plein écran ; ouverture en cercle depuis la C1 ;
+              coupe sèche à la fin de la prise (V3 : retirée de « ça se trouve aujourd'hui… Ballon d'or », facecam seule à la demande d'Ivan)
      36.75 C6 REGARDEZ-MOI CETTE ACTION ! LE MEC A DÉJÀ MIS UN DOUBLÉ → photo de l'action n°1 (envoyée par Ivan pour l'action),
               plein écran, calée pour que Mbappé passe au-dessus des sous-titres ; coupe sèche + petit rebond, poussée lente vers lui
      43.05 C7 IL PRÉFÈRE SERVIR BELLINGHAM → photo de l'action n°2 plein écran ; arrivée whip depuis la droite
@@ -103,6 +103,7 @@ const Z=[
   [[16.90,0.08],[18.60,0],[20.79,0.03]],                                               // recul « imaginez… »
   [[20.80,0.03],[22.28,0.07]],                                                         // puis poussée « aux côtés de… »
   [[25.57,0],[27.24,0.05]],                                                            // « et il aurait certainement… »
+  [[28.67,0],[32.39,0.06]],                                                            // V3 : poussée lente « ça se trouve aujourd'hui… Ballon d'or » (facecam seule)
   [[32.40,0],[34.55,0.03],[34.68,0.08],[35.70,0.08],[35.82,0.13],[36.74,0.135]],       // paliers « ÉGOÏSTE / MAINTENANT »
   [[39.53,0],[42.35,0.05],[42.47,0.11],[43.04,0.11]],                                  // poussée + coup « mais non »
   [[45.83,0],[47.62,0.07]],                                                            // « un petit message pour… »
@@ -157,13 +158,13 @@ function c4(t){
   L.style.transform=FX.frameIn(L,t,a,{enter:'rise',d:0.28});
   $('i4').style.transform=FX.idle(t,a,'kenburns');
 }
-/* C5 : 27.25 → 32.35 (ouverture en cercle depuis la C1, Ken Burns ; paillettes sur les Ballons d'or ; sortie floue vers le haut) */
+/* C5 : 27.25 → 28.67 (ouverture en cercle depuis la C1, Ken Burns ; coupe sèche vers la facecam sur « ça se trouve aujourd'hui »)
+   V3 : Ivan a retiré l'affiche sur « ça se trouve aujourd'hui… Ballon d'or » (facecam seule), donc plus de paillettes */
 function c5(t){
-  const a=27.25,b=32.30,L=show('L5',t,a,b,0.12); if(!L){$('spark5').innerHTML='';return;}
+  const a=27.25,b=28.6667,L=show('L5',t,a,b,0); if(!L){$('spark5').innerHTML='';return;}
   FX.frameIn(L,t,a,{enter:'iris',from:[540,470],d:0.26});
-  if(t>=b){L.style.clipPath='';L.style.transform=FX.frameOut(L,t,b,{exit:'blurUp',d:0.1});}
   $('i5').style.transform=`scale(${1+0.01*(t-a)})`;
-  $('spark5').innerHTML=t>=31.85?sparkles(t,31.85,[[157,457],[921,457]]):'';
+  $('spark5').innerHTML='';
 }
 /* C6 : 36.75 → 39.53 (coupe sèche + petit rebond, poussée lente vers Mbappé) */
 function c6(t){
