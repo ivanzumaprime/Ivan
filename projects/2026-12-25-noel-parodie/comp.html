@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- 2026-12-25 — « Noël : une parodie personnalisée pour l'un d'entre vous » (18,23 s, 6 prises)
+      2.33 C1 ABONNÉS N'ONT PAS EU DE CADEAUX → scène 3D (src/cadeau.js) : un cadeau tombe, s'ouvre… vide, un papillon de nuit en sort.
+              Entrée : ruban doré qui balaye l'écran. S'arrête à la coupe.
+      6.90 C2 LAISSEZ UN COMMENTAIRE → mur de commentaires qui défile (cartes vierges, aucun pseudo inventé), ralentit sur
+              « je choisirai », s'arrête sur UNE PERSONNE ; 9.17 son avatar devient l'étiquette d'un vinyle, 9.55 PARODIE :
+              le disque tourne, le bras se pose, l'égaliseur joue. S'arrête à la coupe (10.67).
+     11.40 C3 PLAY 5 → PS5 d'Ivan sur fond bleu ; 12.00 IPHONE → panneau crème en diagonale ; les deux tombent du cadre (« c'est pas »).
+     Facecam : poussée « c'est Noël », poussée lente « rattraper ça », recul « comme vous me demandez », paliers de fin.
+     Pas de titre, pictos sur la facecam, glitch, flou de fond, fuites de lumière, étalonnage ni musique. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;visibility:hidden}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+.card{position:absolute;width:800px;height:220px;border-radius:44px;background:#fbf4e6;box-shadow:0 22px 40px rgba(0,20,10,.35)}
+.bar{position:absolute;height:26px;border-radius:13px;background:#d9ccb4}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/effects.js"></script>
+<script src="facetrack.js"></script>
+</head><body>
+<img id="cam">
+<div id="L1" class="layer"><img id="gift" class="abs" style="width:1080px;height:1920px"></div>
+<div id="band" class="abs" style="width:300px;height:2300px;top:-190px;visibility:hidden;background:linear-gradient(90deg,#a86f0c 0,#f2bd45 12%,#e0a02a 46%,#ffe19a 52%,#e0a02a 58%,#f2bd45 88%,#a86f0c 100%)"></div>
+
+<div id="L2" class="layer">
+  <div class="abs" style="width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 36%,#1f7a55 0,#0f5a3c 45%,#07301f 100%)"></div>
+  <svg width="0" height="0" class="abs"><filter id="vb" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur id="vbg" stdDeviation="0 0"/></filter></svg>
+  <div id="wall" class="abs" style="width:1080px;height:1920px;transform-origin:540px 660px"></div>
+  <div id="red" class="abs" style="width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 34%,#e2323a 0,#b3121f 48%,#5c0710 100%)"></div>
+  <svg id="eq" class="abs" width="1080" height="1920"></svg>
+  <div id="disc" class="abs" style="width:820px;height:820px;transform-origin:50% 50%"></div>
+  <svg id="arm" class="abs" width="1080" height="1920"></svg>
+  <div id="sel" class="card" style="left:0;top:0"></div>
+  <div id="ava" class="abs" style="width:140px;height:140px;transform-origin:50% 50%"></div>
+  <svg id="snow2" class="abs" width="1080" height="1920"></svg>
+</div>
+
+<div id="L3" class="layer">
+  <div id="pA" class="abs" style="width:1080px;height:1920px;background:radial-gradient(circle at 42% 34%,#3f86ff 0,#1c4fd6 42%,#0a1d63 100%)"></div>
+  <svg id="ringA" class="abs" width="1080" height="1920"></svg>
+  <div id="pB" class="abs" style="width:1080px;height:1920px;background:radial-gradient(circle at 74% 34%,#fff8ea 0,#f1dfc2 50%,#d3b485 100%)"></div>
+  <svg id="ringB" class="abs" width="1080" height="1920"></svg>
+  <svg id="edge" class="abs" width="1080" height="1920"></svg>
+  <div id="ps" class="abs" style="width:604px;height:825px;transform-origin:50% 92%"></div>
+  <div id="ip" class="abs" style="width:490px;height:1303px;transform-origin:50% 60%"></div>
+</div>
+<script>
+const {P,lerp,clamp,kf,E,$,on}=M;
+/* ---------- facecam : tête suivie image par image, centrée ---------- */
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1); return TRACK[i];}
+const Z=[
+  [[0,0],[0.55,0.03],[0.85,0.12],[2.6,0.14]],                    // « c'est NOËL »
+  [[4.13,0],[6.45,0.10]],                                         // poussée lente « rattraper ça »
+  [[6.46,0.02],[7.2,0.05]],
+  [[10.66,0],[11.6,0.05]],
+  [[12.63,0.13],[14.72,0]],                                       // recul « comme vous me demandez souvent »
+  [[14.73,0],[15.5,0.02],[15.68,0.07],[16.55,0.075],[17.38,0.09],[17.55,0.18],[18.3,0.20]], // paliers puis « TENTEZ VOTRE CHANCE »
+];
+function camera(t){
+  const f=faceAt(t); let sc=Math.max(1.06,540/f[0]+0.004,540/(1080-f[0])+0.004);
+  for(const k of Z) if(t>=k[0][0]&&t<k[k.length-1][0]) sc+=kf(t,k,E.inOutCubic);
+  $('cam').style.transform=`translate(${540-f[0]*sc}px,${clamp(900-f[1]*sc+5*Math.cos(t*.29),1920-1920*sc,0)}px) scale(${sc})`;
+}
+const vis=(id,v)=>{$(id).style.visibility=v?'visible':'hidden';return v;};
+
+/* ---------- C1 : ruban doré qui balaye, puis la scène 3D ---------- */
+function c1(t){
+  const a=2.3333,b=4.1333; if(!vis('L1',on(t,a,b))){vis('band',false);return;}
+  const k=E.inOutCubic(P(t,a-0.02,0.36)), x=lerp(-420,1500,k), sk=Math.tan(12*Math.PI/180)*960;
+  vis('band',k<1); $('band').style.transform=`translateX(${x-150}px) skewX(-12deg)`;
+  $('L1').style.clipPath=k<1?`polygon(-900px 0,${x+sk}px 0,${x-sk}px 1920px,-900px 1920px)`:'';
+}
+
+/* ---------- C2 : mur de commentaires → vinyle ---------- */
+const COL=['#e2323a','#2f7fd6','#e9ab2c','#7a4fd0','#e8743b','#1fa88a','#d14b8f','#4a5a78'];
+const person=c=>`<svg width="100%" height="100%" viewBox="0 0 140 140" style="overflow:visible;display:block"><defs><clipPath id="cp"><circle cx="70" cy="70" r="70"/></clipPath></defs><circle cx="70" cy="70" r="70" fill="${c}"/><g clip-path="url(#cp)" fill="#fff"><circle cx="70" cy="58" r="25"/><path d="M18 146c0-36 24-54 52-54s52 18 52 54z"/></g></svg>`;
+const inner=(i,av)=>{const r=M.rng(i*7+3);r();const w1=180+r()*110,w2=380+r()*160,w3=200+r()*260;
+  return (av?`<div style="position:absolute;left:40px;top:40px;width:140px;height:140px">${person(COL[i%COL.length])}</div>`:'')+
+  `<div class="bar" style="left:216px;top:48px;width:${w1}px;background:#8d7f68"></div><div class="bar" style="left:216px;top:98px;width:${w2}px"></div><div class="bar" style="left:216px;top:142px;width:${w3}px"></div>
+   <svg style="position:absolute;right:26px;top:36px" width="44" height="42" viewBox="0 0 44 42"><path d="M22 40C-14 16 6-8 22 8 38-8 58 16 22 40z" fill="${r()>.45?'#e2323a':'#d9ccb4'}"/></svg>`;};
+const PITCH=262, SEL=17, YS=560, N=23;
+const cards=[];
+for(let c=-1;c<=1;c++) for(let i=0;i<N;i++){ if(c===0&&i===SEL) continue;
+  const d=document.createElement('div'); d.className='card'; d.innerHTML=inner(i*3+c+5,true); $('wall').appendChild(d); cards.push({d,c,i,o:i*PITCH+(c?PITCH*.5:0)}); }
+$('sel').innerHTML=inner(41,false);
+$('ava').innerHTML=person('#1fa88a')+`<svg id="hat" style="position:absolute;left:-14px;top:-62px;overflow:visible" width="168" height="120" viewBox="0 0 168 120"><path d="M26 92C34 34 74 2 128 22c22 8 30 30 30 46-14-14-26-16-34-14 6 12 10 26 12 38z" fill="#c9141f"/><path d="M124 54c-10-14-26-22-40-24 18 10 30 34 34 62h18c-2-12-6-26-12-38z" fill="#98101a"/><rect x="14" y="82" width="136" height="32" rx="16" fill="#fff"/><circle cx="156" cy="74" r="17" fill="#fff"/></svg>`;
+$('disc').innerHTML=`<svg width="820" height="820" viewBox="0 0 820 820"><circle cx="410" cy="410" r="408" fill="#121214"/>${Array.from({length:22},(_,i)=>`<circle cx="410" cy="410" r="${396-i*10.5}" fill="none" stroke="${i%7===6?'#050506':'#2b2b30'}" stroke-width="${i%7===6?6:2}"/>`).join('')}<circle cx="410" cy="410" r="158" fill="#f1dfc2"/><circle cx="410" cy="410" r="148" fill="none" stroke="#e9ab2c" stroke-width="6"/></svg>
+  <div id="shine" style="position:absolute;inset:4px;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 6%,rgba(255,255,255,.34) 11%,transparent 17% 50%,rgba(255,255,255,.26) 60%,transparent 68%);-webkit-mask:radial-gradient(circle,transparent 160px,#000 162px)"></div>`;
+const flakes=(t,n,seed)=>{const r=M.rng(seed);let h='';for(let i=0;i<n;i++){const z=r(),x=r()*1180-50,y=r()*2000,v=90+z*330,s=3+z*z*11;h+=`<circle cx="${(x+Math.sin(t*1.3+i)*22).toFixed(1)}" cy="${((y+t*v)%2000-40).toFixed(1)}" r="${s.toFixed(1)}" fill="#fff" opacity="${(0.75-z*.35).toFixed(2)}"/>`;}return h;};
+const T0=6.90,STOP=8.80;
+const scroll=t=>{ // démarre vite, ralentit comme une roue, dépasse d'un cran et revient
+  const end=SEL*PITCH, k=P(t,T0,STOP-T0), e=k<.18?0.10*Math.pow(k/.18,1.6):0.10+0.90*(1-Math.pow(Math.max(0,1-(k-.18)/.82),2.7));
+  return -760+(end+760)*e + (t>STOP?-26*Math.exp(-(t-STOP)*11)*Math.sin((t-STOP)*24):0); };
+function c2(t){
+  const b=10.6667; if(!vis('L2',on(t,T0,b))) return;
+  const kin=E.enter(P(t,T0,0.34)); $('L2').style.clipPath=kin<1?`inset(${(1-kin)*100}% 0 0 0 round ${90*(1-kin)}px)`:'';
+  const s=scroll(t), v=Math.abs(scroll(t+1/60)-scroll(t-1/60))*30, bl=Math.min(20,v*0.0042);
+  const st=E.move(P(t,8.25,0.55)), dim=E.outCubic(P(t,STOP-.02,0.25)), go=E.inOutCubic(P(t,9.12,0.42));
+  $('vbg').setAttribute('stdDeviation',`0 ${bl.toFixed(2)}`);
+  $('wall').style.filter=bl>.6?'url(#vb)':'';
+  const tilt=`rotate(${lerp(-9,0,st)}deg) scale(${lerp(0.94,1.0,st)})`;
+  $('wall').style.transform=tilt; $('wall').style.opacity=t>9.56?0:1;
+  for(const c of cards){ const y=YS+c.o-s*(c.c?(c.c<0?.93:1.05):1)+(c.c?(c.c<0?-.07:.05)*SEL*PITCH:0);
+    if(y<-500||y>2300){c.d.style.display='none';continue;}
+    const far=(c.i<SEL?-1:1)*(c.c?0:46)*dim;
+    c.d.style.display=''; c.d.style.transform=`translate(${140+c.c*870+c.c*50*dim}px,${y+far}px) scale(${1-.05*dim})`; c.d.style.opacity=1-.72*dim; }
+  // carte choisie : ressort vers l'avant, liseré or
+  const pop=M.spring(t-STOP,{zeta:.42,freq:2.6}), y=YS+SEL*PITCH-s, sc=1+.12*pop;
+  const S=$('sel'), th=lerp(-9,0,st)*Math.PI/180, sb=lerp(.94,1,st), cx=540, cy0=y+110, rx=(cx-540)*sb-(cy0-660)*sb*Math.sin(th)+540, ry=(cy0-660)*sb*Math.cos(th)+660;
+  const vb=bl>.6?'url(#vb)':'';
+  S.style.display=ry>-400&&ry<2300?'':'none'; S.style.filter=vb;
+  S.style.boxShadow=`0 0 0 ${11*clamp(pop)}px #f2bd45,0 ${22+30*clamp(pop)}px ${40+40*clamp(pop)}px rgba(0,20,10,.5)`;
+  S.style.transform=`translate(${rx-400}px,${ry-110}px) rotate(${th}rad) scale(${sb*sc*(1-.25*go)})`; S.style.opacity=1-E.outCubic(P(t,9.12,.2));
+  // avatar : suit la carte puis glisse au centre du disque
+  const q=sb*sc, ax0=rx+(-290*Math.cos(th))*q, ay0=ry+(-290*Math.sin(th))*q, DX=540, DY=600;
+  const ax=lerp(ax0,DX,go), ay=lerp(ay0,DY,go)-130*Math.sin(Math.PI*go), land=t-9.54;
+  const as=lerp(q,1.62,go)*(land>0?1+.10*Math.exp(-land*8)*Math.sin(land*30):1), spin=land>0?150*land*Math.min(1,land*2.2):0;
+  const A=$('ava'); A.style.display=ay>-400&&ay<2300?'':'none'; A.style.filter=vb;
+  A.style.transform=`translate(${ax-70}px,${ay-70}px) rotate(${th*(1-go)+Math.sin(go*Math.PI)*-.25+spin*Math.PI/180}rad) scale(${as})`;
+  const hk=P(t,8.86,.2), hs=t-9.06; const H=document.getElementById('hat'); H.style.opacity=hk>0?1:0;
+  H.style.transform=`translateY(${lerp(-420,0,E.inQuad(hk))}px) rotate(${hs>0?-6-9*Math.exp(-hs*7)*Math.sin(hs*26):-24+18*hk}deg) scaleY(${hs>0?1-.22*Math.exp(-hs*10)*Math.cos(hs*28):1.08})`;
+  // monde rouge qui s'ouvre depuis l'avatar, disque
+  $('red').style.clipPath=t<9.14?'circle(0px at 0 0)':M.iris(t,9.14,{d:.42,cx:ax,cy:ay,ease:E.inOutCubic});
+  const dk=M.spring(t-9.30,{zeta:.55,freq:2.1}); const D=$('disc');
+  D.style.opacity=t>=9.30?1:0; D.style.transform=`translate(${DX-410}px,${DY-410}px) scale(${Math.max(0,dk)})`;
+  D.style.filter='drop-shadow(0 40px 50px rgba(40,0,5,.55))'; $('shine').style.transform=`rotate(${Math.sin(t*5)*5}deg)`;
+  // bras de lecture
+  const kr=E.outBack(1.3)(P(t,9.62,.34)), ang=lerp(-46,0,kr);
+  $('arm').innerHTML=t<9.5?'':`<g opacity="${clamp((t-9.5)*10)}" transform="rotate(${ang} 985 215)" style="filter:drop-shadow(0 16px 14px rgba(30,0,4,.5))"><path d="M985 215 L960 560 Q956 610 915 640 L838 700" fill="none" stroke="#e8e6e2" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><rect x="-46" y="-24" width="92" height="48" rx="10" transform="translate(826 710) rotate(-38)" fill="#f2bd45"/><circle cx="985" cy="215" r="58" fill="#f1dfc2"/><circle cx="985" cy="215" r="30" fill="#b98b34"/></g>`;
+  // égaliseur
+  let h=''; const n=19; if(t>9.70) for(let i=0;i<n;i++){ const d=Math.abs(i-9), k=E.outBack(1.8)(P(t,9.72+d*.018,.25)), am=(1-d/13)*(70+75*Math.abs(Math.sin(t*(7+i%4*1.7)+i*1.9))+45*Math.abs(Math.sin(t*13+i*.8))), hh=Math.max(0,am*k);
+    h+=`<rect x="${540+(i-9)*50-15}" y="${1465-hh}" width="30" height="${hh*2}" rx="15" fill="${d%2?'#f2bd45':'#fff4de'}"/>`; }
+  $('eq').innerHTML=h; $('snow2').innerHTML=flakes(t,34,5);
+}
+
+/* ---------- C3 : PS5 puis iPhone (images d'Ivan) ---------- */
+const prod=(src,w,h,ox,oy,iw,ih)=>`<div style="position:absolute;inset:0;overflow:hidden"><img src="${src}" style="position:absolute;left:${-ox}px;top:${-oy}px;width:${iw}px;height:${ih}px"></div><div class="sh" style="position:absolute;inset:0;-webkit-mask:url(${src}) ${-ox}px ${-oy}px/${iw}px ${ih}px no-repeat"></div>`;
+$('ps').innerHTML=prod('a/ps5.png',604,825,542,45,1672,941);
+$('ip').innerHTML=prod('a/iphone.png',490,1303,279,90,1059,1485);
+const sheen=(el,k)=>{const p=lerp(-30,130,k);el.querySelector('.sh').style.background=`linear-gradient(112deg,transparent ${p-14}%,rgba(255,255,255,.7) ${p}%,transparent ${p+14}%)`;};
+const rings=(t,t0,x,y,c)=>[0,1,2].map(i=>{const k=E.outCubic(P(t,t0+i*.07,.7));return k>0?`<circle cx="${x}" cy="${y}" r="${k*(330+i*170)}" fill="none" stroke="${c}" stroke-width="${26-7*i}" opacity="${.30-.08*i}"/>`:'';}).join('');
+function c3(t){
+  const a=11.40,b=12.6333; if(!vis('L3',on(t,a,b))) return;
+  const k=E.enter(P(t,a,.26)); $('L3').style.clipPath=k<1?`inset(0 0 ${(1-k)*100}% 0)`:'';
+  const IP=11.93, kb=E.enter(P(t,IP,.34)), out=E.inBack(1.1)(P(t,12.40,.24));
+  // PS5 : tombe avec un ressort, puis se range à gauche
+  const sp=M.spring(t-a,{zeta:.62,freq:2.5}), x=lerp(540,272,kb), sc=lerp(1.28,.82,kb), yb=lerp(1070,985,kb);
+  $('ps').style.transform=`perspective(1600px) translate(${x-302}px,${yb-759+lerp(-1300,0,sp)+out*1700}px) rotate(${lerp(-10,0,sp)-out*22}deg) rotateY(${lerp(26,-6,E.outCubic(P(t,a,.7)))}deg) scale(${sc})`;
+  $('ps').style.filter='drop-shadow(0 34px 34px rgba(3,10,50,.55))'; sheen($('ps'),P(t,a+.22,.42));
+  $('ringA').innerHTML=rings(t,a+.10,x,640,'#fff');
+  // panneau crème en diagonale
+  const top=lerp(1500,665,kb), bot=lerp(1260,425,kb);
+  const poly=`polygon(${top}px 0,1700px 0,1700px 1920px,${bot}px 1920px)`; $('pB').style.clipPath=poly; $('ringB').style.clipPath=poly;
+  $('ringB').innerHTML=rings(t,IP+.08,800,600,'#7a2436');
+  $('edge').innerHTML=`<path d="M${top} 0L${bot} 1920" stroke="#fff" stroke-width="16"/>`;
+  const si=M.spring(t-IP-.02,{zeta:.72,freq:2.5});
+  $('ip').style.transform=`perspective(1600px) translate(${lerp(1500,818,si)-245}px,${632-782+out*1800}px) rotate(${lerp(24,5,si)+out*24}deg) rotateY(${lerp(-50,0,si)}deg) scale(.72)`;
+  $('ip').style.filter='drop-shadow(0 34px 34px rgba(70,30,10,.5))'; sheen($('ip'),P(t,IP+.20,.4));
+}
+window.seek=function(t){ camera(t); c1(t); c2(t); c3(t); };
+window.setFrame=async function(src){ const n=+src.match(/(\d+)\.jpg$/)[1]-1; $('cam').src=src; const w=[$('cam').decode()];
+  if(n>=70&&n<124){ $('gift').src='gift/'+String(n).padStart(4,'0')+'.jpg'; w.push($('gift').decode()); } await Promise.all(w); };
+window.ready=Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(im=>im.decode().catch(()=>{})));
+</script></body></html>
