@@ -3,8 +3,8 @@
       2.33 C1 ABONNÉS N'ONT PAS EU DE CADEAUX → scène 3D (src/cadeau.js) : un cadeau tombe, s'ouvre… vide, un papillon de nuit en sort.
               Entrée : ruban doré qui balaye l'écran. S'arrête à la coupe.
       6.90 C2 LAISSEZ UN COMMENTAIRE → mur de commentaires qui défile (cartes vierges, aucun pseudo inventé), ralentit sur
-              « je choisirai », s'arrête sur UNE PERSONNE ; 9.17 son avatar devient l'étiquette d'un vinyle, 9.55 PARODIE :
-              le disque tourne, le bras se pose, l'égaliseur joue. S'arrête à la coupe (10.67).
+              « je choisirai », s'arrête sur UNE PERSONNE ; 9.17 son avatar s'envole et laisse place au perso d'Ivan (V2, à la place
+              du disque) qui chante au micro : tête, main et bouche animées (src/perso.py), égaliseur géant derrière. S'arrête à la coupe (10.67).
      11.40 C3 PLAY 5 → PS5 d'Ivan sur fond bleu ; 12.00 IPHONE → panneau crème en diagonale ; les deux tombent du cadre (« c'est pas »).
      Facecam : poussée « c'est Noël », poussée lente « rattraper ça », recul « comme vous me demandez », paliers de fin.
      Pas de titre, pictos sur la facecam, glitch, flou de fond, fuites de lumière, étalonnage ni musique. -->
@@ -30,10 +30,10 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
   <div class="abs" style="width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 36%,#1f7a55 0,#0f5a3c 45%,#07301f 100%)"></div>
   <svg width="0" height="0" class="abs"><filter id="vb" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur id="vbg" stdDeviation="0 0"/></filter></svg>
   <div id="wall" class="abs" style="width:1080px;height:1920px;transform-origin:540px 660px"></div>
-  <div id="red" class="abs" style="width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 34%,#e2323a 0,#b3121f 48%,#5c0710 100%)"></div>
+  <div id="red" class="abs" style="width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 30%,#ffd964 0,#f3b02b 50%,#c9760f 100%)"></div>
   <svg id="eq" class="abs" width="1080" height="1920"></svg>
-  <div id="disc" class="abs" style="width:820px;height:820px;transform-origin:50% 50%"></div>
-  <svg id="arm" class="abs" width="1080" height="1920"></svg>
+  <div id="perso" class="abs" style="width:1024px;height:1536px;transform-origin:380px 215px"><img src="a/p_micro.png" id="pMic" class="abs" style="transform-origin:798px 1470px"><div id="pBody" class="abs" style="width:1024px;height:1536px;transform-origin:360px 1500px"><img src="a/p_main.png" id="pMain" class="abs" style="transform-origin:158px 528px"><img src="a/p_corps.png" class="abs"><div id="pHead" class="abs" style="width:1024px;height:1536px;transform-origin:428px 392px"></div></div></div>
+  <svg id="notes" class="abs" width="1080" height="1920"></svg>
   <div id="sel" class="card" style="left:0;top:0"></div>
   <div id="ava" class="abs" style="width:140px;height:140px;transform-origin:50% 50%"></div>
   <svg id="snow2" class="abs" width="1080" height="1920"></svg>
@@ -89,8 +89,7 @@ for(let c=-1;c<=1;c++) for(let i=0;i<N;i++){ if(c===0&&i===SEL) continue;
   const d=document.createElement('div'); d.className='card'; d.innerHTML=inner(i*3+c+5,true); $('wall').appendChild(d); cards.push({d,c,i,o:i*PITCH+(c?PITCH*.5:0)}); }
 $('sel').innerHTML=inner(41,false);
 $('ava').innerHTML=person('#1fa88a')+`<svg id="hat" style="position:absolute;left:-14px;top:-62px;overflow:visible" width="168" height="120" viewBox="0 0 168 120"><path d="M26 92C34 34 74 2 128 22c22 8 30 30 30 46-14-14-26-16-34-14 6 12 10 26 12 38z" fill="#c9141f"/><path d="M124 54c-10-14-26-22-40-24 18 10 30 34 34 62h18c-2-12-6-26-12-38z" fill="#98101a"/><rect x="14" y="82" width="136" height="32" rx="16" fill="#fff"/><circle cx="156" cy="74" r="17" fill="#fff"/></svg>`;
-$('disc').innerHTML=`<svg width="820" height="820" viewBox="0 0 820 820"><circle cx="410" cy="410" r="408" fill="#121214"/>${Array.from({length:22},(_,i)=>`<circle cx="410" cy="410" r="${396-i*10.5}" fill="none" stroke="${i%7===6?'#050506':'#2b2b30'}" stroke-width="${i%7===6?6:2}"/>`).join('')}<circle cx="410" cy="410" r="158" fill="#f1dfc2"/><circle cx="410" cy="410" r="148" fill="none" stroke="#e9ab2c" stroke-width="6"/></svg>
-  <div id="shine" style="position:absolute;inset:4px;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 6%,rgba(255,255,255,.34) 11%,transparent 17% 50%,rgba(255,255,255,.26) 60%,transparent 68%);-webkit-mask:radial-gradient(circle,transparent 160px,#000 162px)"></div>`;
+$('pHead').innerHTML=[0,1,2,3,4,5].map(i=>`<img src="a/p_tete${i}.png" class="abs">`).join('');
 const flakes=(t,n,seed)=>{const r=M.rng(seed);let h='';for(let i=0;i<n;i++){const z=r(),x=r()*1180-50,y=r()*2000,v=90+z*330,s=3+z*z*11;h+=`<circle cx="${(x+Math.sin(t*1.3+i)*22).toFixed(1)}" cy="${((y+t*v)%2000-40).toFixed(1)}" r="${s.toFixed(1)}" fill="#fff" opacity="${(0.75-z*.35).toFixed(2)}"/>`;}return h;};
 const T0=6.90,STOP=8.80;
 const scroll=t=>{ // démarre vite, ralentit comme une roue, dépasse d'un cran et revient
@@ -117,24 +116,31 @@ function c2(t){
   S.style.boxShadow=`0 0 0 ${11*clamp(pop)}px #f2bd45,0 ${22+30*clamp(pop)}px ${40+40*clamp(pop)}px rgba(0,20,10,.5)`;
   S.style.transform=`translate(${rx-400}px,${ry-110}px) rotate(${th}rad) scale(${sb*sc*(1-.25*go)})`; S.style.opacity=1-E.outCubic(P(t,9.12,.2));
   // avatar : suit la carte puis glisse au centre du disque
-  const q=sb*sc, ax0=rx+(-290*Math.cos(th))*q, ay0=ry+(-290*Math.sin(th))*q, DX=540, DY=600;
+  const q=sb*sc, ax0=rx+(-290*Math.cos(th))*q, ay0=ry+(-290*Math.sin(th))*q, DX=4+380*1.04, DY=130+215*1.04;
   const ax=lerp(ax0,DX,go), ay=lerp(ay0,DY,go)-130*Math.sin(Math.PI*go), land=t-9.54;
-  const as=lerp(q,1.62,go)*(land>0?1+.10*Math.exp(-land*8)*Math.sin(land*30):1), spin=land>0?150*land*Math.min(1,land*2.2):0;
-  const A=$('ava'); A.style.display=ay>-400&&ay<2300?'':'none'; A.style.filter=vb;
+  const as=lerp(q,2.5,go)*(land>0?1+.10*Math.exp(-land*8)*Math.sin(land*30):1), spin=0;
+  const A=$('ava'); A.style.display=ay>-400&&ay<2300&&t<9.50?'':'none'; A.style.filter=vb;
   A.style.transform=`translate(${ax-70}px,${ay-70}px) rotate(${th*(1-go)+Math.sin(go*Math.PI)*-.25+spin*Math.PI/180}rad) scale(${as})`;
   const hk=P(t,8.86,.2), hs=t-9.06; const H=document.getElementById('hat'); H.style.opacity=hk>0?1:0;
   H.style.transform=`translateY(${lerp(-420,0,E.inQuad(hk))}px) rotate(${hs>0?-6-9*Math.exp(-hs*7)*Math.sin(hs*26):-24+18*hk}deg) scaleY(${hs>0?1-.22*Math.exp(-hs*10)*Math.cos(hs*28):1.08})`;
   // monde rouge qui s'ouvre depuis l'avatar, disque
   $('red').style.clipPath=t<9.14?'circle(0px at 0 0)':M.iris(t,9.14,{d:.42,cx:ax,cy:ay,ease:E.inOutCubic});
-  const dk=M.spring(t-9.30,{zeta:.55,freq:2.1}); const D=$('disc');
-  D.style.opacity=t>=9.30?1:0; D.style.transform=`translate(${DX-410}px,${DY-410}px) scale(${Math.max(0,dk)})`;
-  D.style.filter='drop-shadow(0 40px 50px rgba(40,0,5,.55))'; $('shine').style.transform=`rotate(${Math.sin(t*5)*5}deg)`;
-  // bras de lecture
-  const kr=E.outBack(1.3)(P(t,9.62,.34)), ang=lerp(-46,0,kr);
-  $('arm').innerHTML=t<9.5?'':`<g opacity="${clamp((t-9.5)*10)}" transform="rotate(${ang} 985 215)" style="filter:drop-shadow(0 16px 14px rgba(30,0,4,.5))"><path d="M985 215 L960 560 Q956 610 915 640 L838 700" fill="none" stroke="#e8e6e2" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><rect x="-46" y="-24" width="92" height="48" rx="10" transform="translate(826 710) rotate(-38)" fill="#f2bd45"/><circle cx="985" cy="215" r="58" fill="#f1dfc2"/><circle cx="985" cy="215" r="30" fill="#b98b34"/></g>`;
-  // égaliseur
-  let h=''; const n=19; if(t>9.70) for(let i=0;i<n;i++){ const d=Math.abs(i-9), k=E.outBack(1.8)(P(t,9.72+d*.018,.25)), am=(1-d/13)*(70+75*Math.abs(Math.sin(t*(7+i%4*1.7)+i*1.9))+45*Math.abs(Math.sin(t*13+i*.8))), hh=Math.max(0,am*k);
-    h+=`<rect x="${540+(i-9)*50-15}" y="${1465-hh}" width="30" height="${hh*2}" rx="15" fill="${d%2?'#f2bd45':'#fff4de'}"/>`; }
+  // perso d'Ivan qui chante : jaillit de l'avatar, tête et main articulées, bouche animée
+  const ps=M.spring(t-9.44,{zeta:.5,freq:2.4}), u=t-9.44, bt=u*Math.PI*2*2.15, on_=u>0;
+  $('perso').style.display=on_?'':'none'; $('perso').style.transform=`translate(4px,130px) translate(0,${(1-ps)*60}px) scale(${1.04*Math.max(.02,lerp(.6,1,ps))})`;
+  $('perso').style.filter='drop-shadow(0 26px 26px rgba(110,50,0,.35))';
+  const bob=Math.abs(Math.sin(bt/2)), amp=clamp(u*3);
+  $('pBody').style.transform=`rotate(${Math.sin(bt/2)*1.3*amp}deg) scale(${1+.010*bob*amp},${1-.018*bob*amp})`;
+  $('pHead').style.transform=`rotate(${(Math.sin(bt/2+.6)*3.2-1)*amp}deg)`; $('pMain').style.transform=`rotate(${Math.sin(bt/2*1.5+1)*11*amp}deg)`;
+  const mo=clamp(.5+.62*Math.sin(u*15)+.32*Math.sin(u*24+1)), mi=Math.round(mo*5); [...$('pHead').children].forEach((e,i)=>e.style.visibility=i===mi?'':'hidden');
+  // notes de musique qui sortent du micro
+  let nh='';for(let i=0;i<7;i++){const t0=9.62+i*.15,k=(t-t0)/.95;if(k<=0||k>=1)continue;const e=E.outCubic(k),x=770+[90,-60,170,20,-130,120,-20][i]*e+Math.sin(k*7+i)*20,y=330-e*(250+i%3*60)+ (i%2)*40,z=(1.1+(i%3)*.28)*Math.min(1,k*7)*(1-E.inCubic(k)*.4);
+    nh+=`<g transform="translate(${x} ${y}) rotate(${Math.sin(k*6+i)*16}) scale(${z})" fill="${i%2?'#b3121f':'#1b2350'}" opacity="${1-E.inCubic(k)}">${i%2?'<path d="M-22 26V-40L34-54V12h-11V-30L-11-22V26z"/><ellipse cx="-26" cy="28" rx="16" ry="12" transform="rotate(-18 -26 28)"/><ellipse cx="19" cy="14" rx="16" ry="12" transform="rotate(-18 19 14)"/>':'<path d="M2 26V-52h10c2 22 28 26 22 56-4-18-14-22-22-24V28z"/><ellipse cx="-4" cy="28" rx="17" ry="13" transform="rotate(-18 -4 28)"/>'}</g>`;}
+  $('notes').innerHTML=nh;
+  // égaliseur géant derrière lui + sol
+  let h=''; if(t>9.42) for(let i=0;i<9;i++){ const d=Math.abs(i-4), k=E.outBack(1.5)(P(t,9.44+d*.03,.3)), am=(190+260*Math.abs(Math.sin(t*(6+i%3*1.6)+i*1.9))+170*Math.abs(Math.sin(t*11+i*.8)))*(1.25-d*.05);
+    h+=`<rect x="${i*120+16}" y="${1640-Math.max(0,am*k)*1.5}" width="88" height="${Math.max(0,am*k)*1.5+60}" rx="30" fill="#e08a16" opacity=".55"/>`; }
+  if(t>9.30) h+=`<rect y="${1600+330*(1-E.enter(P(t,9.30,.3)))}" width="1080" height="320" fill="#c9760f"/><ellipse cx="540" cy="1700" rx="${470*clamp(ps)}" ry="62" fill="#8f4d06" opacity=".45"/>`;
   $('eq').innerHTML=h; $('snow2').innerHTML=flakes(t,34,5);
 }
 

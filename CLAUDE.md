@@ -347,3 +347,9 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - Quand une musique devient plus forte au fil du morceau, je **nivelle son volume** avant de la mettre sous la voix (gain lissé
   sur environ 3 s, puis limiteur), pour qu'elle reste à environ −29 LUFS du début à la fin et ne passe jamais au-dessus de la voix.
   Contrôle : le niveau court terme de la musique ne doit pas dépasser −25 LUFS (la voix est à −14).
+
+### 2026-12-25 — retours sur « Noël : une parodie personnalisée » (V1 → V2)
+- Ivan a remplacé le **disque de musique** (vinyle dessiné) par **son perso qui chante au micro**, sur « une parodie personnalisée ».
+- Désormais : pour parler de ses **parodies / musiques**, j'utilise son perso (`assets/perso/perso_micro.png`), pas un vinyle ni un picto.
+  Animation prête : `projects/2026-12-25-noel-parodie/src/perso.py` découpe tête, main, corps et micro, et fabrique 6 ouvertures de bouche ;
+  le mouvement est dans `comp.html` du même projet (fonction `c2`).

@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- 2026-12-25 — « Tous les cadeaux que j'ai eus pour Noël » (22,27 s, 8 prises)
+      1.47 A  CADEAUX… POUR NOËL → scène 3D (src/scenes.js) : les cadeaux tombent en pile au pied du sapin
+      6.56 C1 PLAY 5 PRO → papier cadeau qui recouvre puis se déchire sur la PS5 d'Ivan ; GTA 6 → décor coucher de soleil + palmiers (sans logo)
+      8.57 C2 ÉCRAN OLED → on part de l'intérieur de l'image de l'écran, recul jusqu'à l'écran entier
+     10.10 C3 IPHONE 18 PRO MAX → pivote en 3D, contours de téléphone en écho
+     12.18 C4 AIRPODS PRO → l'îlot noir de l'iPhone avale l'écran, les AirPods jaillissent, ondes sonores
+     14.87 B  APPLE WATCH / TN (pas d'images fournies) → deux cadeaux 3D qui disparaissent en fumée sur « Watch » et « TN »
+     20.50 C5 PÈRE NOËL SE RATTRAPERA → traîneau devant la lune ; retour facecam pour finir
+     Pas de titre, pictos sur la facecam, glitch, flou de fond, fuites de lumière, étalonnage ni musique. -->
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}.layer{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.w{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script><script src="facetrack.js"></script></head><body>
+<img id="cam">
+<div id="LG" class="layer"><img id="gift" class="w"></div>
+<div id="L1" class="layer">
+  <div class="w" style="background:radial-gradient(circle at 50% 34%,#4b90ff 0,#1c4fd6 42%,#0a1d63 100%)"></div><svg id="r1" class="abs" width="1080" height="1920"></svg>
+  <div id="sun" class="w" style="background:linear-gradient(#4a1d86 0,#c02a86 26%,#ff5a5f 44%,#ffab4a 60%,#ff7b54 61%,#7a1f6e 100%)"><svg id="palm" class="abs" width="1080" height="1920"></svg></div>
+  <div id="ps" class="abs" style="width:604px;height:825px;transform-origin:50% 92%"></div>
+</div>
+<div id="pap" class="layer"><svg id="papS" class="abs" width="1080" height="1920"></svg></div>
+<div id="L2" class="layer"><div class="w" style="background:radial-gradient(circle at 48% 34%,#3a2a9c 0,#1a1050 45%,#07051c 100%)"></div>
+  <div id="glow" class="abs" style="left:-160px;top:-60px;width:1400px;height:1300px;background:radial-gradient(ellipse,rgba(60,150,255,.75) 0,rgba(110,60,255,.35) 38%,transparent 66%)"></div>
+  <svg id="s2" class="abs" width="1080" height="1920"></svg>
+  <img id="ec" src="a/ecran.png" class="abs" style="width:1040px;height:765px;transform-origin:42.5% 30.7%"></div>
+<div id="L3" class="layer"><div class="w" style="background:radial-gradient(circle at 50% 32%,#fff6e8 0,#f4dcc4 48%,#d79f88 100%)"></div><svg id="r3" class="abs" width="1080" height="1920"></svg>
+  <div id="ip" class="abs" style="width:470px;height:982px;transform-origin:50% 50%"></div><div id="isl" class="abs" style="width:200px;height:80px;background:#050505;border-radius:40px"></div></div>
+<div id="L4" class="layer"><div class="w" style="background:radial-gradient(circle at 50% 34%,#35d6b0 0,#0f9a83 46%,#064a48 100%)"></div><svg id="r4" class="abs" width="1080" height="1920"></svg>
+  <div id="ap" class="abs" style="width:880px;height:961px;transform-origin:50% 100%"></div></div>
+<div id="L5" class="layer"><div class="w" style="background:linear-gradient(#0a1440 0,#1b3488 55%,#4569c4 100%)"></div><svg id="s5" class="abs" width="1080" height="1920"></svg></div>
+<script>
+const {P,lerp,clamp,kf,E,$,on}=M;
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+function faceAt(t){let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1); return TRACK[i];}
+const Z=[
+  [[0,0],[1.5,.07]],[[2.70,.10],[3.6,.04],[3.85,.05],[4.0,.13],[5.40,.15]],       // recul puis coup « QUOI »
+  [[5.40,0],[6.6,.07]],
+  [[13.30,.13],[14.9,0]],                                                          // recul « un peu deg »
+  [[16.33,0],[18.0,.07]],[[18.0,.02],[18.72,.05],[18.88,.18],[19.47,.19]],         // coup « MINIMUM »
+  [[19.46,0],[20.6,.05]],[[21.5,.05],[22.3,.11]]];
+function camera(t){const f=faceAt(t);let sc=Math.max(1.06,540/f[0]+.004,540/(1080-f[0])+.004);for(const k of Z) if(t>=k[0][0]&&t<k[k.length-1][0]) sc+=kf(t,k,E.inOutCubic);
+  $('cam').style.transform=`translate(${540-f[0]*sc}px,${clamp(900-f[1]*sc+5*Math.cos(t*.29),1920-1920*sc,0)}px) scale(${sc})`;}
+const vis=(id,v)=>{$(id).style.visibility=v?'visible':'hidden';return v;};
+const flakes=(t,n,seed,op=1)=>{const r=M.rng(seed);let h='';for(let i=0;i<n;i++){const z=r(),x=r()*1180-50,y=r()*2000,v=90+z*330,s=3+z*z*11;h+=`<circle cx="${(x+Math.sin(t*1.3+i)*22).toFixed(1)}" cy="${((y+t*v)%2000-40).toFixed(1)}" r="${s.toFixed(1)}" fill="#fff" opacity="${((.75-z*.35)*op).toFixed(2)}"/>`;}return h;};
+const prod=(src,ox,oy,iw,ih)=>`<div style="position:absolute;inset:0;overflow:hidden"><img src="${src}" style="position:absolute;left:${-ox}px;top:${-oy}px;width:${iw}px;height:${ih}px"></div><div class="sh" style="position:absolute;inset:0;-webkit-mask:url(${src}) ${-ox}px ${-oy}px/${iw}px ${ih}px no-repeat"></div>`;
+$('ps').innerHTML=prod('a/ps5.png',542,45,1672,941);
+{const k=982/1630;$('ip').innerHTML=prod('a/iphone.png',35*k,108*k,852*k,1846*k);} $('ap').innerHTML=prod('a/airpods.png',185,132,1254,1254);
+const sheen=(el,k)=>{const p=lerp(-30,130,k);el.querySelector('.sh').style.background=`linear-gradient(112deg,transparent ${p-14}%,rgba(255,255,255,.7) ${p}%,transparent ${p+14}%)`;};
+const rings=(t,t0,x,y,c,R=330)=>[0,1,2].map(i=>{const k=E.outCubic(P(t,t0+i*.07,.7));return k>0?`<circle cx="${x}" cy="${y}" r="${k*(R+i*170)}" fill="none" stroke="${c}" stroke-width="${26-7*i}" opacity="${.30-.08*i}"/>`:'';}).join('');
+
+/* scènes 3D */
+function gifts(t,n){vis('LG',(n>=44&&n<81)||(n>=446&&n<490)); const L=$('LG'); if(n<81){const k=E.enter(P(t,1.4667,.24));L.style.clipPath=k<1?M.iris(t,1.4667,{cx:540,cy:1250,d:.26}):'';} else {const k=E.enter(P(t,14.8667,.22));L.style.clipPath=k<1?`inset(0 0 ${(1-k)*100}% 0)`:'';}}
+
+/* C1 : papier cadeau qui recouvre, se déchire → PS5 → décor coucher de soleil */
+const J=(()=>{const r=M.rng(8);return Array.from({length:33},(_,i)=>[540+(r()-.5)*96+Math.sin(i*.6)*34,i*60]);})();
+const jag=(off,s)=>J.map(([x,y],i)=>`${x+off+s*(8+((i*37)%17))},${y}`).join(' ');
+const tree=(x,y)=>[0,1,2].map(k=>`<path d="M${x} ${y+k*34}l${32+k*13} 56h${-64-k*26}z"/>`).join('');
+let TR='';for(let y=0;y<11;y++)for(let x=0;x<6;x++)TR+=tree(x*216+(y%2?108:0),y*190-40);
+const half=(L)=>`<g><polygon points="${L?'-600,0 '+jag(0,1)+' -600,1920':'1700,0 '+jag(0,-1)+' 1700,1920'}" fill="#fff"/><clipPath id="c${L}"><polygon points="${L?'-600,0 '+jag(-22,0)+' -600,1920':'1700,0 '+jag(22,0)+' 1700,1920'}"/></clipPath><g clip-path="url(#c${L})"><rect x="-600" width="2300" height="1920" fill="#c4202c"/><g fill="#f6ead3">${TR}</g></g></g>`;
+const HL=half(1),HR=half(0);
+const palm=(x,y,s,a,f)=>`<g transform="translate(${x} ${y}) scale(${s*f} ${s}) rotate(${a})" fill="#2a0c3e"><path d="M-18 0C-12-190 4-360 44-520l24 6C38-350 22-180 24 0z"/><g transform="translate(56 -516)">${[1,-1].map(m=>[-74,-46,-16,16,46].map((b,i)=>`<g transform="scale(${m} 1) rotate(${b+a*1.4*(i%2?1:-1)})"><path d="M0 8C40-44 130-62 206-8 190-10 182-8 176 6 164-10 152-10 146 8 132-10 120-10 112 10 98-8 86-6 78 12 62-4 48-2 40 14 26 4 12 4 0 8z"/></g>`).join('')).join('')}<circle cx="-10" cy="10" r="13"/><circle cx="12" cy="14" r="13"/></g></g>`;
+function c1(t){
+  const a=6.55,b=8.5667,RIP=6.86; vis('pap',on(t,a,7.45)); if(on(t,a,7.45)){const c=E.outCubic(P(t,a,.17)),k=E.inOutCubic(P(t,RIP,.46)),pre=6*Math.sin(P(t,RIP-.08,.08)*Math.PI);
+    $('papS').innerHTML=t<RIP-.08?`<g transform="translate(0 ${-1960*(1-c)})"><rect width="1080" height="1920" fill="#c4202c"/><g fill="#f6ead3">${TR}</g></g>`:`<g transform="translate(0 ${-1960*(1-c)})"><g style="filter:drop-shadow(0 0 24px rgba(0,0,40,.45))" transform="translate(${-pre-900*k} ${90*k}) rotate(${-17*k} 0 1920)">${HL}</g><g style="filter:drop-shadow(0 0 24px rgba(0,0,40,.45))" transform="translate(${pre+900*k} ${90*k}) rotate(${17*k} 1080 1920)">${HR}</g></g>`;}
+  if(!vis('L1',on(t,6.75,b))) return;
+  const G=7.66, g=E.enter(P(t,G,.4)), sp=M.spring(t-RIP-.02,{zeta:.5,freq:2.3}), gs=M.spring(t-G,{zeta:.42,freq:2.6});
+  $('r1').innerHTML=rings(t,RIP+.12,540,620,'#fff'); $('sun').style.clipPath=t<G?'circle(0 at 0 0)':M.iris(t,G,{cx:540,cy:760,d:.42});
+  const up=1-E.outBack(1.2)(P(t,G+.05,.42)), sw=Math.sin(t*2.6)*1.6, R=330*M.spring(t-G-.02,{zeta:.6,freq:2});
+  let st='';for(let i=0;i<6;i++)st+=`<rect x="0" y="${650+i*58}" width="1080" height="${8+i*5}" fill="#000"/>`;
+  $('palm').innerHTML=t<G?'':`<mask id="mk"><rect width="1080" height="1920" fill="#fff"/>${st}</mask><circle cx="540" cy="620" r="${Math.max(0,R)}" fill="#ffd873" mask="url(#mk)"/>${palm(60,1560+700*up,1.6,-2+sw,1)}${palm(1040,1500+760*up,1.42,-3-sw,-1)}<path d="M0 ${1450+500*up}q270-70 540-26t540-20V1920H0z" fill="#2a0c3e"/>`;
+  const s=lerp(.35,1.2,sp)+.05*(gs-1)*(t>G?1:0)+(t-RIP)*.012;
+  $('ps').style.transform=`perspective(1600px) translate(${540-302}px,${1075-759}px) rotateY(${lerp(38,-7,E.outCubic(P(t,RIP,.8)))+(t>G?8*(gs):0)}deg) rotate(${lerp(-9,0,sp)}deg) scale(${Math.max(.01,s)})`;
+  $('ps').style.filter='drop-shadow(0 34px 34px rgba(10,5,50,.55))'; sheen($('ps'),P(t,RIP+.26,.45));
+}
+/* C2 : recul depuis l'intérieur de l'écran */
+function c2(t){const a=8.5667,b=10.1; if(!vis('L2',on(t,a-1e-4,b))) return;
+  const k=E.bezier(.5,0,.1,1)(P(t,a,.72)), s=lerp(4.6,1,k)*(1+.018*(t-a)); const ry=lerp(0,-10,k)+10*E.inOutSine(P(t,9.2,.9));
+  $('ec').style.transform=`perspective(1700px) translate(${lerp(98,26,k)}px,${lerp(640,350,k)}px) rotateY(${ry*.7}deg) scale(${s*lerp(1,.93,k)})`; $('ec').style.filter=k>.9?'drop-shadow(0 46px 40px rgba(0,0,10,.6))':'';
+  $('glow').style.opacity=k*(.8+.2*Math.sin(t*9)); $('glow').style.transform=`scale(${.9+.1*Math.sin(t*5)})`;
+  let h='';const r=M.rng(4);for(let i=0;i<46;i++){const an=r()*6.283,v=r(),q=(v+t*.55)%1,d=120+q*q*1150;h+=`<circle cx="${480+Math.cos(an)*d}" cy="${600+Math.sin(an)*d}" r="${1.5+q*7}" fill="${i%3?'#7fd4ff':'#b58cff'}" opacity="${k*Math.sin(q*Math.PI)*.9}"/>`;} $('s2').innerHTML=h;}
+/* C3 : iPhone qui pivote, contours en écho */
+const IX=540,IY=600;
+function c3(t){const a=10.1,b=12.75; if(!vis('L3',on(t,a-1e-4,b))) return;
+  const sp=M.spring(t-a,{zeta:.58,freq:1.9}), p2=M.spring(t-11.22,{zeta:.4,freq:2.8}), ry=lerp(-88,0,sp)+(t>10.9?12*Math.sin((t-10.9)*2.2):0);
+  let h='';for(const [t0,n] of [[a+.18,4],[11.24,4]]) for(let i=0;i<n;i++){const k=E.outCubic(P(t,t0+i*.09,.95));if(k>0&&k<1){const w=470+k*(330+i*110),H=982+k*(330+i*110);h+=`<rect x="${IX-w/2}" y="${IY-H/2}" width="${w}" height="${H}" rx="${76+k*70}" fill="none" stroke="#8a3448" stroke-width="${16*(1-k)+3}" opacity="${.55*(1-k)}"/>`;}} $('r3').innerHTML=h;
+  const s=lerp(.6,1,sp)*(1+(t>11.22?.05*(1-Math.abs(p2-1))*Math.exp(-(t-11.22)*5):0));
+  $('ip').style.transform=`perspective(1500px) translate(${IX-235}px,${IY-491+Math.sin((t-a)*2.4)*7}px) rotateY(${ry}deg) rotate(${lerp(-14,0,sp)}deg) scale(${s})`; $('ip').style.filter='drop-shadow(0 40px 38px rgba(80,25,25,.5))'; sheen($('ip'),t<11.1?P(t,10.42,.5):P(t,11.3,.5));
+  const q=E.inCubic(P(t,12.16,.22)); $('isl').style.opacity=q>0?1:0; $('isl').style.transform=`translate(${IX-100}px,${lerp(IY-444-40,720,q)}px) scale(${lerp(.36,1,Math.min(1,q*6))+q*26},${lerp(.36,1,Math.min(1,q*6))+q*52})`;}
+/* C4 : AirPods */
+function c4(t){const a=12.38,b=13.3; if(!vis('L4',on(t,a,b))) return; $('L4').style.clipPath=M.iris(t,a,{cx:540,cy:640,d:.32});
+  const sp=M.spring(t-a-.04,{zeta:.42,freq:2.5}), y=lerp(900,0,E.outBack(1.3)(P(t,a+.02,.34)));
+  $('ap').style.transform=`translate(100px,${150+y}px) scale(${lerp(1.12,.93,sp)},${lerp(.7,.93,sp)}) rotate(${Math.sin((t-a)*7)*1.4*Math.exp(-(t-a)*1.5)}deg)`; $('ap').style.filter='drop-shadow(0 40px 36px rgba(0,40,40,.45))'; sheen($('ap'),P(t,a+.3,.45));
+  let h='';for(const [x,y0,dr,t0] of [[300,450,-1,12.62],[830,340,1,12.70]]) for(let j=0;j<6;j++){const k=P(t,t0+j*.11,.55);if(k>0&&k<1){const R=140+E.outCubic(k)*330;h+=`<path d="M${x+dr*R*.72} ${y0-R*.69}A${R} ${R} 0 0 ${dr>0?1:0} ${x+dr*R*.72} ${y0+R*.69}" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="${20*(1-k)+4}" opacity="${.8*(1-k)}"/>`;}} $('r4').innerHTML=h;}
+/* C5 : traîneau devant la lune */
+const N='#0a1236';
+const deer=(x,y,ph)=>{const l=(X,d)=>{const s=Math.sin(ph+d);return `<path d="M${X} 10q${s*14} 22 ${s*30-4} ${30-Math.abs(s)*4}t${s*12+6} 20" fill="none" stroke="${N}" stroke-width="7" stroke-linecap="round"/>`;};
+  return `<g transform="translate(${x} ${y}) rotate(${-8+Math.sin(ph)*4})">${l(-30,0)+l(-22,1.1)+l(30,2.6)+l(38,3.6)}<ellipse rx="46" ry="19" fill="${N}"/><path d="M26-6Q50-28 54-54L72-50Q70-16 42 12z" fill="${N}"/><path d="M52-62Q66-74 82-62L104-48Q106-38 94-38L64-40z" fill="${N}"/><path d="M58-62Q50-84 30-92M50-78Q56-90 50-104M64-64Q66-88 52-108M64-84Q78-92 78-108" fill="none" stroke="${N}" stroke-width="5" stroke-linecap="round"/><path d="M-44-8l-16-8 10 16z" fill="${N}"/></g>`;};
+const sled=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})" fill="${N}"><path d="M-96-34Q-104 22-58 26H52Q92 22 96-24 78-6 52-10H-30Q-60-12-66-46z"/><path d="M-86 48H78Q112 46 108 16" fill="none" stroke="${N}" stroke-width="8" stroke-linecap="round"/><path d="M-50 24v24M40 24v24" stroke="${N}" stroke-width="7"/><path d="M-78-30Q-98-92-54-98-10-96-20-20z"/><path d="M-14-8Q-20-62 18-64 52-60 46-8z"/><circle cx="20" cy="-78" r="20"/><path d="M0-86Q6-122 34-112 20-108 42-84z"/><circle cx="-2" cy="-112" r="0"/><path d="M30-48L78-34" stroke="${N}" stroke-width="12" stroke-linecap="round"/></g>`;
+const house=(x,w,h,l)=>`<path d="M${x} 1920V${1920-h}L${x+w/2} ${1920-h-w*.42}L${x+w} ${1920-h}V1920z" fill="#0c1743"/><path d="M${x-16} ${1920-h+10}L${x+w/2} ${1920-h-w*.42-12}L${x+w+16} ${1920-h+10}l-14 22L${x+w/2} ${1920-h-w*.42+34}L${x-2} ${1920-h+32}z" fill="#eef4ff"/>${l.map(([a,b])=>`<rect x="${x+w*a}" y="${1920-h+b}" width="54" height="66" rx="6" fill="#ffd36a"/>`).join('')}`;
+function c5(t){const a=20.50,b=21.5; if(!vis('L5',on(t,a,b))) return; $('L5').style.clipPath=P(t,a,.26)<1?M.iris(t,a,{cx:600,cy:600,d:.28}):'';
+  const u=t-a, pos=d=>{const k=u*.68-d; return [lerp(-120,1240,k+.10), 760-300*Math.sin(clamp(k+.10,0,1)*2.3)+Math.sin(t*9-d*20)*8];};
+  const s=pos(0), D=[.20,.325,.45].map(d=>pos(-d)); let tr='';const r=M.rng(12);for(let i=0;i<60;i++){const q=r()*.55,p=pos(q+.05),o=(1-q/.55);tr+=`<circle cx="${p[0]-40+(r()-.5)*30}" cy="${p[1]+30+(r()-.5)*70*(1+q*2)+q*120}" r="${(2+r()*7)*o}" fill="${i%3?'#ffd873':'#fff'}" opacity="${o*.9*(.5+.5*Math.sin(t*20+i))}"/>`;}
+  const an=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;
+  $('s5').innerHTML=`<circle cx="600" cy="600" r="${430+Math.sin(t*3)*8}" fill="#fff3cf" opacity=".12"/><circle cx="600" cy="600" r="350" fill="#fff3cf"/><g fill="#ecdcae"><circle cx="480" cy="500" r="48"/><circle cx="720" cy="700" r="66"/><circle cx="690" cy="450" r="30"/><circle cx="520" cy="740" r="36"/></g>${tr}<path d="M${s[0]+70} ${s[1]-40}L${D[0][0]} ${D[0][1]-14}L${D[1][0]} ${D[1][1]-14}L${D[2][0]} ${D[2][1]-14}" fill="none" stroke="${N}" stroke-width="4"/>${sled(s[0],s[1],an(s,D[0])*.7)}${D.map((p,i)=>deer(p[0],p[1],t*17+i*1.3)).join('')}
+  <g transform="translate(${-u*40} 0)">${house(40,300,360,[[.2,60],[.58,60],[.2,190]])}${house(700,340,430,[[.18,70],[.6,70],[.4,220]])}</g><g transform="translate(${-u*90} 0)">${house(330,420,300,[[.16,60],[.44,60],[.72,60]])}${house(1010,300,280,[[.2,60]])}</g>${flakes(t,70,9)}`;}
+window.seek=function(t){const n=Math.round(t*30);camera(t);gifts(t,n);c1(t);c2(t);c3(t);c4(t);c5(t);};
+window.setFrame=async function(src){const n=+src.match(/(\d+)\.jpg$/)[1]-1;$('cam').src=src;const w=[$('cam').decode()];
+  if((n>=44&&n<81)||(n>=446&&n<490)){$('gift').src='gift/'+String(n).padStart(4,'0')+'.jpg';w.push($('gift').decode());}await Promise.all(w);};
+window.ready=Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(im=>im.decode().catch(()=>{})));
+</script></body></html>
