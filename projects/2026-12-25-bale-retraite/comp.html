@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 2026-12-25 — « Quel retraité à son prime ? Gareth Bale » (21,73 s, 7 prises)
+      6.33 C1 RETOURNÉE CONTRE LIVERPOOL → la photo d'Ivan arrive en pivotant comme la bicyclette, puis « arrêt sur image » : Bale, le ballon et
+              Robertson en calques séparés, la caméra tourne lentement autour ; le ballon est frappé vers l'objectif sur « champions »
+     14.93 C2 COMEBACK DE LA BBC → les trois joueurs de l'image d'Ivan arrivent un par un sur les lettres B, B, C ; poussée sur « historique »
+      Le reste en facecam. Pas de titre, décor inventé, flou de fond, étalonnage ni musique. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}.layer{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.w{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script><script src="facetrack.js"></script></head><body>
+<img id="cam">
+<div id="L1" class="layer"><div id="ret" class="abs" style="width:1179px;height:1920px;transform-origin:600px 1060px">
+  <img src="a/bg_ret.jpg" id="r0" class="abs" style="transform-origin:600px 1000px"><img src="a/bale.png" id="rB" class="abs" style="top:330px;transform-origin:620px 780px">
+  <img src="a/rob.png" id="rR" class="abs" style="top:330px;transform-origin:360px 1400px"></div><img src="a/ballon.png" id="bal" class="abs" style="width:108px;height:108px;transform-origin:54px 54px"></div>
+<div id="L2" class="layer" style="background:#f6f6f6"><div id="bbc" class="w" style="transform-origin:540px 760px"><img src="a/bg_bbc0.jpg" class="w"><img src="a/bg_bbc.jpg" id="bf" class="w">
+  <img src="a/p_benz.png" id="p1" class="abs" style="top:230px;width:1080px;transform-origin:230px 1250px"><img src="a/p_bale.png" id="p2" class="abs" style="top:230px;width:1080px;transform-origin:880px 1200px"><img src="a/p_cris.png" id="p3" class="abs" style="top:230px;width:1080px;transform-origin:560px 1340px"></div></div>
+<script src="../_commun/facecam.js"></script><script>
+const Z=[[[0,0],[2.0,.05],[2.55,.06],[2.9,.13],[3.5,.14]],
+  [[3.5,.02],[4.6,.04],[4.82,.17],[5.47,.19]],[[5.46,0],[6.4,.05]],
+  [[8.96,.12],[9.45,.10],[9.75,.02],[11.1,.05]],[[11.1,.05],[12.6,.02],[13.1,.03],[13.4,.12],[14.47,.13]],
+  [[14.46,0],[14.9,.02]],[[18.13,.10],[18.7,.03],[19.8,.05],[20.9,.07],[21.2,.18],[21.8,.19]]];
+/* C1 : arrêt sur image, caméra qui tourne autour */
+function c1(t){const a=6.3333,b=8.9667; if(!vis('L1',on(t,a-1e-4,b)))return;
+  const k=E.enter(P(t,a,.42)), u=t-a, cam=E.inOutSine(P(t,a+.15,2.3)), X=lerp(26,-26,cam), z=lerp(1.02,1.09,E.inOutSine(P(t,a,2.6)));
+  $('L1').style.clipPath=k<1?`circle(${20+k*2100}px at 540px 900px)`:'';
+  $('ret').style.transform=`translate(-49px,0) rotate(${lerp(78,0,k)}deg) scale(${lerp(1.75,1,k)*z})`;
+  $('r0').style.transform=`translateX(${-X*.35}px) scale(1.055)`;
+  $('rB').style.transform=`translate(${X*.35}px,${-6*Math.sin(u*1.5)}px) rotate(${lerp(-1.6,1.4,cam)}deg) scale(1.085)`;
+  $('rR').style.transform=`translate(${X*.8}px,0) scale(1.08)`;
+  const S=8.62, q=E.inCubic(P(t,S,.34)), q0=P(t,S-.16,.16); // ballon : tenu sur le pied, puis frappé vers l'objectif
+  const A=lerp(78,0,k)*Math.PI/180, sc=lerp(1.75,1,k)*z, lx=359+X*.35-11, ly=573+330-24-6*Math.sin(u*1.5), dx=(lx-600)*sc, dy=(ly-1060)*sc;
+  const bx=551+dx*Math.cos(A)-dy*Math.sin(A), by=1060+dx*Math.sin(A)+dy*Math.cos(A), s=1.10*sc*(1-.10*Math.sin(q0*Math.PI))+q*24;
+  $('bal').style.transform=`translate(${lerp(bx,540,E.inQuad(P(t,S,.34)))-54}px,${lerp(by,800,E.inQuad(P(t,S,.34)))-54}px) rotate(${u*14+q*160}deg) scale(${s})`;}
+/* le ballon passe : la facecam réapparaît derrière lui */
+/* C2 : B, B, C */
+function c2(t){const a=14.9333,b=18.1333; if(!vis('L2',on(t,a-1e-4,b)))return;
+  const e=E.enter(P(t,a,.28)); $('L2').style.clipPath=e<1?`inset(0 0 0 ${(1-e)*100}%)`:'';
+  const T=[14.95,15.14,15.40], f=[[-1000,60,-20],[1000,60,20],[0,1300,0]]; let all=1;
+  T.forEach((t0,i)=>{const s=M.spring(t-t0,{zeta:.72,freq:2.3}),[x,y,r]=f[i];$('p'+(i+1)).style.transform=`translate(${x*(1-s)}px,${y*(1-s)}px) rotate(${r*(1-s)}deg) scale(${1+(t>T[2]+.5?0:.0)})`;$('p'+(i+1)).style.opacity=t>=t0?1:0;});
+  const d=P(t,T[2]+.55,.3); $('bf').style.opacity=d;
+  const h=E.inOutCubic(P(t,17.18,.5)), hit=t>T[2]+.17?Math.exp(-(t-T[2]-.17)*9)*Math.sin((t-T[2]-.17)*34):0;
+  $('bbc').style.transform=`translateY(${hit*16}px) scale(${1+.022*P(t,a,2.4)+.085*h+.012*P(t,17.6,.6)}) rotate(${.7*Math.sin((t-a)*.9)}deg)`;}
+window.seek=t=>{camera(t,Z);c1(t);c2(t);};
+</script></body></html>

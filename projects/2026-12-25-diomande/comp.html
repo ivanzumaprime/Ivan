@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- 2026-12-25 — « Diomandé : un appel de Mourinho à 5 h du matin » (15,63 s, 3 prises)
+      1.30 C1 SON ACCORD AU PSG → l'image d'Ivan (Diomandé au PSG) dans le noir ; le logo néon s'allume en clignotant puis la pièce sur « PSG »
+      3.93 C2 MOURINHO L'APPELLE À 5 HEURES → téléphone 3D qui vibre, Mourinho (PNG d'Ivan) en appel entrant, l'heure passe de 4:59 à 5:00 sur « 5 »
+      5.75 C3 SIGNE CHEZ NOUS → l'image d'Ivan (Diomandé au Real, PSG barré) : il entre, le logo barré tombe comme un coup de tampon
+      7.25 « À MOITIÉ ENDORMI » → paupières lourdes sur la facecam ; elles s'ouvrent d'un coup sur « il sait très bien »
+      Tout le reste en facecam. Pas de titre, picto, flou de fond, étalonnage ni musique. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}.layer{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.w{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script><script src="facetrack.js"></script></head><body>
+<img id="cam">
+<svg id="lid" class="abs" width="1080" height="1920" style="visibility:hidden"></svg>
+<div id="L1" class="layer"><div id="psgw" class="w" style="transform-origin:586px 1540px">
+  <img src="a/bg_psg.jpg" class="w" id="b1"><img src="a/bg_psg.jpg" class="w" id="neon" style="-webkit-mask:radial-gradient(circle at 243px 501px,#000 236px,transparent 330px)">
+  <div id="pl1" class="abs" style="width:1080px;height:1441px;top:140px;transform-origin:566px 1400px"><img src="a/d_psg.png" style="width:1080px;height:1441px"></div></div></div>
+<div id="L2" class="layer"><div class="w" style="background:radial-gradient(circle at 50% 34%,#24407f 0,#101d49 46%,#050a1e 100%)"></div><svg id="wav" class="abs" width="1080" height="1920"></svg>
+  <div id="tel" class="abs" style="width:560px;height:1030px;transform-style:preserve-3d;transform-origin:50% 50%"></div></div>
+<div id="L3" class="layer"><div class="w" style="background:#000"></div><img id="dr" src="a/d_real.jpg" class="abs" style="width:1179px;height:1520px;transform-origin:780px 1520px"><img id="dx" src="a/d_x.png" class="abs" style="width:460px;height:460px;transform-origin:50% 50%"></div>
+<script src="../_commun/facecam.js"></script><script>
+const Z=[[[0,0],[1.4,.06]],[[3.18,.03],[3.95,.09]],
+  [[6.56,0],[8.06,.12]],[[8.06,.12],[8.24,.02],[9.1,.03],[9.3,.09],[10.45,.10],[10.6,.17],[11.6,.19]],
+  [[11.6,.02],[12.3,.05],[12.45,.10],[13.1,.11],[13.7,.12],[14.0,.20],[14.55,.21],[14.95,.08],[15.63,.13]]];
+/* C1 */
+const flick=t=>{const u=t-1.42;if(u<0)return 0;const s=[[0,.05,.9],[.05,.10,.1],[.10,.15,.7],[.15,.24,.15]];for(const [a,b,v] of s)if(u<b)return v;return 1;};
+function c1(t){const a=1.30,b=3.1833; if(!vis('L1',on(t,a-1e-4,b)))return;
+  const n=flick(t), r=t<2.13?0:(t<2.17?.8:t<2.21?.25:1), z=1+.045*E.outCubic(P(t,a,1.9))+.05*(r===1?E.outCubic(P(t,2.2,.35)):0);
+  $('psgw').style.transform=`scale(${z})`; $('b1').style.filter=`brightness(${lerp(.30+.06*n,1,r)})`; $('neon').style.opacity=n; $('neon').style.filter=`brightness(${1+.25*(1-P(t,1.66,.4))*n})`;
+  $('pl1').style.transform=`scale(${1.004+.03*E.outCubic(P(t,2.15,.9))})`; $('pl1').style.filter=`brightness(${lerp(.24+.12*n,1,r)})`;
+  const k=E.enter(P(t,a,.24)); $('L1').style.clipPath=k<1?`inset(0 ${(1-k)*100}% 0 0)`:'';}
+/* C2 : téléphone */
+const F="font-family:-apple-system,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;";
+{const D=44,s='position:absolute;',R=78; let ed='';for(let i=0;i<=11;i++){const z=-D/2+D*i/11;ed+=`<div style="${s}inset:0;border-radius:${R}px;background:${i>0&&i<11?'linear-gradient(120deg,#8c93a3,#4b5161 40%,#a9b0c0 60%,#3c414f)':'#20242f'};transform:translateZ(${z}px)"></div>`;}
+ const btn=(x,c,g)=>`<div style="${s}left:${x}px;top:868px;width:104px;height:104px;border-radius:50%;background:${c};box-shadow:0 8px 24px rgba(0,0,0,.4)"><svg width="104" height="104" viewBox="0 0 104 104"><path transform="${g}" d="M31 45c-2-7 4-15 9-14 5 1 8 9 8 13s-5 5-4 8c3 7 9 13 16 16 3 1 4-4 8-4s12 3 13 8-7 11-14 9C48 77 35 64 31 45z" fill="#fff"/></svg></div>`;
+ $('tel').innerHTML=ed+`<div style="${s}inset:0;border-radius:${R}px;transform:translateZ(${D/2+1}px);background:#05060a"><div style="${s}inset:13px;border-radius:66px;overflow:hidden;background:linear-gradient(#3b5fae 0,#23366f 45%,#0c1433 100%)">
+  <img src="a/mourinho.png" style="${s}left:-33px;top:218px;width:600px;height:780px"><div style="${s}left:0;right:0;bottom:0;height:330px;background:linear-gradient(transparent,rgba(5,8,25,.92) 60%)"></div>
+  <div style="${s}left:0;right:0;top:0;height:300px;background:linear-gradient(rgba(12,24,70,.75),transparent)"></div><div style="${s}left:192px;top:20px;width:150px;height:42px;border-radius:21px;background:#000"></div>
+  <div id="hr" style="${s}left:0;right:0;top:66px;text-align:center;color:#fff;${F}font-weight:700;font-size:150px;line-height:150px;letter-spacing:-4px;transform-origin:50% 50%"></div>
+  ${btn(62,'#ff3b30','rotate(135 52 52)')}${btn(368,'#30d158','')}<div id="gl" style="${s}inset:0"></div></div></div>`;}
+function c2(t){const a=3.9333,b=5.7333; if(!vis('L2',on(t,a-1e-4,b)))return;
+  const k=E.enter(P(t,a,.26)); $('L2').style.clipPath=k<1?`inset(${(1-k)*100}% 0 0 0)`:'';
+  const sp=M.spring(t-a,{zeta:.86,freq:2.1}), H=4.78, hp=M.spring(t-H,{zeta:.38,freq:3}), ring=t<H-.12||t>H+.42?1:.25, w=Math.sin(t*2*Math.PI*13)*ring*clamp((t-a-.18)*6)*(Math.floor((t-a)*1.7+.35)%1===0?1:1);
+  const pu=E.inOutCubic(P(t,H-.16,.4));
+  $('tel').style.transform=`perspective(1700px) translate(${540-280+w*7}px,${66+lerp(1300,0,sp)+pu*14}px) rotateY(${lerp(-62,-9,sp)+E.inOutSine(P(t,a+.3,1.5))*17}deg) rotateX(${lerp(26,3,sp)}deg) rotateZ(${lerp(-13,0,sp)+w*1.1}deg) scale(${lerp(.98,1.02,pu)})`;
+  $('hr').innerHTML=t<H?'4:59':'5:00'; $('hr').style.transform=`scale(${t<H?1:1+.30*Math.exp(-(t-H)*5)*Math.abs(Math.cos((t-H)*9))})`; $('hr').style.color=t<H?'#fff':'#ffe14d';
+  const g=P(t,a+.35,.55); $('gl').style.background=`linear-gradient(115deg,transparent ${lerp(-40,120,g)-12}%,rgba(255,255,255,.35) ${lerp(-40,120,g)}%,transparent ${lerp(-40,120,g)+12}%)`;
+  let h='';for(let i=0;i<9;i++){const q=P(t,a+.2+i*.17,.85);if(q>0&&q<1){const e=E.outCubic(q),W=560+e*700,Hh=1030+e*700;h+=`<rect x="${540-W/2}" y="${581-Hh/2}" width="${W}" height="${Hh}" rx="${80+e*240}" fill="none" stroke="#7fb2ff" stroke-width="${12*(1-q)+2}" opacity="${.5*(1-q)}"/>`;}} $('wav').innerHTML=h;}
+/* C3 */
+function c3(t){const a=5.7667,b=6.5667; if(!vis('L3',on(t,a-1e-4,b)))return;
+  const k=E.enter(P(t,a,.36)), X=6.02, q=P(t,X,.13), hit=t>X+.13?Math.exp(-(t-X-.13)*13)*Math.cos((t-X-.13)*48):0;
+  $('dr').style.transform=`translate(${-99+lerp(620,0,k)+hit*9}px,${400+hit*7}px) scale(${1.0+.035*P(t,a,.8)})`; $('dr').style.filter=k<1?`brightness(${lerp(.4,1,k)})`:'';
+  $('dx').style.opacity=q>0?1:0; const s=lerp(2.5,.96,E.inCubic(q))+hit*.05; $('dx').style.transform=`translate(18px,${120+hit*5}px) rotate(${lerp(-34,-7,q)}deg) scale(${s})`;}
+/* paupières « à moitié endormi » */
+function lids(t){const a=7.12,b=8.26; if(!vis('lid',on(t,a,b)))return;
+  const o=kf(t,[[a,0],[7.42,.50],[7.56,.32],[7.86,.86],[8.08,.80],[8.24,0]],E.inOutSine), y=o*830, B=1920-o*560; // o = fermeture
+  $('lid').innerHTML=`<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".9" stop-color="#000"/><stop offset="1" stop-color="#1a0c08"/></linearGradient></defs><path d="M-50-50H1130V${y-150}Q540 ${y+230} -50 ${y-150}z" fill="url(#g1)" opacity=".96"/><path d="M-50 1970H1130V${B+160}Q540 ${B-190} -50 ${B+160}z" fill="#000" opacity=".96"/>`;}
+window.seek=t=>{camera(t,Z);c1(t);c2(t);c3(t);lids(t);};
+</script></body></html>

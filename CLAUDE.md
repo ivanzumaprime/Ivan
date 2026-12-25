@@ -353,3 +353,15 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - Désormais : pour parler de ses **parodies / musiques**, j'utilise son perso (`assets/perso/perso_micro.png`), pas un vinyle ni un picto.
   Animation prête : `projects/2026-12-25-noel-parodie/src/perso.py` découpe tête, main, corps et micro, et fabrique 6 ouvertures de bouche ;
   le mouvement est dans `comp.html` du même projet (fonction `c2`).
+
+### 2026-12-26 — retours sur « Noël parodie » (V2 → V4) et « Mes cadeaux de Noël » (V1 → V4)
+- Ivan a retiré tous les **décors que j'avais inventés** : le coucher de soleil à palmiers sur « GTA 6 », les deux cadeaux 3D sur fond bleu
+  (« Apple Watch / TN »), le traîneau du Père Noël devant la lune, et la composition PS5 + iPhone sur « c'est pas une Play 5 ou un iPhone ».
+- Désormais : **pas d'image fournie = facecam seule** (avec un zoom fluide). Le motion design se fait à partir des images d'Ivan
+  (calques, relief, lumière, déchirure…), pas avec un décor illustré ajouté pour combler. Si une image manque pour un mot clé
+  (ex. la boîte de GTA 6), je le signale à la livraison pour qu'il l'envoie.
+- Outils ajoutés : `projects/_commun/facecam.js` (base facecam), `tools/mkcap.py` (sous-titres depuis un texte simple),
+  `tools/detourage_isnet.py` (détourage), `tools/verif_finale.py` (contrôle avant envoi).
+- Musiques : `musique_noel_parodie.m4a` (33 s, « Un cadeau pour Noël », utilisée sur « Noël parodie », gain 0.269 après nivellement) ;
+  `musique_cadeaux_noel.m4a` (23 s, enregistrement d'écran, début muet retiré, utilisée sur « Mes cadeaux de Noël », gain 0.324).
+  Noms choisis par moi, pas encore validés par Ivan.

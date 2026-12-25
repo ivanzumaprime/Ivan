@@ -5,7 +5,7 @@
       6.90 C2 LAISSEZ UN COMMENTAIRE → mur de commentaires qui défile (cartes vierges, aucun pseudo inventé), ralentit sur
               « je choisirai », s'arrête sur UNE PERSONNE ; 9.17 son avatar s'envole et laisse place au perso d'Ivan (V2, à la place
               du disque) qui chante au micro : tête, main et bouche animées (src/perso.py), égaliseur géant derrière. S'arrête à la coupe (10.67).
-     11.40 C3 PLAY 5 → PS5 d'Ivan sur fond bleu ; 12.00 IPHONE → panneau crème en diagonale ; les deux tombent du cadre (« c'est pas »).
+     11.40 PLAY 5 / IPHONE → facecam seule (V3 : Ivan a retiré la composition PS5 + iPhone).
      Facecam : poussée « c'est Noël », poussée lente « rattraper ça », recul « comme vous me demandez », paliers de fin.
      Pas de titre, pictos sur la facecam, glitch, flou de fond, fuites de lumière, étalonnage ni musique. -->
 <html><head><meta charset="utf-8">
@@ -39,15 +39,6 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
   <svg id="snow2" class="abs" width="1080" height="1920"></svg>
 </div>
 
-<div id="L3" class="layer">
-  <div id="pA" class="abs" style="width:1080px;height:1920px;background:radial-gradient(circle at 42% 34%,#3f86ff 0,#1c4fd6 42%,#0a1d63 100%)"></div>
-  <svg id="ringA" class="abs" width="1080" height="1920"></svg>
-  <div id="pB" class="abs" style="width:1080px;height:1920px;background:radial-gradient(circle at 74% 34%,#fff8ea 0,#f1dfc2 50%,#d3b485 100%)"></div>
-  <svg id="ringB" class="abs" width="1080" height="1920"></svg>
-  <svg id="edge" class="abs" width="1080" height="1920"></svg>
-  <div id="ps" class="abs" style="width:604px;height:825px;transform-origin:50% 92%"></div>
-  <div id="ip" class="abs" style="width:490px;height:1303px;transform-origin:50% 60%"></div>
-</div>
 <script>
 const {P,lerp,clamp,kf,E,$,on}=M;
 /* ---------- facecam : tête suivie image par image, centrée ---------- */
@@ -57,7 +48,7 @@ const Z=[
   [[0,0],[0.55,0.03],[0.85,0.12],[2.6,0.14]],                    // « c'est NOËL »
   [[4.13,0],[6.45,0.10]],                                         // poussée lente « rattraper ça »
   [[6.46,0.02],[7.2,0.05]],
-  [[10.66,0],[11.6,0.05]],
+  [[10.66,0.01],[11.5,0.03],[12.63,0.09]],                          // « c'est pas une Play 5 ou un iPhone » : facecam seule (V3)
   [[12.63,0.13],[14.72,0]],                                       // recul « comme vous me demandez souvent »
   [[14.73,0],[15.5,0.02],[15.68,0.07],[16.55,0.075],[17.38,0.09],[17.55,0.18],[18.3,0.20]], // paliers puis « TENTEZ VOTRE CHANCE »
 ];
@@ -144,31 +135,7 @@ function c2(t){
   $('eq').innerHTML=h; $('snow2').innerHTML=flakes(t,34,5);
 }
 
-/* ---------- C3 : PS5 puis iPhone (images d'Ivan) ---------- */
-const prod=(src,w,h,ox,oy,iw,ih)=>`<div style="position:absolute;inset:0;overflow:hidden"><img src="${src}" style="position:absolute;left:${-ox}px;top:${-oy}px;width:${iw}px;height:${ih}px"></div><div class="sh" style="position:absolute;inset:0;-webkit-mask:url(${src}) ${-ox}px ${-oy}px/${iw}px ${ih}px no-repeat"></div>`;
-$('ps').innerHTML=prod('a/ps5.png',604,825,542,45,1672,941);
-$('ip').innerHTML=prod('a/iphone.png',490,1303,279,90,1059,1485);
-const sheen=(el,k)=>{const p=lerp(-30,130,k);el.querySelector('.sh').style.background=`linear-gradient(112deg,transparent ${p-14}%,rgba(255,255,255,.7) ${p}%,transparent ${p+14}%)`;};
-const rings=(t,t0,x,y,c)=>[0,1,2].map(i=>{const k=E.outCubic(P(t,t0+i*.07,.7));return k>0?`<circle cx="${x}" cy="${y}" r="${k*(330+i*170)}" fill="none" stroke="${c}" stroke-width="${26-7*i}" opacity="${.30-.08*i}"/>`:'';}).join('');
-function c3(t){
-  const a=11.40,b=12.6333; if(!vis('L3',on(t,a,b))) return;
-  const k=E.enter(P(t,a,.26)); $('L3').style.clipPath=k<1?`inset(0 0 ${(1-k)*100}% 0)`:'';
-  const IP=11.93, kb=E.enter(P(t,IP,.34)), out=E.inBack(1.1)(P(t,12.40,.24));
-  // PS5 : tombe avec un ressort, puis se range à gauche
-  const sp=M.spring(t-a,{zeta:.62,freq:2.5}), x=lerp(540,272,kb), sc=lerp(1.28,.82,kb), yb=lerp(1070,985,kb);
-  $('ps').style.transform=`perspective(1600px) translate(${x-302}px,${yb-759+lerp(-1300,0,sp)+out*1700}px) rotate(${lerp(-10,0,sp)-out*22}deg) rotateY(${lerp(26,-6,E.outCubic(P(t,a,.7)))}deg) scale(${sc})`;
-  $('ps').style.filter='drop-shadow(0 34px 34px rgba(3,10,50,.55))'; sheen($('ps'),P(t,a+.22,.42));
-  $('ringA').innerHTML=rings(t,a+.10,x,640,'#fff');
-  // panneau crème en diagonale
-  const top=lerp(1500,665,kb), bot=lerp(1260,425,kb);
-  const poly=`polygon(${top}px 0,1700px 0,1700px 1920px,${bot}px 1920px)`; $('pB').style.clipPath=poly; $('ringB').style.clipPath=poly;
-  $('ringB').innerHTML=rings(t,IP+.08,800,600,'#7a2436');
-  $('edge').innerHTML=`<path d="M${top} 0L${bot} 1920" stroke="#fff" stroke-width="16"/>`;
-  const si=M.spring(t-IP-.02,{zeta:.72,freq:2.5});
-  $('ip').style.transform=`perspective(1600px) translate(${lerp(1500,818,si)-245}px,${632-782+out*1800}px) rotate(${lerp(24,5,si)+out*24}deg) rotateY(${lerp(-50,0,si)}deg) scale(.72)`;
-  $('ip').style.filter='drop-shadow(0 34px 34px rgba(70,30,10,.5))'; sheen($('ip'),P(t,IP+.20,.4));
-}
-window.seek=function(t){ camera(t); c1(t); c2(t); c3(t); };
+window.seek=function(t){ camera(t); c1(t); c2(t); };
 window.setFrame=async function(src){ const n=+src.match(/(\d+)\.jpg$/)[1]-1; $('cam').src=src; const w=[$('cam').decode()];
   if(n>=70&&n<124){ $('gift').src='gift/'+String(n).padStart(4,'0')+'.jpg'; w.push($('gift').decode()); } await Promise.all(w); };
 window.ready=Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(im=>im.decode().catch(()=>{})));

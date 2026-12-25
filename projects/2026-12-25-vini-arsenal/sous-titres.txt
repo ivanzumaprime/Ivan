@@ -1,0 +1,18 @@
+0.10 VOUS ALLEZ
+0.70 NOUS / 0.92 LE SORTIR
+1.36 À CHAQUE / 1.90 MERCATO:orange
+2.46 VINÍCIUS:jaune
+2.94 À ARSENAL:bleuciel | punch end=3.61
+3.75 ARRÊTEZ
+4.43 DE RACONTER
+4.89 N'IMPORTE:violet / 5.15 QUOI:violet | punch end=5.64
+5.77 IL A / 5.99 PROLONGÉ
+6.45 AVEC NOUS:cyan
+6.79 JUSQU'EN
+7.07 2032:vert | scale=1.4 end=7.81
+7.95 IL SIGNERA
+8.45 NI / 8.79 À ARSENAL:bleuciel
+9.15 NI / 9.67 AILLEURS:rouge | end=10.24
+10.37 Y'EN A / 10.77 MARRE:rouge | punch
+11.21 DES FAUSSES / 11.51 RUMEURS:magenta
+11.73 SUR LUI
