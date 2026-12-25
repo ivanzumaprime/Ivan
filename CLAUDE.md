@@ -365,3 +365,13 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - Musiques : `musique_noel_parodie.m4a` (33 s, « Un cadeau pour Noël », utilisée sur « Noël parodie », gain 0.269 après nivellement) ;
   `musique_cadeaux_noel.m4a` (23 s, enregistrement d'écran, début muet retiré, utilisée sur « Mes cadeaux de Noël », gain 0.324).
   Noms choisis par moi, pas encore validés par Ivan.
+
+### 2026-12-26 — retours sur « Diomandé », « Gareth Bale » et « Vinícius / Arsenal » (V1 → V2)
+- **Sous-titres toujours sous le menton, jamais dessus.** La position des sous-titres ne bouge pas : c'est la facecam qui se cale.
+  Le menton est mesuré à chaque image (`tools/menton_mesure.py fr`, puis `tools/menton_lissage.py` → `mentontrack.js`) et reste à
+  y ≈ 1030–1050 px (les plus hauts sous-titres commencent à 1052), avec un zoom de base de 1,05 à 1,27 selon le rush ; les zooms d'accent
+  grandissent vers le haut, sans faire descendre le menton (`projects/_commun/facecam.js`).
+  **Contrôle avant envoi** : `tools/menton_mesure.py out subpng` ne doit signaler aucun passage en facecam.
+- **Jamais le même personnage en double dans un insert.** Quand je détoure un joueur pour le faire bouger, je le retire du fond
+  (fonction `plate` de `tools/calques_2026-12-25.py`), sinon on voit sa copie derrière. Mouvement relatif ≤ 15 px, et contrôle en taille réelle.
+- **Pas de paupières noires** (volets noirs en haut et en bas de l'écran sur « endormi ») : facecam seule.

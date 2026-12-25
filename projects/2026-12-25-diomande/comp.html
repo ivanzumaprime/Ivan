@@ -3,7 +3,7 @@
       1.30 C1 SON ACCORD AU PSG → l'image d'Ivan (Diomandé au PSG) dans le noir ; le logo néon s'allume en clignotant puis la pièce sur « PSG »
       3.93 C2 MOURINHO L'APPELLE À 5 HEURES → téléphone 3D qui vibre, Mourinho (PNG d'Ivan) en appel entrant, l'heure passe de 4:59 à 5:00 sur « 5 »
       5.75 C3 SIGNE CHEZ NOUS → l'image d'Ivan (Diomandé au Real, PSG barré) : il entre, le logo barré tombe comme un coup de tampon
-      7.25 « À MOITIÉ ENDORMI » → paupières lourdes sur la facecam ; elles s'ouvrent d'un coup sur « il sait très bien »
+      7.47 « ENDORMI » → facecam seule (V2 : Ivan a retiré les paupières noires)
       Tout le reste en facecam. Pas de titre, picto, flou de fond, étalonnage ni musique. -->
 <html><head><meta charset="utf-8">
 <style>
@@ -12,9 +12,8 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}*{
 .w{position:absolute;left:0;top:0;width:1080px;height:1920px}
 #cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
 </style>
-<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script><script src="facetrack.js"></script></head><body>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script><script src="facetrack.js"></script><script src="mentontrack.js"></script></head><body>
 <img id="cam">
-<svg id="lid" class="abs" width="1080" height="1920" style="visibility:hidden"></svg>
 <div id="L1" class="layer"><div id="psgw" class="w" style="transform-origin:586px 1540px">
   <img src="a/bg_psg.jpg" class="w" id="b1"><img src="a/bg_psg.jpg" class="w" id="neon" style="-webkit-mask:radial-gradient(circle at 243px 501px,#000 236px,transparent 330px)">
   <div id="pl1" class="abs" style="width:1080px;height:1441px;top:140px;transform-origin:566px 1400px"><img src="a/d_psg.png" style="width:1080px;height:1441px"></div></div></div>
@@ -54,9 +53,5 @@ function c3(t){const a=5.7667,b=6.5667; if(!vis('L3',on(t,a-1e-4,b)))return;
   const k=E.enter(P(t,a,.36)), X=6.02, q=P(t,X,.13), hit=t>X+.13?Math.exp(-(t-X-.13)*13)*Math.cos((t-X-.13)*48):0;
   $('dr').style.transform=`translate(${-99+lerp(620,0,k)+hit*9}px,${400+hit*7}px) scale(${1.0+.035*P(t,a,.8)})`; $('dr').style.filter=k<1?`brightness(${lerp(.4,1,k)})`:'';
   $('dx').style.opacity=q>0?1:0; const s=lerp(2.5,.96,E.inCubic(q))+hit*.05; $('dx').style.transform=`translate(18px,${120+hit*5}px) rotate(${lerp(-34,-7,q)}deg) scale(${s})`;}
-/* paupières « à moitié endormi » */
-function lids(t){const a=7.12,b=8.26; if(!vis('lid',on(t,a,b)))return;
-  const o=kf(t,[[a,0],[7.42,.50],[7.56,.32],[7.86,.86],[8.08,.80],[8.24,0]],E.inOutSine), y=o*830, B=1920-o*560; // o = fermeture
-  $('lid').innerHTML=`<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".9" stop-color="#000"/><stop offset="1" stop-color="#1a0c08"/></linearGradient></defs><path d="M-50-50H1130V${y-150}Q540 ${y+230} -50 ${y-150}z" fill="url(#g1)" opacity=".96"/><path d="M-50 1970H1130V${B+160}Q540 ${B-190} -50 ${B+160}z" fill="#000" opacity=".96"/>`;}
-window.seek=t=>{camera(t,Z);c1(t);c2(t);c3(t);lids(t);};
+window.seek=t=>{camera(t,Z);c1(t);c2(t);c3(t);};
 </script></body></html>

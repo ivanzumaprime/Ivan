@@ -6,11 +6,15 @@ def poly(sh,pts,blur=3):
 mul=lambda a,b:(a.astype('uint16')*b//255).astype('uint8')
 def er(a,n=1):return cv2.GaussianBlur(cv2.erode(a,np.ones((3,3)),iterations=n),(3,3),0)
 W=lambda p,i:cv2.imwrite(R+p,i,[1,95] if p.endswith('jpg') else [])
+def plate(im,a,d=31,s=.5):  # fond net sans le personnage : on comble sa silhouette (élargie) avec le décor voisin
+  h,w=im.shape[:2];z=(int(w*s),int(h*s));m=cv2.dilate((a>12).astype('uint8'),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(d,d)))
+  v=cv2.inpaint(cv2.resize(im,z,interpolation=cv2.INTER_AREA),(cv2.resize(m*255,z)>0).astype('uint8'),7,cv2.INPAINT_TELEA);v=cv2.resize(v,(w,h),interpolation=cv2.INTER_CUBIC)
+  k=cv2.GaussianBlur((m*255).astype('float32'),(5,5),0)[...,None]/255;return (im*(1-k)+v*k).clip(0,255).astype('uint8')
 # --- Diomandé PSG
 im=cv2.imread(R+'diomande/a/diomande_psg.jpg');a=al('diomande_psg')
 keep=255-poly(a.shape,[(0,0),(545,0),(545,335),(470,385),(420,470),(396,560),(396,640),(0,640)]);
 keep[:,:368]=0;W('diomande/a/d_psg.png',np.dstack([im,er(mul(a,keep),1)]))
-b=cv2.resize(im[22:],(1080,round((im.shape[0]-22)*1080/1179)),interpolation=cv2.INTER_AREA);top=160;n=1920-top-b.shape[0]
+b=cv2.resize(plate(im,mul(a,keep))[22:],(1080,round((im.shape[0]-22)*1080/1179)),interpolation=cv2.INTER_AREA);top=160;n=1920-top-b.shape[0]
 o=np.zeros((1920,1080,3),'float32');o[top:top+b.shape[0]]=b;o[:top]=cv2.GaussianBlur(b[2:12].mean(0)[None].astype('float32'),(9,1),0)
 g=cv2.resize(cv2.GaussianBlur(b[-14:-2],(61,1),0),(1080,n)).astype('float32');o[-n:]=g*np.linspace(1,.3,n)[:,None,None];rng=np.random.default_rng(1);o[-n:]+=cv2.GaussianBlur(rng.normal(0,9,(n,1080)).astype('float32'),(3,3),0)[...,None]
 W('diomande/a/bg_psg.jpg',o.clip(0,255).astype('uint8'))
@@ -24,6 +28,7 @@ rob=ROB;hd=cv2.dilate((mul(a,rob)>20).astype('uint8'),np.ones((21,21)));hd[930:]
 W('bale-retraite/a/rob.png',np.dstack([im,er(mul(a,rob))]))
 bal=poly(a.shape,[(262,520),(312,520),(318,590),(400,640),(620,720),(730,640),(750,560),(920,560),(925,650),(900,800),(945,820),(940,890),(880,890),(700,925),(580,900),(520,850),(430,760),(262,660)])
 bal=mul(bal,255-bm);W('bale-retraite/a/bale.png',np.dstack([np.where((bm>0)[...,None],nb,im),er(mul(a,bal))]))
+nb=plate(nb,mul(a,bal),27)
 T,B=330,1920-330-h
 up=np.roll(im[20:20+T],430,1).astype('float32')*np.linspace(.12,.95,T)[:,None,None]
 f=60;patch=im[1330:1440,520:820].astype('float32');gr=np.zeros((B+f,w+300,3),'float32');wt=np.zeros((B+f,w+300,1),'float32')
@@ -62,15 +67,25 @@ nm=np.zeros((h,w),'uint8');nm[1262:1380,365:885]=np.clip((lum[1262:1380,365:885]
 base=im.astype('float32');hh=cv2.dilate((hole>0).astype('uint8'),np.ones((27,27)));sm=cv2.resize(im,None,fx=.25,fy=.25);v=cv2.inpaint(sm,cv2.resize(hh,(sm.shape[1],sm.shape[0]),interpolation=0),7,cv2.INPAINT_TELEA);v=cv2.resize(cv2.GaussianBlur(v,(9,9),0),(w,h),interpolation=cv2.INTER_CUBIC)
 hs=cv2.GaussianBlur((hh*255).astype('float32'),(31,31),0)[...,None]/255;base=np.where(hh[...,None]>0,v,base)
 fd=np.interp(np.arange(h),[960,1180],[1,0])[:,None,None];base=base*fd
-O=np.vstack([base,np.zeros((520,w,3),'float32')]);W('vini-arsenal/a/bg_ars.jpg',O.clip(0,255).astype('uint8'))
 k=255-poly(a.shape,[(0,0),(428,0),(432,220),(480,330),(500,430),(380,500),(270,570),(0,640)])
 k=mul(k,255-poly(a.shape,[(716,0),(1179,0),(1179,570),(960,560),(860,480),(738,425),(715,330)]))
-W('vini-arsenal/a/v_ars.png',np.dstack([base.clip(0,255).astype('uint8'),er((mul(a,k)*np.interp(np.arange(h),[860,960],[1,0])[:,None]).astype('uint8'))]))
+A=mul(a,k);A[985:]=0
+A=np.vstack([A,np.zeros((520,w),'uint8')]);low=np.interp(np.arange(h+520),[850,985],[1,0])[:,None]
+# bas du corps : même silhouette que l'affiche d'origine, fondue dans le noir (une seule fois, dans la découpe)
+src=np.vstack([base,np.zeros((520,w,3),'float32')])
+W('vini-arsenal/a/v_ars.png',np.dstack([src.clip(0,255).astype('uint8'),(er(A)*low).astype('uint8')]))
+bg=plate(im,mul(a,k)).astype('float32');fb=np.interp(np.arange(h),[800,1010],[1,0])[:,None,None]
+W('vini-arsenal/a/bg_ars.jpg',np.vstack([bg*fb,np.zeros((520,w,3),'float32')]).clip(0,255).astype('uint8'))
 # --- Vini 2032
 im=cv2.imread(R+'vini-arsenal/a/vini_2032.jpg');a=al('vini_2032');h,w=im.shape[:2];E=680
 j=poly(a.shape,[(700,505),(950,485),(1085,520),(1095,600),(1150,900),(1112,945),(1112,1304),(545,1304),(545,960),(500,960),(400,890),(450,700),(490,600),(560,545)])
-A=np.maximum(np.where(a>200,255,a),j)
-def ext(x):
-  z=x[-46:-26].astype('float32').mean(0)[None].repeat(E,0);x=x.copy().astype('float32');q=np.linspace(0,1,50)[:,None,None];x[-50:]=x[-50:]*(1-q)+z[:50]*q;return np.concatenate([x.astype('float32'),z],0)
-O=ext(im);O[h:]=cv2.GaussianBlur(O[h:],(41,1),0);yy=np.arange(h+E);O*=np.interp(yy,[1130,1300,1500,1760],[1,.72,.30,.08])[:,None,None];W('vini-arsenal/a/bg_32.jpg',O.clip(0,255).astype('uint8'))
-AA=ext(np.dstack([A]*3))[...,0].clip(0,255).astype('uint8');W('vini-arsenal/a/v_32.png',np.dstack([O.clip(0,255).astype('uint8'),er(AA)]))
+ep=poly(a.shape,[(480,385),(600,434),(662,466),(700,508),(560,560),(480,480)]);ma=poly(a.shape,[(1085,515),(1110,488),(1179,500),(1179,925),(1138,952),(1108,900)])
+A=np.maximum(np.maximum(np.where(a>200,255,a),j),np.maximum(ep,ma))
+def ext(x,blur):
+  x=x.astype('float32');z=x[-14:-4].mean(0)[None].repeat(E+4,0);x=np.concatenate([x[:-4],z],0)
+  if blur:
+    v=cv2.GaussianBlur(x,(61,1),0);k=np.interp(np.arange(h+E),[h-4,h+160],[0,1])[:,None,None];x=x*(1-k)+v*k
+  return x
+fade=np.interp(np.arange(h+E),[1130,1300,1500,1760],[1,.72,.30,.08])[:,None,None]
+W('vini-arsenal/a/bg_32.jpg',(ext(plate(im,A,35),True)*fade).clip(0,255).astype('uint8'))
+AA=ext(np.dstack([A]*3),False)[...,0].clip(0,255).astype('uint8');W('vini-arsenal/a/v_32.png',np.dstack([(ext(im,True)*fade).clip(0,255).astype('uint8'),er(AA)]))

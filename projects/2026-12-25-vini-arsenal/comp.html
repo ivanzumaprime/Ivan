@@ -11,23 +11,23 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}*{
 .w{position:absolute;left:0;top:0;width:1080px;height:1920px}
 #cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
 </style>
-<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script><script src="facetrack.js"></script></head><body>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script><script src="facetrack.js"></script><script src="mentontrack.js"></script></head><body>
 <img id="cam">
-<div id="L2" class="layer"><div id="v2" class="abs" style="width:1179px;height:1984px;transform-origin:900px 900px"><img src="a/bg_32.jpg" id="t32" class="abs" style="transform-origin:700px 300px"><img src="a/v_32.png" id="p32" class="abs" style="transform-origin:830px 1100px"></div></div>
+<div id="L2" class="layer"><div id="v2" class="abs" style="width:1179px;height:1984px;transform-origin:900px 0"><img src="a/bg_32.jpg" id="t32" class="abs" style="transform-origin:700px 0"><img src="a/v_32.png" id="p32" class="abs" style="transform-origin:760px 0"></div></div>
 <div id="A" class="layer"></div><div id="B" class="layer"></div>
 <script src="../_commun/facecam.js"></script><script>
 const Z=[[[0,0],[1.3,.05],[1.9,.08]],[[3.63,.16],[4.4,.13],[4.8,.14],[5.1,.24],[5.67,.25]],[[5.66,0],[6.1,.03]],
   [[7.83,.0],[8.3,.02],[8.55,.10],[9.1,.11],[9.45,.12],[9.7,.21],[10.27,.22]],[[10.26,.18],[10.7,.16],[11.1,.05],[12.2,.11]]];
 /* C1 : affiche en calques, dessinée deux fois pour la déchirure */
-const poster=i=>`<div class="w" id="po${i}" style="transform-origin:540px 960px;background:#000"><div class="w" id="pz${i}" style="transform-origin:540px 620px">
-  <img src="a/bg_ars.jpg" class="abs" id="pb${i}" style="left:-97px;width:1273px;transform-origin:637px 400px"><img src="a/v_ars.png" class="abs" id="pv${i}" style="left:-97px;width:1273px;transform-origin:640px 1100px"></div>
+const poster=i=>`<div class="w" id="po${i}" style="transform-origin:540px 0;background:#000"><div class="w" id="pz${i}" style="transform-origin:540px 0">
+  <img src="a/bg_ars.jpg" class="abs" id="pb${i}" style="left:-97px;width:1273px;transform-origin:637px 0"><img src="a/v_ars.png" class="abs" id="pv${i}" style="left:-97px;width:1273px;transform-origin:640px 0"></div>
   <img src="a/t_real.png" class="abs" id="tr${i}" style="width:276px;transform-origin:50% 50%"><img src="a/t_fl.png" class="abs" id="tf${i}" style="width:120px;transform-origin:50% 50%"><img src="a/t_ars.png" class="abs" id="ta${i}" style="width:276px;transform-origin:50% 50%"><img src="a/t_nom.png" class="abs" id="tn${i}" style="width:520px;transform-origin:50% 50%"></div>`;
 $('A').innerHTML=poster(0);$('B').innerHTML=poster(1)+`<svg id="edge" class="abs" width="1080" height="1920"></svg>`;
 const J=(()=>{const r=M.rng(5);return Array.from({length:41},(_,i)=>[i*27,900+(r()-.5)*70+Math.sin(i*.45)*46-(i-20)*9]);})();
 function c1(t){const a=1.8667,cut=3.6333,b=cut+.42, d=on(t,a-1e-4,b); vis('A',d);const two=t>=cut-.10;vis('B',d&&two);if(!d)return;
   const e=E.enter(P(t,a,.30)), z=1+.05*E.inOutSine(P(t,a,2)), par=E.inOutSine(P(t,a,1.8));
   const pop=(t0,o)=>{const s=M.spring(t-t0,o||{zeta:.5,freq:2.6});return t<t0?0:s;};
-  for(const i of [0,1]){ $('pz'+i).style.transform=`scale(${z})`; $('pb'+i).style.transform=`translateX(${lerp(14,-14,par)}px) scale(1.03)`; $('pv'+i).style.transform=`translate(${lerp(-16,12,par)}px,${lerp(60,0,E.enter(P(t,a,.6)))}px) scale(1.045)`;
+  for(const i of [0,1]){ $('pz'+i).style.transform=`scale(${z})`; $('pb'+i).style.transform=`translateX(${lerp(7,-7,par)}px) scale(1.03)`; $('pv'+i).style.transform=`translateX(${lerp(-7,7,par)}px) scale(${1.04+.012*par})`;
     const r=pop(2.10),f=pop(2.52),s=pop(3.02,{zeta:.42,freq:2.8});
     $('tr'+i).style.transform=`translate(150px,1286px) scale(${Math.max(0,r)}) rotate(${(1-r)*-20}deg)`; $('ta'+i).style.transform=`translate(654px,1286px) scale(${Math.max(0,s)}) rotate(${(1-s)*24}deg)`;
     $('tf'+i).style.transform=`translate(${480-90*(1-E.enter(P(t,2.52,.3)))+8*Math.sin(t*12)*(t<3.02?1:0)}px,1364px) scale(${t<2.52?0:1})`; $('tf'+i).style.opacity=P(t,2.52,.12);
@@ -43,7 +43,7 @@ function c1(t){const a=1.8667,cut=3.6333,b=cut+.42, d=on(t,a-1e-4,b); vis('A',d)
 function c2(t){const a=5.9667,b=7.8333; if(!vis('L2',on(t,a-1e-4,b)))return;
   const e=E.enter(P(t,a,.30)); $('L2').style.clipPath=e<1?`inset(0 ${(1-e)*100}% 0 0)`:'';
   const H=7.05, h=M.spring(t-H,{zeta:.5,freq:2.2}), par=E.inOutSine(P(t,a,1.9));
-  $('v2').style.transform=`translate(-68px,0) scale(${1.0+.008*P(t,a,1.1)+.020*h})`; $('t32').style.transform=`translateX(${lerp(20,-12,par)}px) scale(1.05)`;
-  $('p32').style.transform=`translate(${lerp(-10,6,par)}px,${lerp(120,0,E.enter(P(t,a,.55)))}px) scale(${1.0+.010*h})`;}
+  $('v2').style.transform=`translate(-68px,0) scale(${.985+.008*P(t,a,1.1)+.016*h})`; $('t32').style.transform=`translateX(${lerp(8,-6,par)}px) scale(1.03)`;
+  $('p32').style.transform=`translateX(${lerp(-5,5,par)}px) scale(${1.025+.012*h})`;}
 window.seek=t=>{camera(t,Z);c1(t);c2(t);};
 </script></body></html>
