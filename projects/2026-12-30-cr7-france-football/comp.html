@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- 2026-12-30 — « Cristiano président de France Football » (16,73 s, 4 prises)
+      2.80 C1 DEVIENNE PRÉSIDENT DE FRANCE FOOTBALL → image d'Ivan : la caméra part du Ballon d'or posé sur le bureau et recule jusqu'à découvrir
+              Cristiano dans son fauteuil sur « président » ; reflet qui balaie le trophée sur « Football »
+      8.00 C2 MBAPPÉ DEVAIT REMPORTER LE BO → (V2 : nouvelle photo d'Ivan, nœud papillon) ouverture en cercle, les flashs de la photo crépitent, le trophée brille sur « BO »
+      Yamal et Kane : pas d'image fournie → facecam. Pas de titre, décor inventé, flou de fond, étalonnage ni musique. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}.layer{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.w{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script><script src="facetrack.js"></script><script src="mentontrack.js"></script></head><body>
+<img id="cam">
+<div id="L1" class="layer"><div id="cw" class="w" style="transform-origin:0 0"><img src="a/c_fond.jpg" id="cf" class="w" style="transform-origin:500px 520px"><div id="ct" class="w" style="transform-origin:936px 1250px"><img src="a/c_troph.png" class="w"><div id="csh" class="w" style="-webkit-mask:radial-gradient(circle at 936px 926px,#000 122px,transparent 127px);mix-blend-mode:screen"></div></div></div></div>
+<div id="L2" class="layer" style="background:#000"><div id="mw" class="w" style="transform-origin:540px 0"><img src="a/n_fond.jpg" id="mr" class="w" style="transform-origin:540px 0"><svg id="tip" class="abs" width="1080" height="1920" style="mix-blend-mode:screen"></svg><img src="a/n_joueur.png" id="mj" class="w" style="transform-origin:540px 0"><svg id="gl" class="abs" width="1080" height="1920" style="mix-blend-mode:screen"></svg></div></div>
+<script src="../_commun/facecam.js"></script><script>
+const Z=[[[0,.02],[.45,.02],[1.0,.09],[2.8,.12]],
+  [[4.5666,0],[6.2,.03],[6.72,.04],[6.98,.15],[7.41,.16]],
+  [[7.4,0],[8.05,.03]],[[9.7,.03],[10.35,.04],[10.75,.12],[11.84,.14]],
+  [[11.83,.0],[13.8,.04],[14.2,.05],[15.5,.15],[15.72,.15],[15.92,.05],[16.75,.08]]];
+/* C1 : du trophée au président */
+function c1(t){const a=2.80,b=4.5667; if(!vis('L1',on(t,a-1e-4,b)))return;
+  const k=E.inOutCubic(P(t,a-.12,.80)), s=lerp(2.0,1.03,k)-.028*E.outCubic(P(t,a+.68,1.0)), e=E.enter(P(t,a,.24));
+  const fx=lerp(936,540,k), fy=lerp(930,960,k), X=lerp(540,540,k), Y=lerp(860,960,k);
+  const tx=clamp(X-fx*s,1080-1080*s,0), ty=clamp(Y-fy*s,1920-1920*s,0);
+  $('cw').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+  $('ct').style.transform=`translate(${lerp(8,0,k)}px,0) scale(${lerp(1.06,1.012,E.outCubic(P(t,a,1.6)))})`;
+  const q=P(t,3.92,.5),x=lerp(-20,120,q); $('csh').style.background=q>0&&q<1?`linear-gradient(112deg,transparent ${x-14}%,rgba(255,240,190,.75) ${x}%,transparent ${x+14}%)`:'';
+  $('L1').style.clipPath=e<1?`inset(0 0 0 ${(1-e)*100}%)`:'';}
+/* C2 : Mbappé et son Ballon d'or, les flashs des photographes de la photo crépitent, puis le trophée brille sur « BO » */
+const star=(x,y,r,o)=>`<path transform="translate(${x} ${y})" d="M0 ${-r}Q${r*.045} ${-r*.045} ${r} 0Q${r*.045} ${r*.045} 0 ${r}Q${-r*.045} ${r*.045} ${-r} 0Q${-r*.045} ${-r*.045} 0 ${-r}z" fill="#fff3c8" opacity="${o}"/><circle cx="${x}" cy="${y}" r="${r*.13}" fill="#fff" opacity="${o}"/>`;
+const FL=[[8.22,1066,581,300],[8.40,155,1405,230],[8.62,1066,581,220],[8.78,155,1405,260],[9.02,1066,581,320]];
+function c2(t){const a=8.0,b=9.8; if(!vis('L2',on(t,a-1e-4,b)))return;
+  const e=E.enter(P(t,a-.05,.36)), p=E.inOutSine(P(t,a,1.8)); $('L2').style.clipPath=e<1?`circle(${lerp(60,1520,e)}px at 540px 700px)`:'';
+  $('mw').style.transform=`scale(${1+.03*p})`; $('mr').style.transform=`translateX(${lerp(5,-5,p)}px) scale(1.015)`; $('mj').style.transform=`translateX(${lerp(-5,5,p)}px) scale(${1.014+.008*p})`;
+  let h='<defs><radialGradient id="gt"><stop offset="0" stop-color="#fff"/><stop offset=".16" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient></defs>';
+  for(const [t0,x,y,r] of FL){const u=t-t0;if(u>=0&&u<.24)h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gt)" opacity="${Math.exp(-u*13)}"/>`;} $('tip').innerHTML=h;
+  let s='';for(const [t0,x,y,r] of [[9.06,265,795,66],[9.16,325,898,84],[9.30,397,902,54]]){const q=P(t,t0,.5);if(q>0&&q<1)s+=star(x,y,r*Math.sin(q*Math.PI),Math.sin(q*Math.PI));} $('gl').innerHTML=s;}
+window.seek=t=>{camera(t,Z);c1(t);c2(t);};
+</script></body></html>

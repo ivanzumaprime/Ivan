@@ -375,3 +375,14 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Jamais le même personnage en double dans un insert.** Quand je détoure un joueur pour le faire bouger, je le retire du fond
   (fonction `plate` de `tools/calques_2026-12-25.py`), sinon on voit sa copie derrière. Mouvement relatif ≤ 15 px, et contrôle en taille réelle.
 - **Pas de paupières noires** (volets noirs en haut et en bas de l'écran sur « endormi ») : facecam seule.
+
+### 2026-12-30 — retours sur « Vendez-nous Lamine Yamal » (V1 → V2) — images en entier et centrées
+- **Inserts : image entière et centrée dans l'écran**, jamais calée en haut avec une grande zone noire vide en bas (Ivan l'a refusé sur
+  l'affiche « HERE WE GO » et sur les cinq scores du Barça). Quand l'image n'est pas au format 9:16, je prolonge son **propre décor** en haut
+  et en bas (`tools/calques_lib.py` : `ext`, modes `row` et `copy`), sans flou de fond, sans miroir et sans bande noire. Remplace l'habitude
+  « image en haut + fondu au noir » des vidéos du 2026-12-25.
+- Si un texte de l'image tombe sur les sous-titres, je descends l'image ou je déplace seulement cet élément (cartes de score remontées), jamais les sous-titres.
+- « Cristiano président de France Football » : Ivan a remplacé la photo de Mbappé (nouvelle photo : nœud papillon).
+- Musiques choisies par moi quand Ivan dit « mets des musiques » : Mbappé–Cristiano (Cristiano), Barça–City (Yamal), Sujet ton énerver (Pitarch),
+  Lacrimosa (Messi), Epic musique (Espagne). À confirmer par Ivan.
+- Outils : `tools/calques_lib.py` (détourage plein, fond sans le personnage, prolongement du décor), `tools/rendu_complet.sh` (rendu + assemblage + contrôles).

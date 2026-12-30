@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- 2026-12-30 — « Vendez-nous Lamine Yamal » (13,63 s, 4 prises)
+      1.80 C1 NOUS VENDRE LAMINE YAMAL → affiche d'Ivan en calques : Yamal en relief devant l'écusson, HERE / WE / GO tombent un par un sous les sous-titres
+      7.27 C2 GAGNÉ VOS 5 MATCHS → image d'Ivan : les cinq cartes de score s'allument une par une à leur place d'origine
+      Adeyemi / entraînement : pas d'image → facecam. Pas de titre, décor inventé, flou de fond, étalonnage ni musique. -->
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}.layer{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.w{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script><script src="facetrack.js"></script><script src="mentontrack.js"></script></head><body>
+<img id="cam">
+<div id="L1" class="layer" style="background:#000"><div id="yw" class="w" style="transform-origin:540px 960px"><img src="a/y_fond.jpg" id="yf" class="w" style="transform-origin:540px 960px"><img src="a/y_joueur.png" id="yj" class="w" style="transform-origin:560px 900px"></div>
+  <img src="a/t_here.png" id="w0" class="abs" style="transform-origin:285px 102px"><img src="a/t_we.png" id="w1" class="abs" style="transform-origin:640px 102px"><img src="a/t_go.png" id="w2" class="abs" style="transform-origin:880px 102px"></div>
+<div id="L2" class="layer" style="background:#000"><div id="bw" class="w" style="transform-origin:760px 960px"><img src="a/b_fond.jpg" class="w"><div id="cards"></div></div></div>
+<script src="../_commun/facecam.js"></script><script>
+const Z=[[[0,0],[1.1,.05],[1.82,.08]],
+  [[3.0666,.02],[4.4,.05],[4.62,.06],[4.84,.17],[5.61,.18]],[[5.6,0],[7.3,.07]],
+  [[9.3666,0],[11.1,.04],[11.45,.05],[11.7,.12],[12.2,.12],[12.45,.04],[12.85,.05],[13.1,.17],[13.7,.19]]];
+/* C1 : HERE WE GO */
+const W=[[2.06,-14],[2.32,10],[2.62,-10]];
+function c1(t){const a=1.80,b=3.0667; if(!vis('L1',on(t,a-1e-4,b)))return;
+  const e=E.enter(P(t,a,.30)), p=E.inOutSine(P(t,a,1.25)); let hit=0;
+  W.forEach(([t0,r],i)=>{const q=P(t,t0,.13),s=q<1?lerp(2.3,1,E.inCubic(q)):1+.05*Math.exp(-(t-t0-.13)*11)*Math.cos((t-t0-.13)*40);$('w'+i).style.opacity=t<t0?0:clamp(q*2.5);$('w'+i).style.transform=`translate(0,1398px) rotate(${q<1?r*(1-q):0}deg) scale(${s})`; if(q>=1)hit+=Math.exp(-(t-t0-.13)*14)*Math.sin((t-t0-.13)*55);});
+  $('yw').style.transform=`translateY(${hit*7}px) scale(${1.012+.02*p+.006*Math.abs(hit)})`;
+  $('yf').style.transform=`translateX(${lerp(4,-4,p)}px) scale(1.012)`; $('yf').style.filter=`brightness(${1+.22*Math.abs(hit)})`; $('yj').style.transform=`translateX(${lerp(-4,4,p)}px) scale(1.022)`;
+  const x=lerp(1500,-420,e); $('L1').style.clipPath=e<1?`polygon(${x+380}px 0,1080px 0,1080px 1920px,${x}px 1920px)`:'';}
+/* C2 : cinq victoires */
+const OFF=-70,Y=[479,598,716,833,951].map(v=>v+OFF),T=[7.60,7.78,7.96,8.14,8.32];
+$('cards').innerHTML=Y.map((y,i)=>`<img src="a/s${i}.png" id="s${i}" class="abs" style="transform-origin:173px 60px">`).join('');
+window.ready=Promise.all([window.ready,...[...document.images].filter(i=>i.getAttribute('src')).map(im=>im.decode().catch(()=>{}))]);
+function c2(t){const a=7.2667,b=9.3667; if(!vis('L2',on(t,a-1e-4,b)))return;
+  const e=E.enter(P(t,a,.28)); $('L2').style.clipPath=e<1?`inset(0 ${(1-e)*100}% 0 0)`:'';
+  $('bw').style.transform=`scale(${1+.014*E.inOutSine(P(t,a,2.1))})`;
+  T.forEach((t0,i)=>{const s=M.spring(t-t0,{zeta:.58,freq:3.2}),q=P(t,t0,.4);$('s'+i).style.opacity=t<t0?0:1;$('s'+i).style.transform=`translate(${722+(1-s)*150}px,${Y[i]}px) scale(${lerp(.7,1,s)})`;$('s'+i).style.filter=q<1?`brightness(${1+1.1*(1-E.outCubic(q))})`:'';});}
+window.seek=t=>{camera(t,Z);c1(t);c2(t);};
+</script></body></html>
