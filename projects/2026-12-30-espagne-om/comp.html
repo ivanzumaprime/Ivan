@@ -33,5 +33,7 @@ function c2(t){const a=25.4667,b=27.3334; if(!vis('L2',on(t,a-1e-4,b)))return;
   const k=E.inOutCubic(P(t,a-.05,.95)), z=lerp(1.5,1,k)+.018*E.outCubic(P(t,a+.9,1)), fx=lerp(520,540,k), fy=lerp(400,960,k); $('mw').style.transform=`translate(${clamp(540-fx*z,1080-1080*z,0)}px,${clamp(lerp(700,960,k)-fy*z,1920-1920*z,0)}px) scale(${z})`;
   $('md').style.transform=`scale(${1.012+.012*k})`; $('mf').style.transform=`scale(1.01)`;
   const s=M.spring(t-26.28,{zeta:.45,freq:2.8}); $('ml').style.opacity=t<26.28?0:1; $('ml').style.transform=`rotate(${(1-s)*-25}deg) scale(${Math.max(0,s)})`; $('cf2').innerHTML=conf(t,a-3,.95);}
-window.seek=t=>{camera(t,Z);c1(t);c2(t);};
+/* V2 : blanc de 0,5 s retiré avant « T'acceptes ou pas » ; les repères de ce fichier (et facetrack/mentontrack) restent ceux de la V1 */
+const TC=5.3333,DT=0.5;
+window.seek=t=>{if(t>=TC-1e-4)t+=DT; camera(t,Z);c1(t);c2(t);};
 </script></body></html>

@@ -386,3 +386,9 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - Musiques choisies par moi quand Ivan dit « mets des musiques » : Mbappé–Cristiano (Cristiano), Barça–City (Yamal), Sujet ton énerver (Pitarch),
   Lacrimosa (Messi), Epic musique (Espagne). À confirmer par Ivan.
 - Outils : `tools/calques_lib.py` (détourage plein, fond sans le personnage, prolongement du décor), `tools/rendu_complet.sh` (rendu + assemblage + contrôles).
+
+### 2026-12-30 — retours sur « Coupe du monde contre 2e division » (V1 → V2) — blanc entre deux prises
+- Ivan a repéré un **blanc de 0,75 s** entre « deuxième division » et « T'acceptes ou pas » : une respiration avait prolongé la fin de la prise,
+  et mon contrôle ne l'a pas vu parce que la musique masquait le silence.
+- Désormais : la fin d'une prise se cale sur la **dernière voix réelle**, pas sur un souffle, et je contrôle les blancs sur la **voix seule**,
+  avant la musique (`tools/verif_blancs.py`). Un blanc « COUPE » de plus de 0,40 s est resserré avant l'envoi.
