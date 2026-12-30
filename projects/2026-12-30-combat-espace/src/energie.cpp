@@ -56,17 +56,34 @@ static float cassure(V2 p) { return ovale(p, V2(265, 880), 215, 195); } // 1 sur
 // ── courant qui étire les flammes : vers l'extérieur, à rebours de la spirale ──
 static V2 courant(V2 p, float g) { V2 d = p - C0; float r = std::max(30.f, len(d)); V2 u = d * (1 / r), t(u.y, -u.x); float a = (fbm2(p * .0065f + V2(g, g * 1.7f), 3) - .5f) * 2.4f; V2 f = norm(u * .78f + t * .52f); float c = std::cos(a), s = std::sin(a); return V2(f.x * c - f.y * s, f.x * s + f.y * c); }
 
+// lissage gaussien d'un champ (sigma en pixels)
+static void lisserChamp(std::vector<float> &a, float sig) {
+  int R = std::max(1, (int)std::ceil(sig * 2.6f)); std::vector<float> k(R + 1), t(a.size()); float som = 0; for (int i = 0; i <= R; i++) { k[i] = std::exp(-.5f * i * i / (sig * sig)); som += i ? 2 * k[i] : k[i]; } for (float &c : k) c /= som;
+#pragma omp parallel for
+  for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { const float *l = &a[(size_t)y * W]; float s = k[0] * l[x]; for (int i = 1; i <= R; i++) s += k[i] * (l[std::max(0, x - i)] + l[std::min(W - 1, x + i)]); t[(size_t)y * W + x] = s; }
+#pragma omp parallel for
+  for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { float s = k[0] * t[(size_t)y * W + x]; for (int i = 1; i <= R; i++) s += k[i] * (t[(size_t)std::max(0, y - i) * W + x] + t[(size_t)std::min(H - 1, y + i) * W + x]); a[(size_t)y * W + x] = s; }
+}
+
 // aura : on remonte le courant jusqu'à la silhouette ; la distance parcourue, comparée à la longueur de la langue
 // partie de ce point de la silhouette, donne la place dans la flamme → langues effilées à bords nets
 static void aura(Couche &L, const Champ &S, const Feu &K, float g, float Lbase, float force) {
-  partout([&](V2 pc, int x, int y) {
-    float dc = S.lire(pc); if (dc > 420 || dc < -6) return; float a1 = 0, a2 = 0, a3 = 0; float *o = L.at(x, y); float calme = 1 - visage(pc);
-    for (int sj = 0; sj < 2; sj++) for (int si = 0; si < 2; si++) { // 4 échantillons par pixel : bords propres
-      V2 p = pc + V2(si - .5f, sj - .5f) * (.5f / ECH); float d0 = S.lire(p); if (d0 < 1.6f) { V2 gr(S.lire(p + V2(1.5f, 0)) - S.lire(p - V2(1.5f, 0)), S.lire(p + V2(0, 1.5f)) - S.lire(p - V2(0, 1.5f))); float gl = len(gr); if (gl > 1e-3f) p = p + gr * ((1.6f - d0) / gl), d0 = S.lire(p); } float r = len(p - C0), prox = std::exp(-r / 240.f); V2 q = p; float s = 0, d = d0; bool ok = false; for (int i = 0; i < 60 && !ok && s < 460; i++) { float pas = clampf(d * .7f, 2.f, 24.f); q = q - courant(q, g) * pas; s += pas; d = S.lire(q); if (d < .5f) ok = true; } if (!ok) continue;
-      float n1 = bruit2(q * .050f + V2(g * 3, 1)), n2 = bruit2(q * .017f + V2(g, 8)); float lg = Lbase * (.10f + 2.85f * std::pow(n1 * .62f + n2 * .38f, 2.6f)) * (1 + .6f * prox) * (1 - .62f * std::max(hautLune(p), cassure(p))); float n = fbm2(V2(q.x * .045f + s * .004f, q.y * .045f - s * .007f) + V2(g, 9), 3) - .5f; float v = 1 - s / std::max(8.f, lg) + n * .42f * sat(s / 40.f); if (v <= 0) continue;
-      float w = .012f / std::max(.4f, ECH); a1 += sstep(.06f - w, .06f + w, v) * (1 - .45f * sat(s / 260.f)); a2 += sstep(.38f - w, .38f + w, v); a3 += sstep(.80f - w, .80f + w, v) * sstep(9.f, 6.f, d0 + 16 * n);
-    }
-    plus(o, K.corps * (.035f * std::exp(-std::max(0.f, dc) / 34.f) * force * calme)); float f = .25f * force * calme; sur(o, K.fond, a1 * .50f * f); sur(o, K.corps, a2 * .74f * f); sur(o, K.vif * .85f, a3 * .88f * f);
+  const size_t N = (size_t)W * H; std::vector<float> place(N, -.25f), bord(N, 40.f), fondu(N, .55f); // place dans la flamme ; distance bruitée à la silhouette ; fondu vers la pointe
+  partout([&](V2 p, int x, int y) {
+    float d0 = S.lire(p); if (d0 > 420 || d0 < -6) return;
+    if (d0 < 1.6f) { V2 gr(S.lire(p + V2(1.5f, 0)) - S.lire(p - V2(1.5f, 0)), S.lire(p + V2(0, 1.5f)) - S.lire(p - V2(0, 1.5f))); float gl = len(gr); if (gl > 1e-3f) p = p + gr * ((1.6f - d0) / gl), d0 = S.lire(p); }
+    V2 q = p; float s = 0, d = d0; bool ok = false; for (int i = 0; i < 60 && !ok && s < 460; i++) { float pas = clampf(d * .7f, 2.f, 24.f); q = q - courant(q, g) * pas; s += pas; d = S.lire(q); if (d < .5f) ok = true; } if (!ok) return;
+    float prox = std::exp(-len(p - C0) / 240.f), n1 = bruit2(q * .050f + V2(g * 3, 1)), n2 = bruit2(q * .017f + V2(g, 8)); float lg = Lbase * (.10f + 2.85f * std::pow(n1 * .62f + n2 * .38f, 2.6f)) * (1 + .6f * prox) * (1 - .62f * std::max(hautLune(p), cassure(p))); float n = fbm2(V2(q.x * .045f + s * .004f, q.y * .045f - s * .007f) + V2(g, 9), 3) - .5f;
+    size_t k = (size_t)y * W + x; place[k] = clampf(1 - s / std::max(8.f, lg) + n * .42f * sat(s / 40.f), -.25f, 1.3f); bord[k] = d0 + 16 * n; fondu[k] = 1 - .45f * sat(s / 260.f);
+  });
+  // Là où le courant frôle la silhouette, un pixel la touche et son voisin la manque : sans ce lissage d'à peine un
+  // pixel de référence, le bord des flammes se couvrait de pointillés.
+  for (auto *c : {&place, &bord, &fondu}) lisserChamp(*c, 1.1f * ECH);
+  partout([&](V2 p, int x, int y) {
+    float dc = S.lire(p); if (dc > 420 || dc < -6) return; float *o = L.at(x, y), calme = 1 - visage(p); size_t k = (size_t)y * W + x; float v = place[k];
+    float gx = place[(size_t)y * W + std::min(W - 1, x + 1)] - place[(size_t)y * W + std::max(0, x - 1)], gy = place[(size_t)std::min(H - 1, y + 1) * W + x] - place[(size_t)std::max(0, y - 1) * W + x], w = std::max(.004f, .3f * std::sqrt(gx * gx + gy * gy)); // bord adouci sur un pixel
+    float a1 = sstep(.06f - w, .06f + w, v) * fondu[k], a2 = sstep(.38f - w, .38f + w, v), a3 = sstep(.80f - w, .80f + w, v) * sstep(9.f, 6.f, bord[k]), f = force * calme;
+    plus(o, K.corps * (.035f * std::exp(-std::max(0.f, dc) / 34.f) * f)); sur(o, K.fond, a1 * .50f * f); sur(o, K.corps, a2 * .74f * f); sur(o, K.vif * .85f, a3 * .88f * f);
   });
 }
 

@@ -26,7 +26,7 @@ etape() { # etape "nom" commande… : lance, chronomètre
 }
 
 echo "Combat dans l'espace — ${LARGEUR} x $((LARGEUR * 16 / 9))"
-compiler() { local p; for n in decor energie compose heros rival; do g++ -std=c++17 -O3 -march=native -ffast-math -fopenmp "$ICI/src/$n.cpp" -o "$TMP/bin/$n" -lz & done; for p in $(jobs -p); do wait "$p"; done; }
+compiler() { local p; for n in decor energie compose heros rival; do g++ -std=c++17 -O3 -march=native -ffast-math -fopenmp "$ICI/src/$n.cpp" -o "$TMP/bin/$n" -lz & done; for p in $(jobs -p); do wait "$p" || return 1; done; }
 etape compilation compiler
 personnage() { # personnage nom largeur dossier étiquette
   if [ "${REPRISE:-0}" = 1 ] && [ "$(largeur_couche "$3/$1.lay")" = "$2" ]; then echo "  $4 : couche reprise"; return; fi
