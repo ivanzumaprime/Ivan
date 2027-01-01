@@ -16,17 +16,17 @@
 },
 {
 "file": "../../assets/sfx/insert/insert_01.m4a",
-"t": 6.4,
+"t": 6.28,
 "gain": 0.15
 },
 {
 "file": "../../assets/sfx/insert/insert_02.m4a",
-"t": 9.38,
+"t": 8.72,
 "gain": 0.15
 },
 {
 "file": "../../assets/sfx/insert/insert_03.m4a",
-"t": 10.62,
+"t": 11.0,
 "gain": 0.15
 },
 {
@@ -52,16 +52,6 @@
 {
 "file": "../../assets/sfx/insert/insert_01.m4a",
 "t": 17.48,
-"gain": 0.15
-},
-{
-"file": "../../assets/sfx/insert/insert_03.m4a",
-"t": 18.12,
-"gain": 0.15
-},
-{
-"file": "../../assets/sfx/insert/insert_02.m4a",
-"t": 21.42,
 "gain": 0.15
 }
 ]
