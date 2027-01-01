@@ -1,6 +1,6 @@
 /* Base commune des montages : tête suivie image par image et centrée (x = 540), zooms Z = [[[t0,v0],[t1,v1]…],…], petits utilitaires. */
 const {P,lerp,clamp,kf,E,$,on}=M;
-const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-1e-6)k=i;});return k;};
+const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-.002)k=i;});return k;};
 function faceAt(t){let i=Math.min(TRACK.length-1,Math.floor(t*30+1e-6)); if(segOf(i/30)!==segOf(t)) i=Math.min(TRACK.length-1,i+1); return TRACK[i];}
 /* mentontrack.js (tools/menton_mesure.py + menton_lissage.py) : le menton reste à y = CHINY, au-dessus des sous-titres (règle du 2026-12-26) */
 const hasChin=typeof CHIN!=='undefined';
