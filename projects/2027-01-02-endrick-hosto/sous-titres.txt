@@ -1,0 +1,36 @@
+0.10 OUI | end=0.40
+0.44 CHANGEMENT:magenta | scale=1.15
+0.82 DU CÔTÉ
+1.14 DU REAL:cyan / 1.50 MADRID:cyan | end=1.94
+2.02 SORTIE / 2.24 DE RODRYGO:jaune
+2.96 ENTRÉE / 3.20 D'ENDRICK:jaune
+3.68 À L'INFIRMERIE:rouge | punch scale=1.15 end=4.24
+4.42 NON MAIS
+4.72 C'EST UNE / 5.02 DINGUERIE:magenta | end=5.62
+5.82 À CROIRE / 6.08 QU'ON A
+6.38 UN LIT / 6.78 RÉSERVÉ | scale=1.15
+7.10 À L'HÔPITAL:rouge | scale=1.15 end=7.76
+7.94 ET DÈS / 8.14 QU'UN JOUEUR
+8.72 SE LIBÈRE:menthe | end=9.18
+9.42 Y'EN A / 9.74 UN AUTRE | scale=1.10
+10.14 QUI DOIT
+10.62 ABSOLUMENT:magenta
+11.02 PRENDRE / 11.26 SA PLACE | end=11.70
+11.88 ON RÉCUPÈRE
+12.38 ENFIN:menthe / 12.72 RODRYGO:jaune
+13.26 APRÈS
+13.50 NEUF:vert MOIS:vert | scale=1.20
+13.82 D'ABSENCE:rouge | end=14.30
+14.46 ET / 14.58 MAINTENANT | end=15.02
+15.14 C'EST / 15.28 ENDRICK:jaune
+15.66 QUI SE
+15.90 FRACTURE:rouge / 16.28 LE PIED:rouge | punch scale=1.15 end=16.62
+16.66 ET RISQUE / 17.02 DE MANQUER
+17.48 CINQ:vert MOIS:vert | scale=1.25 end=17.94
+18.14 MOURINHO:jaune | scale=1.10 end=18.62
+18.74 QUAND J'TE / 19.10 DEMANDAIS
+19.38 DE FAIRE / 19.58 RENTRER
+19.84 ENDRICK:jaune | end=20.32
+20.44 C'ÉTAIT
+20.62 SUR LE / 20.80 TERRAIN:menthe | scale=1.15 end=21.28
+21.42 PAS À / 21.60 L'HOSTO:rouge | punch scale=1.30 end=22.14

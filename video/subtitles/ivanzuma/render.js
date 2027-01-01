@@ -12,7 +12,7 @@ const path = require('path');
   fs.mkdirSync(outDir, { recursive: true });
 
   const mac = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-  const browser = await chromium.launch(fs.existsSync(mac) ? { executablePath: mac } : {});
+  const browser = await chromium.launch([mac, '/usr/bin/google-chrome'].filter(p => fs.existsSync(p)).slice(0, 1).map(p => ({ executablePath: p }))[0] || {});
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   await page.goto('file://' + path.join(__dirname, 'overlay.html'));
   await page.evaluate(async () => { await document.fonts.load('900 82px "IVZ"'); await document.fonts.ready; });
