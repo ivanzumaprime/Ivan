@@ -1,0 +1,24 @@
+0.10 MÊME CHEZ
+0.62 DES ÉQUIPES / 1.18 ADVERSES | end=1.62
+1.72 COMME / 1.86 MANCHESTER:cyan
+2.40 CITY:cyan | scale=1.15 end=2.78
+2.98 L'OM:cyan | scale=1.25
+3.50 CONTINUE
+3.92 D'HUMILIER:magenta | punch scale=1.15
+4.56 LE PSG:bleuciel | scale=1.20 end=5.10
+5.30 RULLI:jaune | scale=1.15
+5.66 VIENT DE / 5.88 METTRE
+6.10 DONNARUMMA:jaune
+6.86 SUR LE / 7.02 BANC:rouge | scale=1.15 end=7.22
+7.42 COMME QUOI
+7.82 LES PARISIENS:bleuciel | end=8.40
+8.60 Y'A UNE
+8.90 DIFFÉRENCE / 9.28 DE NIVEAU | scale=1.10
+9.64 ENTRE / 9.84 NOS
+10.02 DEUX:vert CLUBS:cyan | end=10.35
+10.56 QUAND / 10.64 TU PASSES
+10.90 PAR L'OM:cyan | scale=1.10 end=11.50
+11.60 TU JOUES:menthe | punch scale=1.20 end=12.08
+12.20 QUAND / 12.30 TU PASSES
+12.62 PAR PARIS:bleuciel | end=12.98
+13.04 TU REGARDES:rouge | punch scale=1.10 end=13.62

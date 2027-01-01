@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf8">
+<!-- OM / PSG (Rulli – Donnarumma), 13,67 s. Images : photo d'Ivan (Rulli + Donnarumma) et ses 2 logos, devenus deux persos 3D codés (src/persos.js).
+ 1  2.52–5.13  l'OM tombe du ciel sur le PSG, saute dessus, drapeau blanc      2  5.13–7.23  Rulli devant, puis Donnarumma sur le banc
+ 3  8.43–10.37 différence de niveau (deux piliers)     4  10.84–12.13 l'OM joue, le ballon remplit l'écran     5  12.90–13.67 Paris regarde, sur le banc -->
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#cfc8d0}*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}.f{position:absolute;left:0;top:0;width:1080px;height:1920px}.layer{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}#cam>img{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style>
+<script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script><script src="facetrack.js"></script><script src="mentontrack.js"></script></head><body>
+<div id="cam"><img id="camimg"></div>
+<div id="L2" class="layer" style="background:#0b0d16"><img id="bg" class="abs" src="a/fond.jpg" style="transform-origin:0 0"><div id="omb" class="f"></div><img id="ru" class="abs" src="a/rulli.png" style="transform-origin:800px 1660px;filter:drop-shadow(0 10px 40px rgba(0,0,0,.55))"></div>
+<div id="L3" class="layer"><img id="i3" class="f"></div>
+<script src="../_commun/facecam.js"></script><script>
+const pad=(n,k=4)=>String(n).padStart(k,'0'), am=(t,t0,A,f=2.2,z=4)=>t<t0?0:A*Math.exp(-(t-t0)*z)*Math.sin((t-t0)*f*6.283), sp=(t,t0,z=.6,f=2)=>t<t0?0:M.spring(t-t0,{zeta:z,freq:f});
+const Z=[[[0,0],[1.6,.03],[2.1,.12],[2.9,.13]],[[7.2333,.02],[7.75,.03],[8.2,.13],[8.9,.14]],[[10.3666,.04],[11.3,.10]],[[12.13,.12],[13.2,.05]]];
+/* 2. Rulli surgit devant ; sur « Donnarumma », la caméra file vers le banc et Rulli descend */
+function c2(t){ if(!vis('L2',on(t,5.1333,7.2333))) return; const q=E.inOutQuart(P(t,5.80,.42)),k=sp(t,5.10,.62,2.1),z=.94+.05*P(t,5.1,.8)+.05*E.inOutCubic(P(t,6.7,.5))+am(t,6.9,.012,4,7);
+  const vx=lerp(2030-60*P(t,5.1,.8),1503-540/z,q), vy=lerp(150,-34/z*1,q); $('bg').style.transform=`translate(${-vx*z}px,${-Math.max(0,vy)*z}px) scale(${z})`; $('bg').style.filter=q>0&&q<1?`blur(${9*Math.sin(Math.PI*q)}px)`:'';
+  const o=E.outCubic(P(t,6.06,.3)); $('omb').style.background=`radial-gradient(circle at 540px ${480*z}px,rgba(5,7,18,0) ${478*z}px,rgba(5,7,18,${.50*o}) ${496*z}px,rgba(5,7,18,${.62*o}) 1400px)`;
+  const s=lerp(1.07,.98,q)+.02*P(t,5.2,.8); $('ru').style.transform=`translate(${lerp(-262,-214,q)+am(t,5.28,10,1.6,4)}px,${lerp(1900,300,k)+lerp(0,960,q)+am(t,6.22,26,2.2,6)}px) rotate(${3*(1-k)+am(t,5.3,1.2,1.5,4)}deg) scale(${s})`; }
+/* 1, 3, 4, 5. scènes 3D (3d/%04d.webp) et leurs entrées */
+const D3=[[76,153],[253,310],[325,363],[387,409]];
+function c3(t){ const n=Math.floor(t*30+1e-6),k=D3.findIndex(([a,b])=>n>=a&&n<=b); if(!vis('L3',k>=0)) return; const e=$('L3'); e.style.clipPath='';e.style.transform='';const t0=D3[k][0]/30,i=E.outExpo(P(t,t0-.02,.34));
+  if(k===0) e.style.transform=`translateY(${1920*(1-i)}px)`; if(k===1&&i<1) e.style.clipPath=`circle(${i*115}% at 50% 42%)`; if(k===2) e.style.transform=`translateX(${1080*(1-i)}px)`; if(k===3) e.style.transform=`translateX(${-1080*(1-i)}px)`; }
+window.setFrame=async src=>{ const n=+src.match(/(\d+)\.jpg$/)[1]-1,w=[],ch=(el,s)=>{el.src=s;w.push(el.decode().catch(()=>{throw new Error('image manquante : '+s);}));}; ch($('camimg'),src); if(D3.some(([a,b])=>n>=a&&n<=b))ch($('i3'),`3d/${pad(n)}.webp`); await Promise.all(w); };
+window.seek=t=>{ camera(t,Z);c2(t);c3(t); };
+</script></body></html>
