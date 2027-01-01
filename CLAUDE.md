@@ -405,3 +405,9 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   autre son : couper au vrai début (silence net entre les deux). Noms choisis par moi.
 - **Sauvegarder au fur et à mesure** sur GitHub (code, sous-titres, coupes) et envoyer chaque version dès qu'elle est rendue.
 - Outil ajouté : `tools/mots_parakeet.py` (mots calés par prise quand Whisper n'est pas disponible).
+
+### 2027-01-02 — retours sur « Ronaldo / Pepsi » (V1 → V2)
+- Ivan a retiré le panneau **« 7 »** ajouté sous son image, le prénom **« MESSI »** derrière sa tête, et les deux animations 3D de la fin
+  (canette et sucres, ballons dorés et compteur) : il veut sa **facecam seule** sur « Pepsi c'est zéro sucre / Messi c'est zéro Ballon d'Or mérité ».
+- Désormais : **une animation codée seulement sur le passage qu'Ivan désigne** (ou sur ses images). Ne pas en ajouter d'autres de moi-même,
+  ne rien ajouter sous ou autour de son image, et laisser la chute de la blague en facecam avec un zoom fluide.

@@ -1,8 +1,7 @@
 <!doctype html><html><head><meta charset="utf8">
-<!-- « Moi je m'appellerais Ronaldo » / Messi-Pepsi, 23,6 s. Images d'Ivan : lui avec son prénom, CR7 en costume, Messi sous le Pepsi. Le reste est codé.
+<!-- V2 (Ivan : sans le 7, sans « Messi » derrière lui, sans canette ni ballons dorés) « Moi je m'appellerais Ronaldo » / Messi-Pepsi, 23,6 s. Images d'Ivan : lui avec son prénom, CR7 en costume, Messi sous le Pepsi. Le reste est codé.
  1  1.40–3.03  prénoms en arc DERRIÈRE sa tête (style de son image)   2  4.40–5.40 sa carte « Ronaldo »   3  6.55–7.62 « matrixé » : pluie de CR7 façon Matrix derrière lui
- 4  8.42–11.80 CR7 : aura, flashs   5  12.72–13.40 « Messi » en arc, qui tombe   6  14.72–15.77 Messi, le Pepsi monte   7  17.80–19.10 zéro sucre (3D)
- 8  19.10–21.10 huit ballons dorés qui se dégonflent, compteur 8 → 0 (3D)   9  22.50–23.63 « quel nom ? » : prénoms en arc -->
+ 4  8.42–11.80 CR7 : aura, flashs   6  14.72–15.77 Messi, le Pepsi monte   7  22.50–23.63 « quel nom ? » : prénoms en arc -->
 <style>
 html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#cfc8d0}*{box-sizing:border-box}
 .abs{position:absolute;left:0;top:0}.f{position:absolute;left:0;top:0;width:1080px;height:1920px}.layer{position:absolute;inset:0;overflow:hidden;visibility:hidden}
@@ -12,17 +11,16 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#cfc8d0
 <div id="cam"><img id="camimg"></div><canvas id="der" class="f" width="1080" height="1920"></canvas><div id="cam2"><img id="fg"></div>
 
 <div id="L1" class="layer" style="background:#123f8f"><canvas id="c1" class="f" width="1080" height="1920"></canvas>
- <div id="carte" class="abs" style="width:900px;height:1500px;left:90px;top:250px;transform-origin:450px 800px"><div class="abs" style="inset:0;border-radius:64px;background:linear-gradient(160deg,#ffffff,#d7e0ec 55%,#a9bcd6);box-shadow:0 40px 90px rgba(0,10,40,.5)"></div><div class="abs" style="inset:22px;border-radius:46px;overflow:hidden;background:linear-gradient(180deg,#3f8ef0,#1c55b8 60%)"><div id="ray1" class="abs" style="inset:-200px"></div></div></div>
- <canvas id="c1t" class="f" width="1080" height="1920"></canvas><img id="iv" class="abs" src="a/ivan.png" style="transform-origin:512px 1000px"><div id="bas" class="abs" style="left:112px;top:1236px;width:856px;height:492px;border-radius:0 0 46px 46px;background:linear-gradient(180deg,#16243a,#0d1626);box-shadow:0 -10px 30px rgba(0,0,0,.25);overflow:hidden"><div id="sept" class="abs" style="width:856px;text-align:center;font:400px/470px Anton;color:#fff">7</div></div></div>
+ <div id="carte" class="abs" style="width:900px;height:1390px;left:90px;top:250px;transform-origin:450px 800px"><div class="abs" style="inset:0;border-radius:64px;background:linear-gradient(160deg,#ffffff,#d7e0ec 55%,#a9bcd6);box-shadow:0 40px 90px rgba(0,10,40,.5)"></div><div class="abs" style="inset:22px;border-radius:46px;overflow:hidden;background:linear-gradient(180deg,#3f8ef0,#1c55b8 55%,#0c2a66 92%)"><div id="ray1" class="abs" style="inset:-200px"></div></div></div>
+ <canvas id="c1t" class="f" width="1080" height="1920"></canvas><div id="bas" class="abs" style="left:112px;top:0;width:856px;height:1618px;border-radius:0 0 46px 46px;overflow:hidden"><img id="iv" class="abs" src="a/ivan_carte.png" style="transform-origin:512px 1000px"><div class="abs" style="top:1040px;width:856px;height:578px;background:linear-gradient(180deg,rgba(13,46,110,0),rgba(13,44,106,.62) 26%,rgba(12,42,102,.94) 48%,#0c2a66 62%)"></div></div></div>
 
 <div id="L2" class="layer" style="background:#0c0a12"><div id="g2" class="f"></div><canvas id="au" class="f" width="540" height="960" style="width:1080px;height:1920px"></canvas><img id="cr" class="abs" src="a/cr7.png" style="transform-origin:520px 1536px"><div id="fl" class="f"></div></div>
 
 <div id="L3" class="layer" style="background:radial-gradient(circle at 540px 700px,#3f97f5,#0b55c4 75%,#083f97)"><canvas id="bu" class="f" width="1080" height="1920"></canvas><img id="me" class="abs" src="a/messi.png" style="transform-origin:432px 1100px;filter:drop-shadow(0 16px 40px rgba(0,15,60,.45))"><canvas id="co" class="f" width="1080" height="1920"></canvas></div>
-<div id="L4" class="layer"><img id="i3" class="f"></div>
 
 <script src="../_commun/facecam.js"></script><script>
 const pad=(n,k=4)=>String(n).padStart(k,'0'), am=(t,t0,A,f=2.2,z=4)=>t<t0?0:A*Math.exp(-(t-t0)*z)*Math.sin((t-t0)*f*6.283), sp=(t,t0,z=.6,f=2)=>t<t0?0:M.spring(t-t0,{zeta:z,freq:f});
-const Z=[[[0,0],[1.4,.02],[3.1,.0]],[[3.0333,.0],[3.9,.02],[4.3,.10],[4.7,.11]],[[5.4,.03],[6.5,.0],[7.5,.0],[7.72,.10],[8.3,.11]],[[8.2,0],[8.6,.04]],[[11.8,.03],[12.6,.0],[13.5,.0]],[[13.4,.0],[14.1,.03],[14.5,.11],[14.9,.12]],[[15.7667,.0],[16.8,.02],[17.15,.13],[17.9,.14]],[[21.1,.06],[22.4,.0],[23.7,.0]]];
+const Z=[[[0,0],[1.4,.02],[3.1,.0]],[[3.0333,.0],[3.9,.02],[4.3,.10],[4.7,.11]],[[5.4,.03],[6.5,.0],[7.5,.0],[7.72,.10],[8.3,.11]],[[8.2,0],[8.6,.04]],[[11.8,.03],[12.6,.0],[13.5,.0]],[[13.4,.0],[14.1,.03],[14.5,.11],[14.9,.12]],[[15.7667,.0],[16.8,.02],[17.15,.13],[17.9,.14]],[[17.8333,.0],[18.3,.01],[18.75,.10],[19.2,.11]],[[19.1,.0],[19.6,.01],[20.0,.06],[20.45,.07],[20.85,.15],[21.2,.16]],[[21.1,.06],[22.4,.0],[23.7,.0]]];
 
 /* ---- prénom en arc, dans le style de l'image d'Ivan (marine, liseré blanc, contour marine) ---- */
 const FONT='900 %px Poppins', NUIT='#142036';
@@ -36,18 +34,18 @@ function prenoms(c,t,T0,S,fin,o){ let k=0;while(k<S.length-1&&t>=S[k+1][0])k++; 
 const R1=M.rng(4),MX=Array.from({length:31},(_,i)=>({x:16+i*35,v:620+760*R1(),o:R1()*2400,n:20+Math.floor(R1()*18),s:R1()})),GL=['C','R','7','S','I','U','7','C','R','7'];
 function matrice(c,t,k){ c.save();c.globalAlpha=k;c.fillStyle='rgba(1,16,7,.90)';c.fillRect(0,0,1080,1920);c.font='700 38px "DejaVu Sans Mono"';c.textAlign='center';for(const m of MX){const y0=((m.o+m.v*t)%2700)-200;for(let i=0;i<m.n;i++){const y=Math.floor((y0-i*42)/42)*42;if(y<-40||y>1960)continue;const g=GL[Math.floor(Math.abs(y/42*3+m.x+Math.floor(t*9+m.s*9)*(i===0?1:0)))%10];c.globalAlpha=k*(i===0?1:Math.min(1,1.25*(1-i/m.n)));c.fillStyle=i===0?'#e9ffe9':'#2cff74';if(i<2){c.shadowColor='#37ff7c';c.shadowBlur=16;}else c.shadowBlur=0;c.fillText(g,m.x,y);}}c.restore(); }
 const NOMS=[[1.42,'IVANZUMA'],[1.98,'ZIDANE',1.1],[2.20,'NEYMAR',1.1],[2.42,'MBAPPÉ',1.05],[2.64,'HAALAND']],NOMS2=[[22.52,'RONALDO',1.05],[22.80,'MBAPPÉ',1.05],[23.02,'YAMAL',1.15],[23.24,'? ? ? ?',1.1]];
-function derriere(t){ const A=on(t,1.36,3.0333),B=on(t,6.5,7.66),C=on(t,12.66,13.4),D=on(t,22.44,23.64); const v=A||B||C||D; $('der').style.visibility=v?'visible':'hidden';$('cam2').style.visibility=v?'visible':'hidden'; if(!v)return; const c=$('der').getContext('2d');c.clearRect(0,0,1080,1920); $('cam2').style.transform=$('cam').style.transform; $('fg').style.filter='';
+function derriere(t){ const A=on(t,1.36,3.0333),B=on(t,6.5,7.66),C=false,D=on(t,22.44,23.64); const v=A||B||C||D; $('der').style.visibility=v?'visible':'hidden';$('cam2').style.visibility=v?'visible':'hidden'; if(!v)return; const c=$('der').getContext('2d');c.clearRect(0,0,1080,1920); $('cam2').style.transform=$('cam').style.transform; $('fg').style.filter='';
   const o={cx:540,cy:YT(t),R:640,taille:172};
   if(A) prenoms(c,t,1.42,NOMS,2.92,o); if(D) prenoms(c,t,22.52,NOMS2,99,o);
   if(B){ const k=E.outCubic(P(t,6.52,.16))*(1-E.inCubic(P(t,7.50,.15))); matrice(c,t,k); $('fg').style.filter=`brightness(${1-.08*k}) sepia(${.10*k}) hue-rotate(${12*k}deg)`; }
-  if(C) arc(c,'MESSI',{...o,taille:205,pas:i=>{const e=sp(t,12.72+i*.028,.52,2.6),u=Math.max(0,t-13.04-[.05,0,.09,.03,.07][i]);return{s:Math.max(0,e),y:190*(1-e)+2600*u*u*1.5,r:(i-2)*.9*u*(i%2?1:-1)+.03*Math.sin(t*6+i),x:(i-2)*130*u};}}); }
+}
 const YT=t=>{const f=faceAt(t);return 142;};
 
 /* 2. sa carte « Ronaldo » */
 function c1(t){ if(!vis('L1',on(t,4.40,5.4))) return; const i=E.outExpo(P(t,4.38,.32)),k=sp(t,4.42,.6,2.1);$('L1').style.clipPath=i<1?`polygon(0 ${100-118*i}%,100% ${118-118*i}%,100% 100%,0 100%)`:'';
   const c=$('c1').getContext('2d');c.clearRect(0,0,1080,1920);for(let j=0;j<9;j++){c.fillStyle=j%2?'rgba(255,255,255,.05)':'rgba(0,0,30,.10)';c.save();c.translate(540,960);c.rotate(-.35);c.fillRect(-1500,-1500+j*330+((t*120)%660)-330,3000,330);c.restore();}
-  const ro=3*(1-k)+.8*Math.sin(t*3),y=lerp(1700,0,k); for(const id of ['carte','iv','bas']) $(id).style.translate=`0 ${y}px`; $('carte').style.transform=`rotate(${0}deg)`; $('ray1').style.background=`linear-gradient(${115}deg,transparent ${lerp(10,70,P(t,4.6,.7))}%,rgba(255,255,255,.35) ${lerp(16,76,P(t,4.6,.7))}%,transparent ${lerp(22,82,P(t,4.6,.7))}%)`;
-  const s=1.0+.02*P(t,4.5,1)+am(t,4.92,.03,2.4,5); $('iv').style.transform=`translate(28px,${232}px) rotate(${1.2*Math.sin(t*4)}deg) scale(${s})`; $('sept').style.transform=`scale(${1+am(t,4.92,.18,2.4,5)})`;
+  const ro=3*(1-k)+.8*Math.sin(t*3),y=lerp(1700,0,k); for(const id of ['carte','bas']) $(id).style.translate=`0 ${y}px`; $('carte').style.transform=`rotate(${0}deg)`; $('ray1').style.background=`linear-gradient(${115}deg,transparent ${lerp(10,70,P(t,4.6,.7))}%,rgba(255,255,255,.35) ${lerp(16,76,P(t,4.6,.7))}%,transparent ${lerp(22,82,P(t,4.6,.7))}%)`;
+  const s=1.12+.02*P(t,4.5,1)+am(t,4.92,.02,2.4,5); $('iv').style.transform=`translate(${-112+28}px,225px) rotate(${.5*Math.sin(t*4)}deg) scale(${s})`;
   const d=$('c1t').getContext('2d');d.clearRect(0,0,1080,1920);if(t>4.78) arc(d,'RONALDO',{cx:540,cy:205,R:720,taille:182,pas:j=>{const e=sp(t,4.80+j*.03,.5,2.6);return{s:Math.max(0,e),y:230*(1-e)+6*Math.sin(t*7+j),r:.03*Math.sin(t*6+j)};}}); }
 
 /* 4. CR7 : son aura, puis les flashs */
@@ -71,11 +69,8 @@ function c3(t){ if(!vis('L3',on(t,14.70,15.7667))) return; const i=E.outExpo(P(t
   const c=$('co').getContext('2d');c.clearRect(0,0,1080,1920);const niv=lerp(1445,1370,E.inOutCubic(P(t,14.80,.7)))+am(t,15.5,14,2,3); for(const [dy,col,amp,f,v] of [[-34,'#7a3510',20,.0075,5.2],[0,'#3a1606',16,.0095,-6.4]]){ c.beginPath();c.moveTo(0,1920);for(let x=0;x<=1080;x+=12)c.lineTo(x,niv+dy+amp*Math.sin(x*f+t*v)+6*Math.sin(x*.023+t*9));c.lineTo(1080,1920);c.closePath();const g=c.createLinearGradient(0,niv,0,1920);g.addColorStop(0,col);g.addColorStop(1,'#1a0802');c.fillStyle=g;c.globalAlpha=dy?.75:.96;c.fill(); }
   c.globalAlpha=1;for(let j=0;j<78;j++){const x=(j*13.9+6*Math.sin(t*6+j))%1090,y=niv+16*Math.sin(x*.0095-t*6.4)+6*Math.sin(x*.023+t*9),r=9+9*((j*37)%10)/10;c.fillStyle=j%3?'#f3e0bd':'#fff6e2';c.beginPath();c.arc(x,y+2,r,0,7);c.fill();} for(const q of BU){const y=1940-((q.y*900+t*(200+380*q.v))%(1920-niv+1));if(y<niv+30)continue;c.globalAlpha=.5;c.strokeStyle='#e9b98a';c.lineWidth=2;c.beginPath();c.arc(q.x*1080+10*Math.sin(t*5+q.p),y,3+9*q.s,0,7);c.stroke();}c.globalAlpha=1; }
 
-/* 7–8. scènes 3D */
-const D3=[[533,572],[573,632]];
-function c4(t){ const n=Math.floor(t*30+1e-6),k=D3.findIndex(([a,b])=>n>=a&&n<=b); if(!vis('L4',k>=0)) return; const e=$('L4'),i=E.outExpo(P(t,D3[k][0]/30-.02,.3)); e.style.transform='';e.style.clipPath=k===0&&i<1?`circle(${i*118}% at 50% 40%)`:''; }
-const FG=[[40,91],[194,230],[379,402],[672,709]];
-window.setFrame=async src=>{ const n=+src.match(/(\d+)\.jpg$/)[1]-1,w=[],ch=(el,s)=>{el.src=s;w.push(el.decode().catch(()=>{throw new Error('image manquante : '+s);}));}; ch($('camimg'),src); if(FG.some(([a,b])=>n+1>=a&&n+1<=b))ch($('fg'),`fg/${pad(n+1)}.webp`); if(D3.some(([a,b])=>n>=a&&n<=b))ch($('i3'),`3d/${pad(n)}.webp`); await Promise.all(w); };
+const FG=[[40,91],[194,230],[672,709]];
+window.setFrame=async src=>{ const n=+src.match(/(\d+)\.jpg$/)[1]-1,w=[],ch=(el,s)=>{el.src=s;w.push(el.decode().catch(()=>{throw new Error('image manquante : '+s);}));}; ch($('camimg'),src); if(FG.some(([a,b])=>n+1>=a&&n+1<=b))ch($('fg'),`fg/${pad(n+1)}.webp`); await Promise.all(w); };
 window.ready=Promise.all([window.ready,document.fonts.load('900 100px Poppins','ABCÉ?'),document.fonts.load('200px Anton','7')]);
-window.seek=t=>{ camera(t,Z);derriere(t);c1(t);c2(t);c3(t);c4(t); };
+window.seek=t=>{ camera(t,Z);derriere(t);c1(t);c2(t);c3(t); };
 </script></body></html>

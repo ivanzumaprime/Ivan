@@ -12,3 +12,10 @@ bg=np.array([190,120,40]);L=[]
 for p in('ivan','messi','canette','cr7'):
   i=cv2.imread(f'a/{p}.png',-1);A=i[...,3:]/255;i=(i[...,:3]*A+bg*(1-A)).astype('uint8');L.append(cv2.resize(i,(round(i.shape[1]*800/i.shape[0]),800)))
 cv2.imwrite('/tmp/p.jpg',np.hstack(L))
+# V2 : maillot prolongé vers le bas (dernière ligne lissée) pour remplir la carte sans le panneau « 7 »
+i=cv2.imread('a/ivan.png',-1);H=520;r=i[1006:1022].astype('float32').mean(0)[None];x=np.arange(1024);r[0,600:810,:3]=np.stack([np.interp(x[600:810],[600,810],[r[0,596,k],r[0,814,k]]) for k in range(3)],1)
+b=cv2.GaussianBlur(r,(61,1),0);a0=r[0,:,3];ok=a0>200;e=np.zeros((H,1024,4),'float32');g=np.random.default_rng(1).normal(0,2.2,(H,1024,1));g=cv2.GaussianBlur(g,(3,3),0)[...,None]
+k=np.linspace(0,1,60).clip(0,1);w=np.ones(H);w[:60]=k;e[...,:3]=(r[...,:3]*(1-w)[:,None,None]+b[...,:3]*w[:,None,None])*np.linspace(1,.72,H)[:,None,None]+g;e[...,3]=np.repeat(a0[None],H,0)
+o2=np.concatenate([i[:1012].astype('float32'),e],0);f=36
+for q in range(f): o2[1012-f+q]=i[1012-f+q]*(1-q/f)+np.concatenate([e[0,:,:3],i[1012-f+q,:,3:].astype('float32')],1)*(q/f)
+cv2.imwrite('a/ivan_carte.png',o2.clip(0,255).astype('uint8'))
