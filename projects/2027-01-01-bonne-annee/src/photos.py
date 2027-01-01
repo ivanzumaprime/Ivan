@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Photos d'Ivan pour « sa seizième Ligue des champions » et « les 1000 buts » : photos entières ; le décor manquant est tissé avec des morceaux NETS de la photo (pas de flou, miroir, noir ni détourage).
-Usage (dossier projet) : photos.py <Ronaldo 1000> <Real 16>  → a/ron_1000.jpg, a/real_16.jpg, a/real_decor.jpg (les deux photos sont traitées en parallèle)"""
+Usage (dossier projet) : photos.py <Ronaldo 1000> <Real 16>  → a/ron_1000.jpg, a/real_16.jpg (les deux photos sont traitées en parallèle)"""
 import sys,os,cv2,numpy as np
 W,H=1080,1920
 def tisse(src,h,w,b=64,o=20,seed=1,tol=.12):
@@ -42,7 +42,5 @@ if fils:
  t=t/t.mean((0,1))*base*np.linspace(.6,1,nt)[:,None,None]+np.maximum(0,L-base)*(.75*np.exp(-d/9)+.25*np.exp(-d/45)) # les projecteurs coupés par le bord s'éteignent vers le haut
  O[:nt]=t;O[Y+h-f:]=G;m=np.ones(h,'f');m[:fh]=lisse(np.linspace(0,1,fh));m[-f:]=lisse(np.linspace(1,0,f));m=m[:,None,None];O[Y:Y+h]=O[Y:Y+h]*(1-m)+p*m;O*=np.interp(np.arange(H),[0,1170,1480,1700,1920],[1,1,2.5,2.7,2.3])[:,None,None] # pelouse éclairée : pas de zone noire en bas
  cv2.imwrite('a/ron_1000.jpg',O.clip(0,255).astype('uint8'),[cv2.IMWRITE_JPEG_QUALITY,95]);os.waitpid(fils,0);print('OK');sys.exit()
-# ---------- Real : photo entière, et son décor (tribune + pelouse aux confettis) ----------
-im=cv2.imread(sys.argv[2])[:1463];cv2.imwrite('a/real_16.jpg',im,[cv2.IMWRITE_JPEG_QUALITY,95]);im=im.astype('f')
-g=tisse(im[1072:1302,0:94],700,760,b=54,o=18,seed=7);G=sol(g,920,.9,2.3);c=tisse(im[470:640,200:470],1000,W,b=70,o=22,seed=9)*.55
-O=np.zeros((H,W,3),'f');O[:1000]=c;O[1000:]=G*np.linspace(.72,1.0,920)[:,None,None];cv2.imwrite('a/real_decor.jpg',O.clip(0,255).astype('uint8'),[cv2.IMWRITE_JPEG_QUALITY,94])
+# ---------- Real : photo entière (bande noire du bas retirée), posée au centre d'un fond neutre dans comp.html ----------
+im=cv2.imread(sys.argv[2])[:1463];cv2.imwrite('a/real_16.jpg',im,[cv2.IMWRITE_JPEG_QUALITY,95])

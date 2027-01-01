@@ -409,5 +409,10 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 ### 2027-01-01 — retours sur « Bonne année 2027 » (V2 → V3)
 - **Ivan n'est détouré que lorsqu'un fond passe derrière lui** (ex. le drapeau d'Espagne). Partout ailleurs : aucun détourage, donc zooms à plat (pas de zoom
   « en relief »), et les objets posés au mur (ballons, calendrier) restent dans les zones libres autour de sa tête, sans jamais passer derrière ni devant elle.
-- Photo plus courte que l'écran : si elle se termine proprement (pieds visibles), on prolonge son décor avec une texture **nette** tissée depuis la photo ;
-  si des personnages sont coupés par le bord (jambes), on montre la photo entière, dressée sur son propre décor. Exemple : `src/photos.py` du projet.
+- Photo plus courte que l'écran : si elle se termine proprement (pieds visibles), on prolonge son décor avec une texture **nette** tissée depuis la photo
+  (exemple : `src/photos.py` du projet, photo des 1000 buts).
+
+### 2027-01-01 — retours sur « Bonne année 2027 » (V3 → V4) — fond neutre
+- Ivan a refusé la photo du Real posée sur une **pelouse et une tribune refabriquées** : « je ne veux pas un terrain redessiné en fond, un truc neutre normal ».
+- Désormais : quand une photo ne remplit pas l'écran et que son décor ne se prolonge pas naturellement, elle est montrée **entière, pile au centre**
+  (horizontal et vertical), sur un **fond neutre uni** (gris très clair, léger dégradé), avec une ombre douce. Rien d'autre : ni décor refabriqué, ni confettis.
