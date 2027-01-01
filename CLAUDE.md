@@ -405,3 +405,9 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - **Rush HD par lien Google Drive** : `https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t` (plages `curl -r` en parallèle).
   Le rush envoyé dans le chat est compressé en 360×640 : toujours demander le lien Drive avant le montage. Le son du fichier d'origine (DJI Mimo) a **44 ms**
   de retard sur la version du chat (silence de l'encodeur AAC) : comparer les deux sons avant de réutiliser des coupes.
+
+### 2027-01-01 — retours sur « Bonne année 2027 » (V2 → V3)
+- **Ivan n'est détouré que lorsqu'un fond passe derrière lui** (ex. le drapeau d'Espagne). Partout ailleurs : aucun détourage, donc zooms à plat (pas de zoom
+  « en relief »), et les objets posés au mur (ballons, calendrier) restent dans les zones libres autour de sa tête, sans jamais passer derrière ni devant elle.
+- Photo plus courte que l'écran : si elle se termine proprement (pieds visibles), on prolonge son décor avec une texture **nette** tissée depuis la photo ;
+  si des personnages sont coupés par le bord (jambes), on montre la photo entière, dressée sur son propre décor. Exemple : `src/photos.py` du projet.

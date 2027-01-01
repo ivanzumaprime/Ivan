@@ -1,11 +1,12 @@
 <!doctype html>
-<!-- 2027-01-01 — « Bonne année 2027 » V2 (89,47 s, 27 prises), rush HD d'Ivan. Ses retours sur la V1 : retirés calendrier + toque, globe, emploi du temps, ballon sur la tête,
-     grille d'émotions, maillot, écusson, 52 semaines, perso et pochettes, affiches Real / Cristiano / Genesio et mur d'affiches (tout est dans le commit 77dc216 si besoin).
-     Les objets de derrière sont accrochés au mur de sa chambre (rush sur pied fixe) et passent DERRIÈRE lui (détourage fg/). Objets 3D = src/ballons3d.js → b3/.
-      0.00 ballons « 2026 », 1.56 le 6 éclate, le 7 monte ; 2.7 les mois s'envolent ; 13.56 ballons 18 ; 30.80 drapeau, 32.10 2e étoile
-     68.72 L'OM VA ENFIN REMPORTER UN TROPHÉE → Gouiri et la Coupe de France (photo d'Ivan, entière)
+<!-- 2027-01-01 — « Bonne année 2027 » V3 (89,47 s, 27 prises), rush HD d'Ivan. Retours V2 → V3 : ses photos pour le Real (16e) et Ronaldo (1000 buts) ;
+     détourage d'Ivan UNIQUEMENT quand un fond passe derrière lui (drapeau d'Espagne, 30,80–32,85 s). Ailleurs : aucun détourage, zooms à plat, et les objets
+     accrochés au mur restent dans les zones libres autour de sa tête (ils ne le touchent jamais). Objets 3D = src/ballons3d.js → b3/.
+      0.00 ballons « 2026 », 1.56 le 6 éclate, le 7 arrive ; 2.7 les mois s'envolent ; 13.56 ballons 18 ; 30.80 drapeau, 32.10 2e étoile
+     64.20 LE REAL VA CHERCHER SA SEIZIÈME → photo d'Ivan entière, qui se dresse sur sa pelouse ; 66.95 panoramique
+     67.10 RONALDO VA ATTEINDRE LES 1000 BUTS → photo d'Ivan, les quatre chiffres s'allument un par un sur LES 1000 (67.92)
+     68.72 L'OM VA ENFIN REMPORTER UN TROPHÉE → Gouiri et la Coupe de France (photo d'Ivan, déjà détourée par lui)
      80.90 champ de commentaire ; 83.74 calendrier, 31 décembre entouré ; 85.4 commentaires cochés ; 87.94 « 2027 » et lâcher de ballons
-     Partout ailleurs : facecam seule, zooms fluides sur les phrases fortes. 64.2 REAL et 67.1 RONALDO 1000 BUTS : place prévue pour les photos d'Ivan.
      Pas de titre, picto, glitch, flou de fond, fuite de lumière, rayon, étalonnage ni musique. -->
 <html><head><meta charset="utf-8">
 <style>
@@ -35,6 +36,10 @@ body{font-family:'Montserrat Thin',Montserrat,sans-serif}
 #oG{position:absolute;left:0;top:0;width:940px;height:1673px;transform-origin:0 0}#oG>*{position:absolute;left:0;top:0}
 #oV{width:940px;height:400px;overflow:hidden;-webkit-mask-size:940px 400px;mask-size:940px 400px}
 #oV i{position:absolute;left:0;top:-200px;width:150px;height:800px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0))}
+#R{background:#1b2417}#rD{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 52%}
+#rP{position:absolute;left:36px;top:78px;width:1008px;height:1251px;transform-origin:50% 100%}#rP img{position:absolute;inset:0;width:1008px;height:1251px;border-radius:10px}
+#rS{position:absolute;left:10px;top:1300px;width:1060px;height:150px;transform-origin:50% 20%;background:radial-gradient(50% 50% at 50% 24%,rgba(0,0,0,.78),rgba(0,0,0,0))}
+#C{background:#07090c}#C img{position:absolute;left:0;top:0;width:1080px;height:1920px}#cB{position:absolute;inset:0;transform-origin:50% 42%}
 .cf{position:absolute;left:0;top:0}
 </style>
 <script src="../../.claude/skills/ivanzuma-motion-design/lib/motion.js"></script>
@@ -44,41 +49,57 @@ body{font-family:'Montserrat Thin',Montserrat,sans-serif}
 <div id="dev" class="c"></div>
 <div id="champ"><div class="av" style="left:26px;top:25px;width:100px;height:100px;background:#8b93a7"></div><div id="sur"></div><div id="txt"></div><div id="env"><svg width="110" height="110" viewBox="0 0 110 110"><path d="M33 56 L55 32 L77 56 M55 34 V80" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
 <div id="coms" class="c"></div>
+<div id="R" class="ins"><img id="rD" src="a/real_decor.jpg"><div id="rS"></div><div id="rP"><img src="a/real_16.jpg"></div><div id="rC"></div></div>
+<div id="C" class="ins"><div id="cB"><img src="a/ron_1000.jpg"><img src="a/ron_1000.jpg" class="ch"><img src="a/ron_1000.jpg" class="ch"><img src="a/ron_1000.jpg" class="ch"><img src="a/ron_1000.jpg" class="ch"></div></div>
 <div id="O" class="ins"><img id="oE" src="a/om_rond.png"><div id="oB"></div><div id="oG"><img src="a/gouiri_coupe.png" style="filter:brightness(0) blur(16px);opacity:.42;transform:translate(16px,20px)"><img src="a/gouiri_coupe.png"><div id="oV"><i></i></div></div><div id="oA"></div></div>
-<svg width="0" height="0" class="abs"><filter id="vy" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur id="vyg" stdDeviation="0 0"/></filter></svg>
+<svg width="0" height="0" class="abs"><filter id="vy" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur id="vyg" stdDeviation="0 0"/></filter><filter id="vx" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur id="vxg" stdDeviation="0 0"/></filter></svg>
 <script>
 const {P,lerp,clamp,kf,E,$}=M, px=v=>v.toFixed(2)+'px', R=Math.round;
 const res=(t,t0,z=.7,f=2.6)=>t<t0?0:M.spring(t-t0,{zeta:z,freq:f}), vis=(e,v)=>{(typeof e==='string'?$(e):e).style.visibility=v?'visible':'hidden';return v;}, visi=(e,v)=>{e.style.visibility=v?'inherit':'hidden';return v;}; // visi : élément à l'intérieur d'un groupe
 const choc=(t,t0,A,w=46,k=9)=>t<t0?0:A*Math.exp(-k*(t-t0))*Math.sin(w*(t-t0));
-/* ---------- facecam : tête suivie (x = 540), menton à CHINY ; Zr = zooms en relief (le décor avance 4 fois moins que lui), Zp = poussées à plat ---------- */
+/* ---------- facecam : tête suivie (x = 540), menton à CHINY ; Zr = zooms d'accent, Zp = poussées lentes ; tout est à plat, sans détourage ---------- */
 const segOf=t=>{let k=0;CUTS.forEach((c,i)=>{if(t>=c-.002)k=i;});return k;};
-const Zr=[[[0,.085],[.62,0]],[[4.34,0],[4.74,.17],[5.30,.20]],[[11.95,0],[12.38,.13],[12.97,.145]],[[20.86,0],[21.24,.16],[21.95,.17],[22.50,.04],[22.57,.04]],[[23.16,0],[23.62,.10],[25.23,.13]],[[28.38,0],[28.98,.13],[29.63,.15]],[[41.50,0],[41.94,.15],[42.44,.15],[42.86,.02],[45.47,0]],[[47.06,0],[47.62,.13],[48.0,.15]],[[52.80,0],[53.22,.12],[54.5,.14]],[[54.5,0],[57.03,.14]],[[57.40,0],[57.86,.10],[59.20,.11],[59.62,0]],[[60.22,0],[60.66,.11],[61.07,.12]],[[62.84,0],[63.30,.13],[64.2,.16]],[[65.46,0],[65.92,.14],[67.1,.17]],[[67.80,0],[68.18,.15],[68.9,.18]],[[72.16,0],[72.62,.12],[74.2,.14],[74.53,.145]],[[79.94,0],[80.42,.13],[80.83,.15]]];
-const Zp=[[[5.30,0],[7.97,.07]],[[7.97,0],[10.67,.07]],[[15.9,0],[18.07,.08]],[[18.07,0],[22.57,.05]],[[25.23,0],[29.63,.08]],[[32.87,0],[36.2,.10]],[[36.2,0],[40.63,.15]],[[45.47,0],[48.0,.03]],[[48.0,.20],[48.47,.20]],[[48.47,0],[52.0,.08]],[[61.07,0],[64.2,.05]],[[64.2,0],[67.1,.04]],[[71.13,.08],[71.75,0]],[[74.53,0],[77.9,.10]],[[77.9,0],[80.83,.05]]];
+const Zr=[[[0,.085],[.62,0]],[[4.34,0],[4.74,.17],[5.30,.20]],[[11.95,0],[12.38,.13],[12.97,.145]],[[20.86,0],[21.24,.16],[21.95,.17],[22.50,.04],[22.57,.04]],[[23.16,0],[23.62,.10],[25.23,.13]],[[28.38,0],[28.98,.13],[29.63,.15]],[[41.50,0],[41.94,.15],[42.44,.15],[42.86,.02],[45.47,0]],[[47.06,0],[47.62,.13],[48.0,.15]],[[52.80,0],[53.22,.12],[54.5,.14]],[[54.5,0],[57.03,.14]],[[57.40,0],[57.86,.10],[59.20,.11],[59.62,0]],[[60.22,0],[60.66,.11],[61.07,.12]],[[62.84,0],[63.30,.13],[64.2,.16]],[[72.16,0],[72.62,.12],[74.2,.14],[74.53,.145]],[[79.94,0],[80.42,.13],[80.83,.15]]];
+const Zp=[[[5.30,0],[7.97,.07]],[[7.97,0],[10.67,.07]],[[15.9,0],[18.07,.08]],[[18.07,0],[22.57,.05]],[[25.23,0],[29.63,.08]],[[32.87,0],[36.2,.10]],[[36.2,0],[40.63,.15]],[[45.47,0],[48.0,.03]],[[48.0,.20],[48.47,.20]],[[48.47,0],[52.0,.08]],[[61.07,0],[64.2,.05]],[[71.13,.08],[71.75,0]],[[74.53,0],[77.9,.10]],[[77.9,0],[80.83,.05]]];
 const lire=(Z,t)=>{let v=0;for(const k of Z)if(t>=k[0][0]-1e-6&&t<k[k.length-1][0]-.006)v+=kf(t,k,E.inOutCubic);return v;};
 function cadre(i,z){const k=segOf(i/30),f=TRACK[i],s=Math.max(1.06,CHINSC[k],540/f[0]+.004,540/(1080-f[0])+.004)+z;return [s,540-f[0]*s,clamp(CHINY-CHIN[i]*s,1920-1920*s,0)];}
 const css=m=>`translate(${px(m[1])},${px(m[2])}) scale(${m[0].toFixed(5)})`;
-/* ---------- objets 3D pré-rendus : dossier, 1re et dernière image, [x,y,l,h], emplacement (arr = derrière lui, dev = devant), image de référence au mur, marge ---------- */
-const B3=[['ouv',0,127,[0,0,1080,1560],'arr',26,1.07],['ouv_dev',78,136,[0,0,1080,1560],'dev'],['dix',406,487,[0,0,1080,1560],'arr',424,1.05],
+/* ---------- objets 3D pré-rendus : dossier, 1re et dernière image, [x,y,l,h], emplacement (arr = accroché au mur, dev = devant), image de référence au mur, marge ---------- */
+const B3=[['ouv',0,127,[0,0,1080,1560],'arr',26],['dix',406,487,[0,0,1080,1560],'arr',424],
 ['drap',924,985,[0,0,1080,1500],'arr',950,1.05],['eto',934,985,[0,0,1080,760],'arr',950,1.05],
-['cal27',2508,2634,[620,0,460,620],'arr',2570],['fin',2637,2683,[0,0,1080,1560],'arr',2660,1.05]]
+['cal27',2508,2634,[620,0,460,620],'arr',2570],['fin',2637,2683,[0,0,1080,1920],'arr',2660]]
 .map(([n,a,b,v,p,r,m=1])=>{const e=new Image();e.className='b';e.style.cssText=`left:${v[0]}px;top:${v[1]}px;width:${v[2]}px;height:${v[3]}px;transform-origin:0 0`;$(p).appendChild(e);return {n,a,b,v,p,r,m,e,fin:b};});
 /* ---------- éléments dessinés ---------- */
 $('oV').style.webkitMaskImage=$('oV').style.maskImage=`url(${COUPE})`;
 const h1=n=>{const x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x);},CF=Array.from({length:84},(_,k)=>{const e=document.createElement('div'),dv=k%3===0;e.className='cf';const l=(dv?20:13)+h1(k)*12;e.style.cssText=`width:${l}px;height:${l*(.45+.4*h1(k+50))}px;background:${['#ffffff','#7cc4ff','#ffffff','#f2c64b'][k%4]}`;$(dv?'oA':'oB').appendChild(e);const an=-Math.PI/2+(h1(k+9)-.5)*2.7,v=900+1500*h1(k+21);return {e,dv,vx:Math.cos(an)*v,vy:Math.sin(an)*v,r:h1(k+33)*6.28,w:4+9*h1(k+44),p:h1(k+66)*6.28};});
 const CO=['#ff7a59','#3fa7ff','#8a6bff','#29b67c'].map((c,k)=>{const d=document.createElement('div');d.className='com';d.style.top=(1296+k*130)+'px';const L=[[300,410],[250,340],[330,280],[280,430]][k];d.innerHTML=`<div class="av" style="left:18px;top:16px;width:84px;height:84px;background:${c}"></div><i style="left:126px;top:32px;width:${L[0]}px;background:#aab1c1"></i><i style="left:126px;top:66px;width:${L[1]}px"></i><svg width="82" height="82" viewBox="0 0 82 82"><circle cx="41" cy="41" r="37" fill="#fff" stroke="#c6ccd8" stroke-width="6"/><g><circle cx="41" cy="41" r="41" fill="${k===2?'#f0433a':'#1fbf63'}"/><path pathLength="1" d="${k===2?'M27 27 L55 55 M55 27 L27 55':'M23 43 L36 56 L60 28'}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;$('coms').appendChild(d);return {d,g:d.querySelector('g'),t0:85.40+k*.085,tc:[86.56,86.80,87.04,87.22][k]};});
+/* chiffres de la photo : zones adoucies qui s'allument (même image, pas de découpe) ; confettis blancs comme ceux de la photo du Real */
+const CH4=[...document.querySelectorAll('.ch')];[['M30 400 L150 486 L232 500 L196 1075 L40 1075 Z'],['M170 1070 L170 560 Q200 430 330 440 L440 470 L450 620 L400 1070 Z'],['M415 1060 L415 520 Q440 380 600 372 L735 420 L735 1060 Z'],['M700 1060 L700 560 Q700 290 880 262 Q1080 250 1080 450 L1080 900 L1000 1060 Z']].forEach(([d],k)=>{const v=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1080' height='1920'><filter id='f' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='16'/></filter><path d='${d}' fill='#fff' filter='url(#f)'/></svg>`)}")`;CH4[k].style.webkitMaskImage=CH4[k].style.maskImage=v;});
+const RC=Array.from({length:26},(_,k)=>{const e=document.createElement('div');e.className='cf';const l=13+h1(k+300)*12;e.style.cssText=`width:${l}px;height:${l*.5}px;background:${k%4?'#f4f4f2':'#dfe3ea'}`;$('rC').appendChild(e);return {e,x:h1(k+310)*1080,d:h1(k+320)*.42,v:900+700*h1(k+330),w:5+8*h1(k+340),p:h1(k+350)*6.28};});
 const TXT='Mon objectif pour 2027 : ';
 /* ---------- images de la trame ---------- */
 const nf=(i,n=4)=>String(i).padStart(n,'0'), charge=(e,s)=>{if(e.dataset.s===s)return;e.dataset.s=s;e.src=s;return e.decode();};
+const FOND=i=>i>=924&&i<=985; // seul passage détouré : un fond (le drapeau) passe derrière lui
 const ici=i=>B3.filter(o=>i>=o.a&&i<=o.fin);
 window.setFrame=async src=>{const i=+src.match(/(\d+)\.\w+$/)[1]-1,t=i/30,A=[charge($('cam'),src)];
-  if(ici(i).some(o=>o.p==='arr')||lire(Zr,t)>1e-4)A.push(charge($('fg'),`fg/${nf(i+1)}.webp`));
+  if(FOND(i))A.push(charge($('fg'),`fg/${nf(i+1)}.webp`));
   for(const o of ici(i))A.push(charge(o.e,`b3/${o.n}/${nf(Math.min(i,o.b))}.webp`));
   await Promise.all(A);};
 window.ready=Promise.all([...[...document.images].filter(i=>i.getAttribute('src')).map(im=>im.decode().catch(()=>{})),document.fonts.load("700 40px 'Montserrat Thin'"),document.fonts.ready]);
-window.seek=t=>{const i=R(t*30),zr=lire(Zr,t),zp=lire(Zp,t),F=cadre(i,zp+zr),D=cadre(i,zp+zr*.25),L=ici(i);
+window.seek=t=>{const i=R(t*30),zr=lire(Zr,t),zp=lire(Zp,t),F=cadre(i,zp+zr*.85),D=F,L=ici(i);
   /* facecam, décor et objets */
-  $('cam').style.transform=css(D); const det=L.some(o=>o.p==='arr')||zr>1e-4; if(vis('fg',det))$('fg').style.transform=css(F);
+  $('cam').style.transform=css(D); if(vis('fg',FOND(i)))$('fg').style.transform=css(F);
   for(const o of B3){const v=i>=o.a&&i<=o.fin;visi(o.e,v);if(!v)continue;let T='';if(o.p==='arr'&&o.r!=null){const Q=cadre(o.r,0),s=D[0]/Q[0],x=D[1]-Q[1]*s,y=D[2]-Q[2]*s,m=s*o.m,gx=o.m>1?540:0,gy=o.m>1?300:0;T=`translate(${px(x+gx*s*(1-o.m)+o.v[0]*(s-1))},${px(y+gy*s*(1-o.m)+o.v[1]*(s-1))}) scale(${m.toFixed(5)})`;}o.e.style.transform=T;}
+  /* Real (16e) : la photo entière se dresse sur la pelouse ; panoramique vers Ronaldo, dont les chiffres s'allument */
+  const wf=u=>E.inOutCubic(clamp((u-66.95)/.30)),w=wf(t),vw=Math.abs(wf(t+.0167)-wf(t-.0167))*1080;$('vxg').setAttribute('stdDeviation',`${(vw*.2).toFixed(1)} 0`);
+  vis('cam',!(t>=64.2-.002&&t<68.69));document.body.style.background=w>0&&w<1?'#22281f':'';
+  if(vis('R',t>=64.2-.002&&w<1)){const u=t-64.2,k=M.spring(u+.10,{zeta:.62,freq:1.7}),p=res(t,65.66,.6,2.2),s=.962+.006*u+.032*p,q=t-66.30;
+    $('R').style.transform=`translateX(${px(-1080*w)})`;$('R').style.filter=vw>6?'url(#vx)':'';$('rD').style.transform=`scale(${1.03+.012*u})`;
+    $('rP').style.transform=`perspective(1900px) rotateX(${(78*(1-k)).toFixed(3)}deg) rotateY(${(-5+2.9*u).toFixed(3)}deg) scale(${s.toFixed(5)})`;$('rS').style.transform=`scale(${s.toFixed(4)},${(1+1.1*clamp(1-k)).toFixed(4)})`;
+    RC.forEach(c=>{const on=q>c.d;c.e.style.visibility=on?'inherit':'hidden';if(!on)return;const v=q-c.d;c.e.style.transform=`translate(${px(c.x+22*Math.sin(v*4+c.p))},${px(-40+c.v*v)}) rotate(${(c.p+c.w*v*.4).toFixed(3)}rad) rotateX(${(c.p+c.w*v).toFixed(3)}rad)`;});}
+  if(vis('C',w>0&&t<69.06)){const u=t-67.1,T0=[67.92,68.02,68.12,68.22];$('C').style.transform=`translateX(${px(1080*(1-w))})`;$('C').style.filter=vw>6?'url(#vx)':'';
+    const b=res(t,67.94,.5,2.6);$('cB').style.transform=`scale(${(1.012+.012*u+.02*b).toFixed(5)})`;const nuit=.32*E.inOutCubic(clamp((t-67.10)/.30)),fin=clamp((t-68.3)/.3);$('cB').firstChild.style.filter=`brightness(${(1-nuit*(1-fin)).toFixed(3)})`;
+    CH4.forEach((e,k)=>{const a=clamp((t-T0[k])/.07),f=t>T0[k]?Math.exp(-6.5*(t-T0[k])):0;e.style.visibility=a>0?'inherit':'hidden';e.style.opacity=a;e.style.filter=`brightness(${(1+.55*f).toFixed(3)})`;});}
   /* l'OM : Gouiri entier, sous les sous-titres ; l'affiche monte, l'écusson se pose derrière, reflet et confettis sur TROPHÉE */
   const TO=68.70,mon=u=>1-Math.pow(1-clamp((u-TO)/.34),3.4);
   if(vis('O',t>=TO-1e-4&&t<71.1333-1e-4)){const y=1920*(1-mon(t+.034)),vy=Math.abs(mon(t+.05)-mon(t+.018))*1920,k=res(t,TO+.06,.60,2.1),ke=res(t,TO+.16,.52,1.9),en=E.inOutCubic(clamp((t-69.62)/.36)),tr=res(t,70.44,.55,2.6),u=t-TO;

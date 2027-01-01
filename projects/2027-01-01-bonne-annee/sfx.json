@@ -31,6 +31,24 @@
 },
 {
 "file": "../../assets/sfx/insert/insert_03.m4a",
+"t": 64.2,
+"gain": 0.15,
+"quoi": "photo Real"
+},
+{
+"file": "../../assets/sfx/insert/insert_02.m4a",
+"t": 67.0,
+"gain": 0.15,
+"quoi": "photo Ronaldo"
+},
+{
+"file": "../../assets/sfx/insert/insert_01.m4a",
+"t": 67.92,
+"gain": 0.15,
+"quoi": "1000"
+},
+{
+"file": "../../assets/sfx/insert/insert_03.m4a",
 "t": 68.72,
 "gain": 0.15,
 "quoi": "affiche de l'OM"
