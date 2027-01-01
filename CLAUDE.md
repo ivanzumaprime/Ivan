@@ -428,5 +428,8 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - Désormais : dans un insert, le personnage est **au centre de l'écran**, jamais poussé vers le bas. Si les sous-titres tombent sur son visage, je remonte
   l'image jusqu'à ce qu'ils passent **sous le menton** (sur le col), et je prolonge le bas de la photo (maillot uni, public flou) en l'étirant peu à peu
   (fonction `bas` de `projects/2027-01-01-jj-gabriel/src/calques.py`).
-- « Epic musique » est le nom validé pour `epic_musique.m4a` (« Epic Music ») ; ici gain 0.182, sans nivellement constant (le morceau ne monte pas).
+- « Epic musique » est le nom validé pour `epic_musique.m4a` (« Epic Music ») ; gain 0.182 (le morceau ne monte pas).
+- Musique finalement remplacée en V3 : Ivan a préféré `musique_mbappe_cr7.m4a` (« celle où je disais que Mbappé ne dépassera pas Ronaldo »), gain 0.343 avec `--constant`
+  (elle monte d'environ 8 dB).
+- Quand Ivan désigne une musique par une ancienne vidéo : retrouver la vidéo dans les `captions.json` de `projects/`, puis son morceau dans la liste ci-dessus.
 - « Bonne année 2027 » V5 validée par Ivan, rangée dans `exports/ivanzuma/` (les `.mp4` ne sont pas versés sur GitHub).
