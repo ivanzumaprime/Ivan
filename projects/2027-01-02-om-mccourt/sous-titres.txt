@@ -1,0 +1,33 @@
+0.12 MCCOURT:violet | scale=1.15
+0.98 SI T'AS
+1.34 PLUS / 1.54 D'ARGENT:orange
+2.02 DIS-LE NOUS | end=2.66
+2.80 ON VA / 3.04 OUVRIR
+3.28 UNE / 3.44 CAGNOTTE:orange | punch scale=1.10 end=3.82
+4.00 TU VEUX
+4.46 ENCORE
+4.80 FAIRE / 4.98 LE RAT:violet | scale=1.20
+5.44 AU MERCATO:orange
+6.00 D'HIVER:bleuciel | end=6.45
+6.56 EN NOUS / 6.80 DONNANT
+7.12 UN / 7.20 BUDGET:orange
+7.52 DE / 7.62 TRANSFERT:orange
+8.14 RIDICULE:magenta | punch scale=1.15 end=8.70
+8.88 ON EST
+9.06 DEUXIÈMES:vert | scale=1.15
+9.40 DE / 9.48 LIGUE:cyan 1:cyan | end=10.02
+10.10 SANS AVOIR / 10.50 RECRUTÉ
+10.90 UN SEUL:rouge / 11.14 JOUEUR:rouge | scale=1.10
+11.46 CET ÉTÉ | end=11.75
+11.92 ET / 11.98 J'SUIS
+12.28 PERSUADÉ
+12.86 D'UNE / 13.16 CHOSE | end=13.45
+13.70 INVERSEZ:magenta | scale=1.10
+14.16 LES / 14.24 BUDGETS:orange
+14.50 DE / 14.60 L'OM:cyan
+15.10 ET DU / 15.26 PSG:bleuciel | end=15.68
+15.82 J'VOUS / 16.24 GARANTIS
+16.82 QU'ON / 17.10 AURAIT
+17.36 DÉJÀ
+17.52 CINQ:vert / 17.76 LIGUE:or
+18.06 DES / 18.20 CHAMPIONS:or | end=18.48
