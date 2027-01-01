@@ -1,0 +1,44 @@
+0.12 IMAGINE / 0.66 QUE TU
+0.96 DOIS / 1.22 CHANGER
+1.50 TON NOM:magenta | scale=1.15
+1.92 POUR CELUI / 2.30 D'UN
+2.58 FOOTBALLEUR:cyan | end=3.0
+3.18 MOI
+3.34 C'EST PLUS / 3.66 FORT
+3.92 QUE MOI
+4.24 JE / 4.34 M'APPELLERAIS
+4.90 RONALDO:jaune | punch scale=1.15 end=5.38
+5.52 OUAIS
+5.74 VOUS ALLEZ / 6.12 ME DIRE
+6.36 QUE / 6.44 J'SUIS
+6.72 UN / 6.80 MATRIXÉ:menthe | punch scale=1.15 end=7.44
+7.56 MAIS / 7.64 JE M'EN
+7.98 FOUS:magenta | scale=1.15 end=8.18
+8.34 SON NOM:jaune
+8.98 IL / 9.14 RESPIRE
+9.66 L'AURA:or | scale=1.25 end=10.38
+10.48 LA / 10.66 CLASSE:or | scale=1.20 end=11.30
+11.48 TOUT | scale=1.25 end=11.78
+11.90 C'EST SÛR / 12.14 QUE
+12.24 JE / 12.34 M'APPELLERAIS
+12.88 PAS / 13.04 MESSI:bleuciel | scale=1.15 end=13.38
+13.50 ÇA / 13.60 M'ÉVOQUE
+14.20 RIEN:rouge / 14.54 DU TOUT:rouge
+14.90 À PART
+15.24 PEPSI:bleuciel | punch scale=1.25 end=15.74
+15.88 D'AILLEURS
+16.30 LES DEUX / 16.66 ONT
+16.92 LEUR / 17.14 VERSION
+17.50 ZÉRO:vert | punch scale=1.30 end=17.82
+17.94 PEPSI:bleuciel
+18.28 C'EST / 18.52 ZÉRO:vert
+18.80 SUCRE | scale=1.20 end=19.08
+19.20 ET MESSI:bleuciel
+19.66 C'EST / 19.86 ZÉRO:vert
+20.10 BALLON:or / 20.40 D'OR:or
+20.72 MÉRITÉ:magenta | punch scale=1.15 end=21.08
+21.22 ET TOI
+21.62 DIS-MOI
+22.08 EN / 22.18 COMMENTAIRE:cyan
+22.58 TU / 22.72 CHOISIRAIS
+23.22 QUEL / 23.40 NOM:magenta ? | scale=1.20 end=23.62

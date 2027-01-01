@@ -392,3 +392,16 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   et mon contrôle ne l'a pas vu parce que la musique masquait le silence.
 - Désormais : la fin d'une prise se cale sur la **dernière voix réelle**, pas sur un souffle, et je contrôle les blancs sur la **voix seule**,
   avant la musique (`tools/verif_blancs.py`). Un blanc « COUPE » de plus de 0,40 s est resserré avant l'envoi.
+
+### 2027-01-02 — « Endrick / hosto », « OM – PSG », « McCourt », « Ronaldo / Pepsi »
+- **Un univers d'animation par vidéo.** Ivan a refusé que McCourt reprenne les persos et le stade de l'OM – PSG : chaque vidéo a ses propres
+  objets, décors et couleurs. Ne pas recycler les animations codées d'une vidéo à l'autre.
+- **Animations codées en 3D bienvenues quand il les demande** (persos à tête de logo, lit d'hôpital, tirelire) : three.js, une fonction pure du temps,
+  rendu par `src/rendu3d.js`. Exemples : `2027-01-02-endrick-hosto/src/lit.js`, `…-rulli-donnarumma/src/persos.js`, `…-om-mccourt/src/tirelire.js`,
+  `…-ronaldo-pepsi/src/ballons.js`.
+- **Fin en facecam seule** sur « Endrick » : Ivan a retiré les deux détourés placés derrière lui à la fin.
+- **Musique** : le 02/01 Ivan a demandé que je choisisse une musique pour chaque facecam montée ce jour-là. Nouvelles musiques : `musique_endrick_hosto.m4a`
+  (22 s) et `musique_om_psg.m4a` (14 s, fin prolongée par une reprise du même passage). Un enregistrement d'écran peut commencer par un bout d'un
+  autre son : couper au vrai début (silence net entre les deux). Noms choisis par moi.
+- **Sauvegarder au fur et à mesure** sur GitHub (code, sous-titres, coupes) et envoyer chaque version dès qu'elle est rendue.
+- Outil ajouté : `tools/mots_parakeet.py` (mots calés par prise quand Whisper n'est pas disponible).
