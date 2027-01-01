@@ -433,3 +433,8 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   (elle monte d'environ 8 dB).
 - Quand Ivan désigne une musique par une ancienne vidéo : retrouver la vidéo dans les `captions.json` de `projects/`, puis son morceau dans la liste ci-dessus.
 - « Bonne année 2027 » V5 validée par Ivan, rangée dans `exports/ivanzuma/` (les `.mp4` ne sont pas versés sur GitHub).
+
+### 2027-01-01 — retours sur « Endrick / Mourinho » (V1 → V2) — une image ne revient pas
+- J'avais remontré l'image du stade sur « il se fracture le pied », avec Endrick mis en avant à la place de Mourinho : Ivan l'a retirée (« ne remets pas l'insert ici »).
+- Désormais : **une image ne sert qu'une fois par vidéo**, même si elle contient deux personnages ou si l'éclairage change. La seule exception est une image en
+  deux parties qu'Ivan commente lui-même (« en haut », « en bas », règle du 2026-12-07). Sans autre image : facecam avec zooms fluides.

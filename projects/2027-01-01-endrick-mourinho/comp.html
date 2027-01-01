@@ -1,8 +1,7 @@
 <!doctype html>
 <!-- 2027-01-01 — « Endrick, l'excuse de Mourinho » (27,23 s, 9 prises)
       1.90 C1 MOURINHO A UNE EXCUSE → image d'Ivan (stade) : Mourinho éclairé, Endrick dans l'ombre, éclairé à son tour sur ENDRICK (3.86)
-     11.90 C2 SE FRACTURE LE PIED → même image, deuxième partie : Endrick mis en avant, Mourinho dans l'ombre, la croix rouge de l'image bat sur LE PIED et CINQ MOIS
-     25.95 C3 OU TU TE CASSES À L'AC MILAN → photo d'Ivan entière, pile au centre, fond neutre
+     25.95 C2 OU TU TE CASSES À L'AC MILAN → photo d'Ivan entière, pile au centre, fond neutre
       Facecam seule ailleurs, zooms à plat. Pas de titre, picto, décor inventé ni étalonnage. Musique : « PSG – Villa ». -->
 <html><head><meta charset="utf-8">
 <style>
@@ -18,23 +17,20 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}*{
 <div id="L2" class="layer"><div id="mi"><img src="a/milan.jpg"></div></div>
 <script src="../_commun/facecam.js"></script><script>
 const Z=[[[0,0],[1.2,.03],[1.95,.05]],[[4.3,0],[5.9,.04],[6.3,.05],[6.6,.14],[7,.15]],
-  [[7,0],[8.8,.035],[9.15,.04],[9.5,.11],[10.15,.12],[10.5,.05],[11.5667,.08]],[[11.5667,.02],[12,.04]],
+  [[7,0],[8.8,.035],[9.15,.04],[9.5,.11],[10.15,.12],[10.5,.05],[11.5667,.08]],[[11.5667,0],[11.9,.02],[12.3,.13],[12.65,.13],[13.15,.03],[13.45,.04],[13.75,.14],[14.9,.16]],
   [[14.9,0],[15.8,.03],[16.2,.13],[16.7,.14]],[[16.7,.02],[18.6,.11]],
   [[18.6,0],[19.4,.03],[19.7,.1],[20.15,.1],[20.5,.02],[21.05,.03],[21.35,.13],[21.7,.14]],
   [[21.7,.14],[22.2,.14],[22.6,.03],[24.1,.05],[24.5,.1],[25.0333,.11]],[[25.0333,0],[26,.05]]];
-const A0=1.9,A1=4.3,B0=11.9,B1=14.9,C0=25.9333,eq=(a,t)=>on(t,a[0]-1e-4,a[1]-.002);
-function c1(t){const a=eq([A0,A1],t),b=eq([B0,B1],t);$('fc').style.visibility=(a&&t>A0+.3)||b||t>=C0-1e-4?'hidden':'visible';if(!vis('L1',a||b))return;
-  let s,x=0,y=0,mo,en,fo,pm,pe,cr=1,rot=0,ox=540,oy=1000;$('L1').style.clipPath='';
-  if(a){const e=E.enter(P(t,A0,.3)),z=P(t,A0,2.4),q=E.inOutSine(P(t,3.84,.3)),f=t>=3.9?Math.exp(-(t-3.9)*5):0;
+const A0=1.9,A1=4.3,C0=25.9333,eq=(a,t)=>on(t,a[0]-1e-4,a[1]-.002);
+function c1(t){const a=eq([A0,A1],t);$('fc').style.visibility=(a&&t>A0+.3)||t>=C0-1e-4?'hidden':'visible';if(!vis('L1',a))return;
+  $('L1').style.clipPath='';
+  const e=E.enter(P(t,A0,.3)),z=P(t,A0,2.4),q=E.inOutSine(P(t,3.84,.3)),f=t>=3.9?Math.exp(-(t-3.9)*5):0;
     const X=lerp(1500,-420,e);if(e<1)$('L1').style.clipPath=`polygon(${X+380}px 0,1080px 0,1080px 1920px,${X}px 1920px)`;
-    ox=420;oy=560;s=lerp(1.09,1.03,E.outCubic(P(t,A0,1.1)))+.012*z+.01*q;const h=E.inOutSine(P(t,2.5,.35))-E.inOutSine(P(t,2.95,.5));
-    mo=lerp(1.1,.8,q);en=lerp(.16,1.02,q)+.22*f;fo=lerp(.62,.72,q);pm=[-3*z,-5*h];pe=[3*z,0];cr=1;$('cr').style.opacity=.25+.75*q;}
-  else{const u=t-B0,z=P(t,B0,3),sh=Math.exp(-u*9)*9;ox=690;oy=1170;s=lerp(1.16,1.05,E.outCubic(P(t,B0,.45)))+.055*E.inOutSine(z);x=sh*Math.sin(u*62);y=sh*Math.cos(u*48);
-    mo=.2;en=1.03;fo=.5;pm=[-4*z,0];pe=[3*z,0];$('cr').style.opacity=1;
-    const bt=(t0,k,w)=>t>=t0?k*Math.exp(-(t-t0)*w)*Math.cos((t-t0)*11):0;cr=1.12+bt(12.27,.75,5)+bt(13.5,.4,6)+bt(13.75,.25,7)+bt(14.35,.18,6);}
-  $('tw').style.transformOrigin=`${ox}px ${oy}px`;$('tw').style.transform=`translate(${x}px,${y}px) scale(${s})`;
+    const s=lerp(1.09,1.03,E.outCubic(P(t,A0,1.1)))+.012*z+.01*q;const h=E.inOutSine(P(t,2.5,.35))-E.inOutSine(P(t,2.95,.5));
+    const mo=lerp(1.1,.8,q);en=lerp(.16,1.02,q)+.22*f,fo=lerp(.62,.72,q),pm=[-3*z,-5*h],pe=[3*z,0];$('cr').style.opacity=.25+.75*q;
+  $('tw').style.transformOrigin='420px 560px';$('tw').style.transform=`scale(${s})`;
   $('fo').style.filter=`brightness(${fo})`;$('mo').style.filter=`brightness(${mo})`;$('en').style.filter=`brightness(${en})`;
-  $('mo').style.transform=`translate(${pm[0]}px,${pm[1]}px)`;$('en').style.transform=`translate(${pe[0]}px,${pe[1]}px)`;$('cr').style.transform=`translate(${pe[0]}px,0) scale(${cr})`;}
+  $('mo').style.transform=`translate(${pm[0]}px,${pm[1]}px)`;$('en').style.transform=`translate(${pe[0]}px,${pe[1]}px)`;$('cr').style.transform=`translate(${pe[0]}px,0)`;}
 function c3(t){if(!vis('L2',t>=C0-1e-4))return;const u=t-C0,k=M.spring(u+.07,{zeta:.66,freq:2.3});$('mi').style.transform=`translateY(${260*(1-k)}px) rotate(${-9*(1-k)}deg) scale(${lerp(.45,1,k)+.014*u})`;$('mi').style.opacity=clamp((u+.034)/.1);}
 window.seek=t=>{camera(t,Z);c1(t);c3(t);};
 </script></body></html>
