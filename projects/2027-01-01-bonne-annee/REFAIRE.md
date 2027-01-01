@@ -9,6 +9,9 @@ viennent d'une première version du plan (images envoyées dans une autre sessio
 Modèles (dossier `~/.cache/ivan-models`, ou variable `IVAN_MODELES`) : `face_landmarker.task` et `rvm.onnx`, adresses en tête de
 `tools/visage_mediapipe.py` et `tools/detourage_prises.py`. npm : `three@0.170 esbuild world-atlas @fontsource/m-plus-rounded-1c`.
 
+Déjà dans le dépôt : calques des trois affiches (`a/r_*`, `a/c_*`, `a/o_*`), écusson, pose de la tête, trajectoire du ballon, scènes 3D compilées.
+Les autres calques et tous les rendus (`.gitignore`) se refont avec les étapes ci-dessous.
+
 Depuis ce dossier :
 
 1. Coupe : `rush.mp4` + `audio16k.wav` (mono 16 kHz), puis `python3 ../../tools/coupe_prises.py "$(cat coupe.json)" --niveau` → `fr/`, `cut.mov`, `cuts.json`.

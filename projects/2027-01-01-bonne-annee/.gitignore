@@ -1,0 +1,16 @@
+# Rendus et calques que les scripts refont (marche à suivre : REFAIRE.md)
+/b3
+/emo
+/fg
+/fr
+/mur
+/out
+/subpng
+/test
+/a/ballons.js
+/a/globe.js
+/a/perso*
+/a/p_*.png
+/a/m_*.png
+/a/om_contours.json
+/a/affiches_controle.jpg
