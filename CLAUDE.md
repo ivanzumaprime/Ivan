@@ -438,3 +438,7 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - J'avais remontré l'image du stade sur « il se fracture le pied », avec Endrick mis en avant à la place de Mourinho : Ivan l'a retirée (« ne remets pas l'insert ici »).
 - Désormais : **une image ne sert qu'une fois par vidéo**, même si elle contient deux personnages ou si l'éclairage change. La seule exception est une image en
   deux parties qu'Ivan commente lui-même (« en haut », « en bas », règle du 2026-12-07). Sans autre image : facecam avec zooms fluides.
+
+### 2027-01-01 — « Endrick / Mourinho » (V3) — musique triste
+- Ivan a trouvé la musique « PSG – Villa » pas adaptée et a demandé « une musique déjà triste que je t'avais donnée ». Proposées : `musique_club_disparu.m4a`
+  (lente, la mineur, sombre ; gain 0.355 avec `--constant`) en V3, et `lacrimosa.m4a` (ré mineur, plus dramatique) en variante. Choix à confirmer par Ivan.
