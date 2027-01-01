@@ -392,3 +392,16 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   et mon contrôle ne l'a pas vu parce que la musique masquait le silence.
 - Désormais : la fin d'une prise se cale sur la **dernière voix réelle**, pas sur un souffle, et je contrôle les blancs sur la **voix seule**,
   avant la musique (`tools/verif_blancs.py`). Un blanc « COUPE » de plus de 0,40 s est resserré avant l'envoi.
+
+### 2027-01-01 — retours sur « Bonne année 2027 » (V1 → V2)
+- Même avec « carte blanche », Ivan a retiré presque tout ce que j'avais **fabriqué sans image de lui** : calendrier au mur, toque, globe, emploi du temps
+  déchiré, ballon sur la tête, grille de ses réactions, maillot, écusson 3D, mur de 52 semaines, son perso avec des pochettes, mur de ses anciennes affiches,
+  et les anciennes affiches réutilisées (Mourinho–Pérez, Cristiano, Genesio) avec coupes et ballons ajoutés dessus.
+- Désormais : « carte blanche » = zooms fluides, rythme, et animation des **images qu'il fournit pour cette vidéo**. Pas d'objet 3D ni de décor fabriqué pour
+  illustrer chaque mot, pas d'affiche d'une ancienne vidéo réutilisée sans qu'il le demande. Sans image : facecam seule.
+- Il n'a **pas** retiré : ballons 2026 → 2027 et mois qui s'envolent (début), ballons « 18 », drapeau espagnol et 2 étoiles, champ de commentaire, calendrier du
+  31 décembre, commentaires cochés, lâcher de ballons final. Ce n'est pas une règle générale : peu d'objets, seulement sur les moments forts.
+- Une **prédiction** (titre, trophée, record) s'illustre avec la photo de référence d'Ivan, entière, sans rien superposer dessus à part des confettis légers.
+- **Rush HD par lien Google Drive** : `https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t` (plages `curl -r` en parallèle).
+  Le rush envoyé dans le chat est compressé en 360×640 : toujours demander le lien Drive avant le montage. Le son du fichier d'origine (DJI Mimo) a **44 ms**
+  de retard sur la version du chat (silence de l'encodeur AAC) : comparer les deux sons avant de réutiliser des coupes.

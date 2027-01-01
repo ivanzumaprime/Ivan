@@ -1,27 +1,26 @@
 # Bonne année 2027 — refaire ou modifier le montage
 
-Le rush (`dji_mimo_20270101_175210…mp4`) n'est pas dans le dépôt : Ivan doit le renvoyer si la session a été recréée.
-Le fichier reçu était en 360×640 (compressé à l'envoi). Avec l'original en HD, tout le reste est réutilisable tel quel.
+**Version actuelle : V2** (retours d'Ivan du 2027-01-01). Déroulé visuel seconde par seconde : en tête de `comp.html`.
+La V1, avec tous les objets qu'Ivan a fait retirer, est dans le commit `77dc216` (les scripts et calques `a/r_*`, `a/c_*`, `a/o_*` qui restent ici ne servent plus à la V2,
+pas plus que `carte.js`, `planche.py`, `src/carte.py`, `src/calques.py` d'un premier plan).
 
-Déroulé visuel complet, seconde par seconde : en tête de `comp.html`. Les fichiers `carte.js`, `planche.py`, `src/carte.py` et `src/calques.py`
-viennent d'une première version du plan (images envoyées dans une autre session) et ne servent pas à cette V1.
+Le rush n'est pas dans le dépôt : original HD (HEVC 1728×3072, 2,5 Go) sur le Google Drive d'Ivan, à lui redemander. Le fichier du chat est en 360×640.
 
 Modèles (dossier `~/.cache/ivan-models`, ou variable `IVAN_MODELES`) : `face_landmarker.task` et `rvm.onnx`, adresses en tête de
-`tools/visage_mediapipe.py` et `tools/detourage_prises.py`. npm : `three@0.170 esbuild world-atlas @fontsource/m-plus-rounded-1c`.
+`tools/visage_mediapipe.py` et `tools/detourage_prises.py`. npm : `three@0.170 esbuild @fontsource/m-plus-rounded-1c`.
 
-Déjà dans le dépôt : calques des trois affiches (`a/r_*`, `a/c_*`, `a/o_*`), écusson, pose de la tête, trajectoire du ballon, scènes 3D compilées.
-Les autres calques et tous les rendus (`.gitignore`) se refont avec les étapes ci-dessous.
+**À venir** : photos d'Ivan pour « seizième Ligue des champions » (64,20–67,10 s) et « les 1 000 buts » (67,10–68,70 s) ; facecam seule en attendant.
 
 Depuis ce dossier :
 
-1. Coupe : `rush.mp4` + `audio16k.wav` (mono 16 kHz), puis `python3 ../../tools/coupe_prises.py "$(cat coupe.json)" --niveau` → `fr/`, `cut.mov`, `cuts.json`.
-2. Tête et menton : `../../tools/visage_mediapipe.py` → `facetrack.js`, `mentontrack.js`. Détourage d'Ivan : `../../tools/detourage_prises.py` → `fg/`.
+1. Coupe : dans un dossier contenant `rush.mp4` (HD), `python3 tools/coupe_hd.py <ce dossier> 0.044` → `fr/`, `cut.wav`, `cut16k.wav` (≈ 1 min 15) ; lier `fr/` ici.
+2. Tête et menton : `../../tools/visage_mediapipe.py` → `facetrack.js`, `mentontrack.js`. Détourage d'Ivan, seulement les prises utiles (≈ 7 min) :
+   `../../tools/detourage_prises.py PART 4 0,3,4,5,6,7,8,11,12,15,16,17,18,19,20,21,23,25,26` → `fg/`.
 3. Sous-titres : `../../tools/mkcap.py sous-titres.txt 89.4667`, puis `node ../../tools/sous_titres_par.js captions.json subpng 1080 1920 30 89.4667 4`.
-4. Données 3D dans `a/` : `../../tools/ballons.py <police m-plus-rounded 900> a/ballons.js 0 1 2 5 6 7 8 etoile`, `src/globe.py <node_modules>`,
-   `src/donnees.py`, `../../tools/pose_tete.py 352 388` (toque), `src/jongle.py` (ballon sur la tête).
-5. Objets 3D : `cd src && esbuild ballons3d.js --bundle --minify --outfile=ballons3d.bundle.js`, puis `src/rendu3d.sh 1` à `4` en parallèle → `b3/`.
-6. Images : détourer `a/m_bureau.png` (0.4), `a/m_cr7.png` et `a/m_genesio.png` (0.35) avec `../../tools/detourage_rvm_image.py` depuis les affiches
-   citées dans `src/affiches.py`, puis `src/affiches.py`, `src/emotions.py`, `src/mur.py`.
+4. Données 3D dans `a/` : `../../tools/ballons.py <police m-plus-rounded 900> a/ballons.js 0 1 2 5 6 7 8 etoile`, `src/donnees.py`.
+5. Objets 3D : `cd src && esbuild ballons3d.js --bundle --minify --outfile=ballons3d.bundle.js`, puis `src/rendu3d.sh 1` à `4` en parallèle → `b3/`
+   (la V2 n'utilise que `ouv`, `ouv_dev`, `dix`, `drap`, `eto`, `cal27`, `fin`).
+6. Insert OM : `python3 src/gouiri.py <png d'Ivan>` → `a/gouiri_coupe.png`, `a/coupe_masque.js`, `a/om_rond.png` (déjà dans le dépôt).
 7. Rendu : `render.js comp.html out --dur 89.4667 --cam fr/%04d.jpg --workers 4` (≈ 4 min ; `--from/--to` pour un seul passage), puis `assemble.py`
-   avec `--audio cut.mov --subs subpng/sub_%05d.png --sfx sfx.json`.
+   avec `--audio cut.wav --subs subpng/sub_%05d.png --sfx sfx.json`.
 8. Contrôles : `../../tools/controle_tete.py`, `../../tools/verif_blancs.py 0.30 -44`, `qa.py`, retranscription de la vidéo finale.

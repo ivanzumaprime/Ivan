@@ -13,204 +13,66 @@
 },
 {
 "file": "../../assets/sfx/insert/insert_03.m4a",
-"t": 8.5,
-"gain": 0.15,
-"quoi": "calendrier au mur"
-},
-{
-"file": "../../assets/sfx/insert/insert_02.m4a",
-"t": 10.74,
-"gain": 0.15,
-"quoi": "pages jusqu à juillet"
-},
-{
-"file": "../../assets/sfx/insert/insert_01.m4a",
-"t": 12.24,
-"gain": 0.15,
-"quoi": "toque"
-},
-{
-"file": "../../assets/sfx/insert/insert_03.m4a",
 "t": 13.6,
 "gain": 0.15,
 "quoi": "ballons 18"
 },
 {
 "file": "../../assets/sfx/insert/insert_02.m4a",
-"t": 15.76,
-"gain": 0.15,
-"quoi": "globe"
-},
-{
-"file": "../../assets/sfx/insert/insert_01.m4a",
-"t": 20.32,
-"gain": 0.15,
-"quoi": "emploi du temps"
-},
-{
-"file": "../../assets/sfx/insert/insert_03.m4a",
-"t": 21.03,
-"gain": 0.15,
-"quoi": "déchirure"
-},
-{
-"file": "../../assets/sfx/insert/insert_02.m4a",
-"t": 25.6,
-"gain": 0.15,
-"quoi": "ballon sur la tête"
-},
-{
-"file": "../../assets/sfx/insert/insert_01.m4a",
-"t": 28.12,
-"gain": 0.15,
-"quoi": "émotions"
-},
-{
-"file": "../../assets/sfx/insert/insert_03.m4a",
-"t": 28.46,
-"gain": 0.15,
-"quoi": "émotions"
-},
-{
-"file": "../../assets/sfx/insert/insert_02.m4a",
-"t": 28.74,
-"gain": 0.15,
-"quoi": "émotions"
-},
-{
-"file": "../../assets/sfx/insert/insert_01.m4a",
 "t": 30.84,
 "gain": 0.15,
 "quoi": "drapeau"
 },
 {
-"file": "../../assets/sfx/insert/insert_03.m4a",
+"file": "../../assets/sfx/insert/insert_01.m4a",
 "t": 32.1,
 "gain": 0.15,
 "quoi": "2e étoile"
 },
 {
-"file": "../../assets/sfx/insert/insert_02.m4a",
-"t": 34.06,
-"gain": 0.15,
-"quoi": "maillot"
-},
-{
-"file": "../../assets/sfx/insert/insert_01.m4a",
-"t": 37.34,
-"gain": 0.15,
-"quoi": "maillot hissé"
-},
-{
 "file": "../../assets/sfx/insert/insert_03.m4a",
-"t": 42.68,
+"t": 68.72,
 "gain": 0.15,
-"quoi": "écusson"
+"quoi": "affiche de l'OM"
 },
 {
 "file": "../../assets/sfx/insert/insert_02.m4a",
-"t": 44.5,
-"gain": 0.15,
-"quoi": "ballon"
-},
-{
-"file": "../../assets/sfx/insert/insert_01.m4a",
-"t": 49.56,
-"gain": 0.15,
-"quoi": "52 semaines"
-},
-{
-"file": "../../assets/sfx/insert/insert_03.m4a",
-"t": 52.96,
-"gain": 0.15,
-"quoi": "tout tombe"
-},
-{
-"file": "../../assets/sfx/insert/insert_02.m4a",
-"t": 59.4,
-"gain": 0.15,
-"quoi": "perso"
-},
-{
-"file": "../../assets/sfx/insert/insert_01.m4a",
-"t": 64.2,
-"gain": 0.15,
-"quoi": "Real"
-},
-{
-"file": "../../assets/sfx/insert/insert_03.m4a",
-"t": 65.72,
-"gain": 0.15,
-"quoi": "16"
-},
-{
-"file": "../../assets/sfx/insert/insert_02.m4a",
-"t": 66.26,
-"gain": 0.15,
-"quoi": "coupe"
-},
-{
-"file": "../../assets/sfx/insert/insert_01.m4a",
-"t": 67.02,
-"gain": 0.15,
-"quoi": "panoramique"
-},
-{
-"file": "../../assets/sfx/insert/insert_03.m4a",
-"t": 67.72,
-"gain": 0.15,
-"quoi": "tête de Cristiano"
-},
-{
-"file": "../../assets/sfx/insert/insert_02.m4a",
-"t": 68.6,
-"gain": 0.15,
-"quoi": "le ballon passe"
-},
-{
-"file": "../../assets/sfx/insert/insert_01.m4a",
-"t": 70.32,
+"t": 70.48,
 "gain": 0.15,
 "quoi": "trophée"
 },
 {
-"file": "../../assets/sfx/insert/insert_03.m4a",
-"t": 74.78,
-"gain": 0.15,
-"quoi": "mur"
-},
-{
-"file": "../../assets/sfx/insert/insert_02.m4a",
+"file": "../../assets/sfx/insert/insert_01.m4a",
 "t": 80.94,
 "gain": 0.15,
 "quoi": "commentaire"
 },
 {
-"file": "../../assets/sfx/insert/insert_01.m4a",
+"file": "../../assets/sfx/insert/insert_03.m4a",
 "t": 83.12,
 "gain": 0.15,
 "quoi": "envoi"
 },
 {
-"file": "../../assets/sfx/insert/insert_03.m4a",
+"file": "../../assets/sfx/insert/insert_02.m4a",
 "t": 83.78,
 "gain": 0.15,
 "quoi": "calendrier 2027"
 },
 {
-"file": "../../assets/sfx/insert/insert_02.m4a",
+"file": "../../assets/sfx/insert/insert_01.m4a",
 "t": 85.44,
 "gain": 0.15,
 "quoi": "commentaires"
 },
 {
-"file": "../../assets/sfx/insert/insert_01.m4a",
+"file": "../../assets/sfx/insert/insert_03.m4a",
 "t": 86.58,
 "gain": 0.15,
 "quoi": "coche"
 },
 {
-"file": "../../assets/sfx/insert/insert_03.m4a",
+"file": "../../assets/sfx/insert/insert_02.m4a",
 "t": 87.98,
 "gain": 0.15,
 "quoi": "2027"
