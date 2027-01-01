@@ -416,3 +416,9 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
 - Ivan a refusé la photo du Real posée sur une **pelouse et une tribune refabriquées** : « je ne veux pas un terrain redessiné en fond, un truc neutre normal ».
 - Désormais : quand une photo ne remplit pas l'écran et que son décor ne se prolonge pas naturellement, elle est montrée **entière, pile au centre**
   (horizontal et vertical), sur un **fond neutre uni** (gris très clair, léger dégradé), avec une ombre douce. Rien d'autre : ni décor refabriqué, ni confettis.
+
+### 2027-01-01 — musique de « Bonne année 2027 » (V5)
+- `musique_motivacional.m4a` (89,4 s, −12,4 LUFS, son TikTok « Motivacional » de Drew, enregistrement d'écran envoyé par Ivan, début parasite retiré ;
+  utilisée sur « Bonne année 2027 », gain 0.351 après nivellement). Nom choisi par moi, pas encore validé par Ivan.
+- Morceau qui monte beaucoup : `tools/musique_fond.py <musique> <durée> --constant` (volume sur 3 s identique du début à la fin).
+- Changer seulement le son : `assemble.py --video <vidéo déjà assemblée> --audio … --sfx …` reprend l'image sans la réencoder (quelques secondes).

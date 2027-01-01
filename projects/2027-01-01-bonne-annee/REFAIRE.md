@@ -1,6 +1,7 @@
 # Bonne année 2027 — refaire ou modifier le montage
 
-**Version actuelle : V4** (retours d'Ivan du 2027-01-01 ; V2 = commit `d1aa0c2`, V3 = `c1ee0ad`). Déroulé visuel seconde par seconde : en tête de `comp.html`.
+**Version actuelle : V5** (V4 + musique `music_bed.m4a`, faite par `../../tools/musique_fond.py ../../assets/music/musique_motivacional.m4a 89.4667 --constant`).
+Image : V4 (retours d'Ivan du 2027-01-01 ; V2 = commit `d1aa0c2`, V3 = `c1ee0ad`). Déroulé visuel seconde par seconde : en tête de `comp.html`.
 La V1, avec tous les objets qu'Ivan a fait retirer, est dans le commit `77dc216` (les scripts et calques `a/r_*`, `a/c_*`, `a/o_*` qui restent ici ne servent plus à la V2,
 pas plus que `carte.js`, `planche.py`, `src/carte.py`, `src/calques.py` d'un premier plan).
 

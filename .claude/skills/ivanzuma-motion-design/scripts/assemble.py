@@ -14,7 +14,7 @@ Voix normalisée en loudnorm (-14 LUFS, -1.5 dBTP), bruitages mixés sans normal
 import argparse, json, subprocess, sys
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--frames', required=True)
+ap.add_argument('--frames')
 ap.add_argument('--audio', required=True)
 ap.add_argument('--out', required=True)
 ap.add_argument('--subs')
@@ -22,9 +22,16 @@ ap.add_argument('--sfx')
 ap.add_argument('--fps', default='30')
 ap.add_argument('--lufs', default='-14')
 ap.add_argument('--crf', default='19')
+ap.add_argument('--video', help='vidéo déjà assemblée : son image est reprise telle quelle (sans réencodage), seul le son est refait ; --frames et --subs sont ignorés')
 a = ap.parse_args()
+if not (a.frames or a.video):
+    ap.error('--frames ou --video requis')
 
-cmd = ['ffmpeg', '-v', 'error', '-y', '-framerate', a.fps, '-i', a.frames]
+if a.video:
+    a.subs = None
+    cmd = ['ffmpeg', '-v', 'error', '-y', '-i', a.video]
+else:
+    cmd = ['ffmpeg', '-v', 'error', '-y', '-framerate', a.fps, '-i', a.frames]
 vi = 0; n = 1
 if a.subs:
     cmd += ['-framerate', a.fps, '-i', a.subs]; si = n; n += 1
@@ -33,7 +40,9 @@ sfx = json.load(open(a.sfx)) if a.sfx else []
 for s in sfx:
     cmd += ['-i', s['file']]
 fc = []
-if a.subs:
+if a.video:
+    pass
+elif a.subs:
     fc.append(f'[{vi}:v][{si}:v]overlay=0:0:format=auto,format=yuv420p[vv]')
 else:
     fc.append(f'[{vi}:v]format=yuv420p[vv]')
@@ -44,10 +53,10 @@ for k, s in enumerate(sfx):
     fc.append(f'[{ai + 1 + k}:a]adelay={ms}:all=1,volume={s.get("gain", 0.8)},aresample=48000[s{k}]')
     mix.append(f'[s{k}]')
 fc.append(f'{"".join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,alimiter=limit=0.8:level=false[a]')
-cmd += ['-filter_complex', ';'.join(fc), '-map', '[vv]', '-map', '[a]',
-        '-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-profile:v', 'high',
-        '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
-        '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', a.out]
+cmd += ['-filter_complex', ';'.join(fc), '-map', f'{vi}:v' if a.video else '[vv]', '-map', '[a]']
+cmd += ['-c:v', 'copy'] if a.video else ['-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-profile:v', 'high',
+        '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709']
+cmd += ['-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', a.out]
 r = subprocess.run(cmd)
 if r.returncode:
     sys.exit(r.returncode)
