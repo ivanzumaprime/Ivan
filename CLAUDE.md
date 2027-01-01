@@ -422,3 +422,11 @@ Le compte Instagram est relié à une Page Facebook. Toujours avec la validation
   utilisée sur « Bonne année 2027 », gain 0.351 après nivellement). Nom choisi par moi, pas encore validé par Ivan.
 - Morceau qui monte beaucoup : `tools/musique_fond.py <musique> <durée> --constant` (volume sur 3 s identique du début à la fin).
 - Changer seulement le son : `assemble.py --video <vidéo déjà assemblée> --audio … --sfx …` reprend l'image sans la réencoder (quelques secondes).
+
+### 2027-01-01 — retours sur « JJ Gabriel au Real » (V1 → V2) — personnage centré
+- Ivan a trouvé Gabriel **trop bas** sur l'image du Ballon d'Or (je l'avais descendue pour mettre les sous-titres entre le trophée et le visage).
+- Désormais : dans un insert, le personnage est **au centre de l'écran**, jamais poussé vers le bas. Si les sous-titres tombent sur son visage, je remonte
+  l'image jusqu'à ce qu'ils passent **sous le menton** (sur le col), et je prolonge le bas de la photo (maillot uni, public flou) en l'étirant peu à peu
+  (fonction `bas` de `projects/2027-01-01-jj-gabriel/src/calques.py`).
+- « Epic musique » est le nom validé pour `epic_musique.m4a` (« Epic Music ») ; ici gain 0.182, sans nivellement constant (le morceau ne monte pas).
+- « Bonne année 2027 » V5 validée par Ivan, rangée dans `exports/ivanzuma/` (les `.mp4` ne sont pas versés sur GitHub).

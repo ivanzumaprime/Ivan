@@ -3,8 +3,8 @@
       4.68 C1 LE MEILLEUR JOUEUR DE TOUS LES TEMPS → photo d'Ivan (tunnel) : Cristiano éclairé, Gabriel en silhouette noire ; 7.17 LE FUTUR MEILLEUR JOUEUR → la lumière balaie Gabriel
      11.08 C2 VIENT DE REJOINDRE LE REAL MADRID → photo de la signature avec Pérez, entière, fond neutre, deux flashs de photographe ;
            décalée de 50 px sous le centre pour que JJ GABRIEL reste lisible sous les sous-titres
-     19.03 C3 IL REMPORTERA SON PREMIER BALLON D'OR → l'image monte par le bas, comme un trophée qu'on lève ; image descendue pour que les sous-titres passent au-dessus du visage, confettis dorés
-      Facecam seule ailleurs, zooms à plat. Pas de titre, picto, étalonnage ni musique. -->
+     19.03 C3 IL REMPORTERA SON PREMIER BALLON D'OR → l'image monte par le bas, comme un trophée qu'on lève ; image centrée (remontée de 195 px) pour que les sous-titres passent sous le menton, confettis dorés
+      Facecam seule ailleurs, zooms à plat. Pas de titre, picto, ni étalonnage. Musique : « Epic musique » (V2). -->
 <html><head><meta charset="utf-8">
 <style>
 html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}*{box-sizing:border-box}
@@ -21,9 +21,9 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}*{
   <div id="tl" class="w" style="background:radial-gradient(520px 620px at 250px 420px,rgba(255,196,110,.55),rgba(255,180,90,0));mix-blend-mode:screen"></div>
   <div id="tg" class="w" style="transform-origin:600px 1100px"><img src="a/t_gab.png" id="g0"><img src="a/t_gab.png" id="g1"></div></div></div>
 <div id="L2" class="layer"><div id="sg"><img src="a/signature.jpg" id="si"></div></div>
-<div id="L3" class="layer"><div id="bw" class="w" style="transform-origin:544px 834px"><img src="a/b_fond.jpg" id="bf"><canvas id="k0" class="w" width="1080" height="1920"></canvas>
-  <div id="bg" class="w"><img src="a/b_gab.png"><img src="a/b_gab.png" id="bb" style="clip-path:circle(149px at 544px 834px)">
-    <div style="position:absolute;left:394px;top:684px;width:300px;height:300px;border-radius:50%;overflow:hidden"><div id="bs" style="position:absolute;left:-40px;top:-60px;width:130px;height:420px;background:linear-gradient(90deg,rgba(255,244,205,0),rgba(255,236,180,.5),rgba(255,244,205,0));mix-blend-mode:screen"></div></div></div>
+<div id="L3" class="layer"><div id="bw" class="w" style="transform-origin:544px 900px"><img src="a/b_fond.jpg" id="bf"><canvas id="k0" class="w" width="1080" height="1920"></canvas>
+  <div id="bg" class="w"><img src="a/b_gab.png"><img src="a/b_gab.png" id="bb" style="clip-path:circle(163px at 544px 317px)">
+    <div style="position:absolute;left:381px;top:154px;width:326px;height:326px;border-radius:50%;overflow:hidden"><div id="bs" style="position:absolute;left:-40px;top:-60px;width:130px;height:420px;background:linear-gradient(90deg,rgba(255,244,205,0),rgba(255,236,180,.5),rgba(255,244,205,0));mix-blend-mode:screen"></div></div></div>
   <canvas id="k1" class="w" width="1080" height="1920"></canvas></div></div>
 <script src="../_commun/facecam.js"></script><script>
 const Z=[[[0,0],[1.9,.035],[2.56,.05],[2.95,.16],[3.4333,.18]],[[3.4333,0],[4.9,.05]],
@@ -47,7 +47,7 @@ function c2(t){const a=11.0667;if(!vis('L2',on(t,a-1e-4,12.5666-.002)))return;co
   $('sg').style.transform=`perspective(2200px) translateX(${1250*(1-k)}px) rotateY(${-46*(1-k)}deg) scale(${1+.008*u})`;$('si').style.filter=F>.01?`brightness(${1+.75*F}) contrast(${1-.12*F})`:'';}
 /* C3 : Ballon d'Or */
 const R=M.rng(77),CF=Array.from({length:46},(_,i)=>({x:R()*1080,y:-80-R()*1150,v:330+R()*330,w:9+R()*13,h:5+R()*6,a:R()*6.3,s:2+R()*5,d:R()*6.3,f:i%3===0,c:['#f7cf6b','#e0a63a','#ffe6a0','#c98a24'][i%4]}));
-function conf(id,front,t){const c=$(id).getContext('2d');c.clearRect(0,0,1080,1920);const u=t-19.55;if(u<0)return;for(const p of CF){if(p.f!==front)continue;const y=p.y+p.v*u*1.25,x=p.x+26*Math.sin(u*2+p.d);if(y<-20||y>1900||(front&&x>330&&x<770&&y>1120))continue;c.save();c.translate(x,y);c.rotate(p.a+u*p.s*.5);c.scale(1,.25+.75*Math.abs(Math.cos(u*p.s+p.d)));c.fillStyle=p.c;c.globalAlpha=.9;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore();}}
+function conf(id,front,t){const c=$(id).getContext('2d');c.clearRect(0,0,1080,1920);const u=t-19.55;if(u<0)return;for(const p of CF){if(p.f!==front)continue;const y=p.y+p.v*u*1.25,x=p.x+26*Math.sin(u*2+p.d);if(y<-20||y>1900||(front&&x>290&&x<800))continue;c.save();c.translate(x,y);c.rotate(p.a+u*p.s*.5);c.scale(1,.25+.75*Math.abs(Math.cos(u*p.s+p.d)));c.fillStyle=p.c;c.globalAlpha=.9;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore();}}
 function c3(t){const a=19.0333;if(!vis('L3',t>=a-1e-4))return;const u=t-a,q=P(t,a-.02,.32),e=E.inOutCubic(q),v=q<1?Math.sin(Math.PI*q)*40:0;$('vyb').setAttribute('stdDeviation',`0 ${v.toFixed(1)}`);
   const F=v>.5?'url(#vy)':'';$('L3').style.transform=e<1?`translateY(${1920*(1-e)}px)`:'';$('L3').style.filter=F;$('fc').style.transform=`translateY(${-1920*e}px)`;$('fc').style.filter=F;$('fc').style.visibility=e<1?'visible':'hidden';
   const s=lerp(1.13,1.012,E.outCubic(P(t,a,.85)))+.014*P(t,a+.85,1.2),f=t>=20.05?Math.exp(-(t-20.05)*4.5):0;

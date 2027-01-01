@@ -1,3 +1,1 @@
-[{"file":"../../assets/sfx/insert/insert_02.m4a","t":4.68,"gain":0.15,"quoi":"Cristiano"},
-{"file":"../../assets/sfx/insert/insert_01.m4a","t":11.1,"gain":0.15,"quoi":"signature avec Pérez"},
-{"file":"../../assets/sfx/insert/insert_03.m4a","t":19.05,"gain":0.15,"quoi":"Ballon d'Or"}]
+[{"file": "music_bed.m4a", "t": 0, "gain": 0.182}, {"file": "../../assets/sfx/insert/insert_02.m4a", "t": 4.68, "gain": 0.15, "quoi": "Cristiano"}, {"file": "../../assets/sfx/insert/insert_01.m4a", "t": 11.1, "gain": 0.15, "quoi": "signature avec P\u00e9rez"}, {"file": "../../assets/sfx/insert/insert_03.m4a", "t": 19.05, "gain": 0.15, "quoi": "Ballon d'Or"}]
